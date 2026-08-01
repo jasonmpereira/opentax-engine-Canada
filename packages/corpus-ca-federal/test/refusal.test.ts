@@ -133,9 +133,20 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
       /shared ceiling|over-state/i,
     ],
     [
+      // s. 63 now computes. What still refuses is s. 63(2): where a supporting
+      // person exists and the TAXPAYER has the higher income, the deduction is
+      // capped by a weekly formula no fact can supply — and in the ordinary
+      // two-parent case that rule is what forces the claim onto the lower
+      // earner. A single parent computes normally (see the conditional test).
       "ca.federal.child_care_expenses",
-      { ...PENSIONER, childcareExpenses: 6000 },
-      /child care/i,
+      {
+        ...PENSIONER,
+        maritalStatus: "married",
+        spouseNetIncome: 10000,
+        numChildrenUnder7: 1,
+        childcareExpenses: 6000,
+      },
+      /s\. 63\(2\)|supporting person/i,
     ],
     ["ca.federal.net_capital_losses", PENSIONER, /capital losses/i],
     [
@@ -149,11 +160,6 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
     // instrument. That reasoning still holds — no consolidation will ever
     // carry those figures — but CRA's provincial Schedule 6 forms supply them,
     // and the corpus now has all three. See test/cwb-params.test.ts.
-    [
-      "ca.federal.donations_annual_limit",
-      { ...PENSIONER, charitableDonations: 50000 },
-      /75%/i,
-    ],
   ];
 
   for (const [target, facts, pattern] of CASES) {

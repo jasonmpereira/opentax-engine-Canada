@@ -108,11 +108,34 @@ describe("income components", () => {
 });
 
 describe("the boundaries of what is modelled", () => {
-  it("refuses when child care expenses are actually claimed", () => {
-    const facts = { ...WHO, employmentIncome: 60000, childcareExpenses: 5000 };
-    expect(() =>
-      cents(facts, "ca.federal.taxable_income"),
-    ).toThrow(/child care|not modelled/i);
+  it("deducts child care under s. 63, capped by the per-child annual amounts", () => {
+    // One child under 7: the s. 63(3) annual amount is $8,000, and 2/3 of
+    // $60,000 earned income is $40,000, so the $5,000 actually paid governs.
+    const facts = { ...WHO, employmentIncome: 60000, childcareExpenses: 5000, numChildrenUnder7: 1 };
+    expect(cents(facts, "ca.federal.child_care_expenses")).toBe(500000n);
+
+    // Claim more than the annual amount and the $8,000 cap binds instead.
+    const over = { ...facts, childcareExpenses: 12000 };
+    expect(cents(over, "ca.federal.child_care_expenses")).toBe(800000n);
+  });
+
+  it("caps child care at 2/3 of earned income", () => {
+    // s. 63(1)(e)(i). Earned income $9,000 -> $6,000, below the $8,000 annual
+    // amount, so the earned-income limb governs.
+    const facts = { ...WHO, employmentIncome: 9000, childcareExpenses: 8000, numChildrenUnder7: 1 };
+    expect(cents(facts, "ca.federal.child_care_expenses")).toBe(600000n);
+  });
+
+  it("refuses under s. 63(2) when a lower-earning spouse exists", () => {
+    const facts = {
+      ...WHO,
+      maritalStatus: "married",
+      spouseNetIncome: 20000,
+      employmentIncome: 90000,
+      childcareExpenses: 5000,
+      numChildrenUnder7: 1,
+    };
+    expect(() => cents(facts, "ca.federal.taxable_income")).toThrow(/s\. 63\(2\)|supporting person/i);
   });
 
   it("but computes normally when no child care is claimed", () => {
@@ -239,9 +262,17 @@ describe("donations credit tiers (s. 118.1(3))", () => {
     expect(cents(facts, "ca.federal.donations_credit")).toBe(2897100n);
   });
 
-  it("refuses when donations exceed 75% of net income", () => {
+  it("caps total gifts at the s. 118.1(1) annual limit", () => {
+    // The Act states the limit as 0.75A + 0.25(B + C + D - E), not as "75%".
+    // With no gifts of capital property B..E are nil, so on $50,000 of net
+    // income the cap is $37,500 and a $45,000 claim is trimmed to it.
     const facts = { ...WHO, employmentIncome: 0, taxablePensionIncome: 50000, charitableDonations: 45000 };
-    expect(() => cents(facts, "ca.federal.donations_annual_limit")).toThrow(/75%|not modelled/i);
+    expect(cents(facts, "ca.federal.donations_annual_limit")).toBe(3750000n);
+    expect(cents(facts, "ca.federal.total_gifts")).toBe(3750000n);
+
+    // Below the limit, the claim passes through untouched.
+    const under = { ...facts, charitableDonations: 10000 };
+    expect(cents(under, "ca.federal.total_gifts")).toBe(1000000n);
   });
 });
 

@@ -43,6 +43,12 @@ export const capitalGainsRules: Rule[] = [
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
+    // No guard against a NEGATIVE input is needed here, and one was briefly
+    // added before this was checked: the `capitalGains` fact carries min "0",
+    // so a loss is rejected by fact validation with a clear message before any
+    // rule runs. That is the better place for it — the constraint is visible
+    // in the fact catalogue rather than buried in a formula, and it applies to
+    // every rule reading the fact rather than only this one.
     formula: {
       kind: "mulRate",
       base: fact("capitalGains"),

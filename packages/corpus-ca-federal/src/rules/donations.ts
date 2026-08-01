@@ -14,8 +14,9 @@
  * to all gifts above $200 would over-state the credit substantially, so the
  * income cap is modelled explicitly.
  *
- * The 75%-of-net-income annual limit (s. 118.1(1) "total gifts") is NOT
- * modelled — see the note on the limit rule below.
+ * The credit is computed on TOTAL GIFTS, which s. 118.1(1) caps at the lesser
+ * of income and 0.75A + 0.25(B + C + D - E). The Act never says "75%"; CRA's
+ * Schedule 9 line 6 does. See ca.federal.donations_annual_limit below.
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
@@ -56,7 +57,7 @@ export const donationRules: Rule[] = [
           kind: "mulRate",
           base: {
             kind: "min",
-            args: [{ kind: "param", name: "firstTier" }, fact("charitableDonations")],
+            args: [{ kind: "param", name: "firstTier" }, rule("ca.federal.total_gifts")],
           },
           rate: { num: "145", den: "1000" },
           round: "half-up",
@@ -71,7 +72,7 @@ export const donationRules: Rule[] = [
                 kind: "max0",
                 arg: {
                   kind: "sub",
-                  left: fact("charitableDonations"),
+                  left: rule("ca.federal.total_gifts"),
                   right: { kind: "param", name: "firstTier" },
                 },
               },
@@ -99,7 +100,7 @@ export const donationRules: Rule[] = [
                 kind: "max0",
                 arg: {
                   kind: "sub",
-                  left: fact("charitableDonations"),
+                  left: rule("ca.federal.total_gifts"),
                   right: { kind: "param", name: "firstTier" },
                 },
               },
@@ -110,7 +111,7 @@ export const donationRules: Rule[] = [
                     kind: "max0",
                     arg: {
                       kind: "sub",
-                      left: fact("charitableDonations"),
+                      left: rule("ca.federal.total_gifts"),
                       right: { kind: "param", name: "firstTier" },
                     },
                   },
@@ -134,41 +135,71 @@ export const donationRules: Rule[] = [
   },
   {
     id: "ca.federal.donations_annual_limit",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "75%-of-income donation limit — NOT MODELLED (refuses if it could bind)",
+    title: "Annual limit on total gifts (s. 118.1(1); Schedule 9 line 8)",
     citation: {
       source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 118.1(1) 'total gifts'",
       section: "s. 118.1(1)",
       url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.1.html",
       excerpt:
-        "total gifts, of an individual for a taxation year, means the total of the individual's total charitable gifts, total cultural gifts, total ecological gifts and total Crown gifts for the year…",
+        "total gifts of an individual for a taxation year means the total of (a) the least of (i) the individual's total charitable gifts for the year, (ii) the individual's income for the year where the individual dies in the year or in the following taxation year, and (iii) in any other case, the lesser of the individual's income for the year and the amount determined by the formula 0.75A + 0.25 (B + C + D − E) where A is the individual's income for the year, B is the total of all amounts, each of which is that proportion of the individual's taxable capital gain for the taxation year in respect of a gift made by the individual in the taxation year … C is the total of all amounts each of which is a taxable capital gain of the individual for the year, because of subsection 40(1.01) … D is the total of all amounts each of which is determined in respect of the individual's depreciable property of a prescribed class…",
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
-    // "Total gifts" is limited to 75% of net income, with carryforward of the
-    // excess over five years and a higher limit in the year of death. The
-    // corpus models neither the limit nor the carryforward, so it refuses
-    // exactly where the limit could bite — donations above 75% of net income.
+    // The famous "75% of net income" limit is nowhere stated as 75% in the
+    // Act — s. 118.1(1) expresses it as 0.75A + 0.25(B + C + D − E), and a
+    // search of the whole ITA for "75%" finds twenty-three occurrences, none
+    // about gifts. CRA's Schedule 9 is the readable form of the same rule:
+    // line 6 is "net income x 75%", line 7 is 25% of gifts of capital
+    // property, and line 8 adds them.
+    //
+    // B, C, D and E all concern GIFTS OF CAPITAL PROPERTY — donated
+    // securities, donated depreciable property and s. 40(1.01) reserves. No
+    // fact expresses a gift in kind, so all four are nil and the limit reduces
+    // to the lesser of income and 75% of income. A filer who donated
+    // appreciated property in kind would be entitled to a HIGHER limit than
+    // this computes, so the effect of the gap is to understate the allowable
+    // claim, never to overstate it.
+    //
+    // Element (a)(ii), the full-income limit in the year of death, has no fact
+    // and does not apply. The five-year carryforward of an excess is likewise
+    // unmodelled — the corpus sees only current-year donations.
     formula: {
-      kind: "if",
-      cond: {
-        kind: "cmp",
-        op: "gt",
-        left: fact("charitableDonations"),
-        right: {
+      kind: "min",
+      args: [
+        { kind: "max0", arg: rule("ca.federal.net_income") },
+        {
           kind: "mulRate",
-          base: rule("ca.federal.net_income"),
+          base: { kind: "max0", arg: rule("ca.federal.net_income") },
           rate: { num: "75", den: "100" },
           round: "half-up",
         },
-      },
-      then: {
-        kind: "unsupported",
-        reason:
-          "Donations exceed 75% of net income. The s. 118.1(1) 'total gifts' annual limit and the five-year carryforward of the excess are not modelled, so the credit above that threshold cannot be computed. Reduce the claim to the current-year limit, or wait for the carryforward rule.",
-      },
-      else: money("0"),
+      ],
+    },
+  },
+  {
+    id: "ca.federal.total_gifts",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Total gifts, after the annual limit (Schedule 9 line 13)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 118.1(1) 'total gifts'",
+      section: "s. 118.1(1)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.1.html",
+      excerpt:
+        "total gifts of an individual for a taxation year means the total of (a) the least of (i) the individual's total charitable gifts for the year … and (iii) in any other case, the lesser of the individual's income for the year and the amount determined by the formula 0.75A + 0.25 (B + C + D − E)…",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // This is what the s. 118.1(3) credit is computed on. Until 2026-08-01 the
+    // corpus REFUSED whenever donations exceeded the limit; the limit is
+    // ordinary arithmetic once read out of s. 118.1(1), so it now binds
+    // instead. The excess is simply not creditable this year — it carries
+    // forward five years, which remains unmodelled and is recorded as such.
+    formula: {
+      kind: "min",
+      args: [fact("charitableDonations"), rule("ca.federal.donations_annual_limit")],
     },
   },
 ];

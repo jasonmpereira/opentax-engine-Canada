@@ -211,18 +211,25 @@ describe("s. 120(4) tax otherwise payable — the Quebec abatement base", () => 
 });
 
 describe("refusals are inherited, and therefore conditional", () => {
-  it("refuses for a filer claiming child care, without a guard of its own", () => {
+  it("refuses where s. 63(2) blocks the child care deduction", () => {
     // s. 127.52(1)(j)(v) restricts the s. 63 deduction to half, so AMT must
-    // read a rule that refuses when child care is claimed. No separate guard
-    // exists in rules/amt.ts; the refusal arrives through the reference.
-    const facts = { ...WHO, employmentIncome: 200000, childcareExpenses: 8000, numChildrenUnder7: 1 };
+    // read the child care rule. No separate guard exists in rules/amt.ts; the
+    // refusal arrives through the reference.
+    const facts = {
+      ...WHO,
+      maritalStatus: "married",
+      spouseNetIncome: 20000,
+      employmentIncome: 200000,
+      childcareExpenses: 8000,
+      numChildrenUnder7: 1,
+    };
     expect(() => cents(facts, "ca.federal.amt_adjusted_taxable_income")).toThrow(
-      /child care|not modelled|s\. 63/i,
+      /s\. 63\(2\)|supporting person/i,
     );
   });
 
-  it("still computes for a filer with no child care claim", () => {
-    const facts = { ...WHO, employmentIncome: 200000, numChildrenUnder7: 1 };
+  it("still computes for a single parent claiming child care", () => {
+    const facts = { ...WHO, employmentIncome: 200000, childcareExpenses: 8000, numChildrenUnder7: 1 };
     expect(() => cents(facts, "ca.federal.amt_adjusted_taxable_income")).not.toThrow();
   });
 });

@@ -2,30 +2,30 @@
  * Deductions in computing income — the Subdivision E amounts that take total
  * income (line 15000) down to net income (line 23600).
  *
- * Modelled in this slice:
+ * Modelled here:
  *   RRSP premiums          s. 146(5)          line 20800
  *   union / professional   para. 8(1)(i)      line 21200
  *   CPP on self-employment paras. 60(e),(e.1) line 22200
- *
- * Deliberately NOT modelled, and refusing rather than silently zeroing:
  *   child care expenses    s. 63              line 21400
  *
- * The child care refusal is CONDITIONAL. The `childcareExpenses` fact defaults
- * to zero, and a taxpayer with no child care expenses is unaffected by s. 63 —
- * refusing them would make the corpus useless for no benefit. So the rule
- * yields zero when the fact is zero and refuses only when there is an actual
- * claim to compute. That is the shape every deferred provision in this corpus
- * should take: fail loud exactly where the gap bites, not everywhere.
+ * s. 63 landed 2026-08-01 and refused before that. The deduction is the least
+ * of the amount paid, two thirds of "earned income" (s. 63(1)(e)(i)) and the
+ * total of the per-child annual amounts — $11,000 for a child eligible for the
+ * disability credit, $8,000 under 7, $5,000 otherwise (s. 63(3)). Those three
+ * are alternatives, not cumulative: para. (b) opens "if the child is not a
+ * person referred to in paragraph (a)".
  *
- * s. 63 is deferred rather than rushed because its limit nests: the claim is
- * capped at actual expenses paid, and capped again at the LESSER of two thirds
- * of "earned income" (a defined term with its own inclusion list) and the total
- * of the per-child annual child care expense amounts — then reduced by whatever
- * a supporting person deducted for the same children. The periodic "weekly
- * amount" rules for boarding schools and overnight camps sit on top, and
- * s. 63(2) can shift the claim to the lower-income spouse. Encoding part of
- * that would produce a plausible, wrong, confidently-cited number, which is
- * worse for this project than refusing.
+ * What still refuses is s. 63(2), and the refusal is CONDITIONAL on the only
+ * situation where it bites. Where a supporting person exists and the TAXPAYER
+ * has the higher income, s. 63(2) caps the deduction by a weekly formula built
+ * from the number of weeks the supporting person was at school, infirm or
+ * confined — none of which any fact expresses. In the ordinary two-parent case
+ * that rule is precisely what requires the LOWER earner to make the claim, so
+ * computing s. 63(1) alone there would move real money. A single parent, or
+ * the lower-earning spouse, computes normally.
+ *
+ * Also unmodelled: the periodic weekly limits for boarding schools and
+ * overnight camps, which no fact distinguishes from ordinary child care.
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
@@ -33,6 +33,7 @@ import type { Expr, Rule } from "@invaro/opentax-core";
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 const money = (cents: string): Expr => ({ kind: "money", cents });
+const c = (dollars: number): string => String(BigInt(dollars) * 100n);
 
 export const deductionRules: Rule[] = [
   {
@@ -76,10 +77,50 @@ export const deductionRules: Rule[] = [
     formula: fact("unionDues"),
   },
   {
-    id: "ca.federal.child_care_expenses",
+    id: "ca.federal.income_without_child_care",
     version: 1,
     jurisdiction: "ca.federal",
-    title: "Child care expenses — NOT MODELLED in v1 (refuses when claimed)",
+    title: "Income computed without reference to s. 63 (for the s. 63(2) test)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 63(2)",
+      section: "s. 63(2)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-63.html",
+      excerpt:
+        "Where the income for a taxation year of a taxpayer who has an eligible child for the year exceeds the income for that year of a supporting person of that child (on the assumption that both incomes are computed without reference to this section and paragraphs 60(v.1) and 60(w)…",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // s. 63(2)'s income comparison is expressly made "without reference to
+    // this section", which is not merely a refinement — it is what makes the
+    // test computable at all. Comparing net income would be circular: net
+    // income is reduced by the child care deduction, which is what s. 63(2)
+    // determines. The Act breaks its own cycle, and this rule follows it.
+    //
+    // Paragraphs 60(v.1) (EI benefit repayment) and 60(w) (the Part I.2 tax)
+    // are also excluded by s. 63(2), and neither is modelled, so nothing more
+    // needs removing here.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: rule("ca.federal.total_income"),
+        right: {
+          kind: "add",
+          args: [
+            rule("ca.federal.rrsp_deduction"),
+            rule("ca.federal.union_and_professional_dues"),
+            rule("ca.federal.cpp_self_employment_deduction"),
+            rule("ca.federal.cpp_both_employment_and_self_employment"),
+          ],
+        },
+      },
+    },
+  },
+  {
+    id: "ca.federal.child_care_expenses",
+    version: 2,
+    jurisdiction: "ca.federal",
+    title: "Child care expenses (line 21400)",
     citation: {
       source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 63",
       section: "s. 63(1), (3)",
@@ -89,21 +130,113 @@ export const deductionRules: Rule[] = [
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
-    // Zero when nothing is claimed; refuse when there is a claim to compute.
+    parameters: {
+      // s. 63(3) "annual child care expense amount". None of the three is
+      // indexed — they are fixed statutory figures, unchanged since 2015.
+      disabledChild: { value: c(11000), type: "money" }, // para. (a)
+      childUnder7: { value: c(8000), type: "money" }, //    para. (b)(i)
+      otherChild: { value: c(5000), type: "money" }, //     para. (b)(ii)
+    },
+    // s. 63(1): the amount claimed, capped by para. (e) at the LESSER of
+    // two thirds of earned income and the total of the per-child annual
+    // amounts. Para. (f), amounts deducted by another individual under
+    // s. 63(2), has no fact and is nil.
+    //
+    // The three counts are treated as DISJOINT, which is how the claim is
+    // actually made: T778 lists each eligible child once, and s. 63(3)(b)
+    // opens "if the child is not a person referred to in paragraph (a)", so a
+    // child with a disability certificate takes $11,000 INSTEAD OF $8,000,
+    // never in addition to it.
+    //
+    // "Earned income" (s. 63(3)) is approximated by employment plus business
+    // income, the same approximation the CWB makes for "working income". The
+    // definition also reaches research grants, certain training allowances and
+    // disability pensions, none of which the catalogue expresses.
+    //
+    // NOT MODELLED, and refused rather than approximated: the s. 63(2)
+    // supporting-person rule. Where the taxpayer's income EXCEEDS a supporting
+    // person's, s. 63(2) caps the deduction by a weekly formula (A x C) that
+    // depends on the number of weeks the supporting person was at school,
+    // infirm or confined — none of which any fact expresses. In the ordinary
+    // two-parent case this is what forces the claim onto the lower-income
+    // spouse, so guessing it would move real money. The refusal is conditional
+    // on there being a spouse AND the taxpayer having the higher income; a
+    // single parent, or the lower-earning spouse, computes normally.
+    //
+    // Also not modelled: the periodic (weekly) limits for boarding schools and
+    // overnight camps in the s. 63(3) "periodic child care expense amount".
+    // No fact distinguishes camp fees from other child care, so a filer
+    // claiming camp fees may be allowed more here than s. 63 permits.
     formula: {
       kind: "if",
-      cond: {
-        kind: "cmp",
-        op: "gt",
-        left: fact("childcareExpenses"),
-        right: money("0"),
+      cond: { kind: "cmp", op: "le", left: fact("childcareExpenses"), right: money("0") },
+      then: money("0"),
+      else: {
+        kind: "if",
+        // s. 63(2) applies only where there is a supporting person whose
+        // income the taxpayer's exceeds.
+        cond: {
+          kind: "and",
+          args: [
+            {
+              kind: "or",
+              args: [
+                { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "married" } },
+                { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "common-law" } },
+              ],
+            },
+            {
+              kind: "cmp",
+              op: "gt",
+              left: rule("ca.federal.income_without_child_care"),
+              right: fact("spouseNetIncome"),
+            },
+          ],
+        },
+        then: {
+          kind: "unsupported",
+          reason:
+            "ITA s. 63(2) applies: the taxpayer has a supporting person (spouse or common-law partner) whose income is lower than the taxpayer's. In that case the child care deduction is capped at the lesser of the s. 63(1) amount and a formula (A x C) built from the 'periodic child care expense amount' and the number of weeks the supporting person was enrolled in an educational programme, confined to a bed or wheelchair, in a prison, or living apart owing to marital breakdown. No fact expresses any of those weeks, and in the ordinary two-parent case this rule is what requires the LOWER-income spouse to make the claim. Computing s. 63(1) alone here would produce a plausible wrong deduction. Claim the child care on the lower-income spouse's return, or provide childcareExpenses = 0.",
+        },
+        else: {
+          kind: "min",
+          args: [
+            // The amount actually paid.
+            fact("childcareExpenses"),
+            // s. 63(1)(e)(i) — two thirds of earned income.
+            {
+              kind: "mulRate",
+              base: {
+                kind: "add",
+                args: [fact("employmentIncome"), fact("selfEmploymentIncome")],
+              },
+              rate: { num: "2", den: "3" },
+              round: "half-up",
+            },
+            // s. 63(1)(e)(ii) — the total of the annual amounts.
+            {
+              kind: "add",
+              args: [
+                {
+                  kind: "mulInt",
+                  base: { kind: "param", name: "disabledChild" },
+                  count: fact("numChildrenWithDisabilityCert"),
+                },
+                {
+                  kind: "mulInt",
+                  base: { kind: "param", name: "childUnder7" },
+                  count: fact("numChildrenUnder7"),
+                },
+                {
+                  kind: "mulInt",
+                  base: { kind: "param", name: "otherChild" },
+                  count: fact("numOtherEligibleChildren"),
+                },
+              ],
+            },
+          ],
+        },
       },
-      then: {
-        kind: "unsupported",
-        reason:
-          "Child care expenses (s. 63) are not modelled in v1. The deduction is the LEAST of actual expenses paid, two thirds of the taxpayer's 'earned income' (a defined term in s. 63(3)), and the total of the per-child annual child care expense amounts — with periodic weekly limits for boarding schools and overnight camps, and the s. 63(2) supporting-person rules that can shift the claim to the lower-income spouse. Encoding part of that would produce a plausible wrong deduction. Provide childcareExpenses = 0, or wait for the s. 63 rule.",
-      },
-      else: money("0"),
     },
   },
   {
