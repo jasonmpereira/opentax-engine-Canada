@@ -1,5 +1,17 @@
 # Sourcing manifest — documents still needed
 
+> **CLOSED 2026-08-01, except one item.** The work moved to a local machine,
+> where `canada.ca` and `laws-lois.justice.gc.ca` answer 200 — both were 403
+> from the cloud session, and this manifest was written around that wall.
+> Jason's CRA form library also turned out to hold every §1 and §2 item except
+> Form T2203. Retrieved and pinned: the three provincial Schedule 6 forms
+> (`ty2025-cwb-provincial.json`), T691 (`ty2025-amt-t691.json`), the indexation
+> page for 2025 **and 2026** (`indexation-2025-2026.json`), and T4127 for both
+> years. The **only** outstanding item is §3's decision — whether to commit
+> FPFAA (F-8) into `docs/sources/` — which is Jason's call, not a retrieval
+> problem. Form 5005-D1 (§1b) appears not to exist: Quebec's package ships the
+> generic `5000-D1`. The text below is left as written for the record.
+
 Every item the corpus currently refuses on for want of a document, with the
 exact name, code and publisher so it can be searched for and retrieved.
 
