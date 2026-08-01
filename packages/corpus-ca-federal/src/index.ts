@@ -22,14 +22,22 @@
  * that is simply absent — an absent addend is just a smaller total, which no
  * `unsupported` node can catch. `ca.federal.net_tax_completeness` exists to
  * make that detectable. It began with three branches and now has none: the
- * OAS recovery tax and Schedule 8 CPP were modelled, and the Quebec abatement
- * turned out not to belong to line 42000 at all (it is line 44000, applied
- * after). AMT is the next candidate for it.
+ * Schedule 8 CPP was modelled, the Quebec abatement turned out not to belong
+ * to line 42000 at all (it is line 44000, applied after), and the OAS recovery
+ * tax likewise turned out to be line 42200 — a Step 6 sibling of line 42000,
+ * not a component of it, which was a real defect until 2026-08-01.
+ *
+ * AMT was the last known additive gap and is now modelled (rules/amt.ts),
+ * entering line 42000 as `ca.federal.amt_additional_tax`. No unmodelled
+ * additive component of line 42000 is currently known. The guard is retained
+ * and yields nil, because a guard that has to be re-invented is a guard that
+ * will not be.
  */
 
 import { loadCorpus } from "@invaro/opentax-core";
 import type { CorpusInput, LoadedCorpus, Rule } from "@invaro/opentax-core";
 import { facts } from "./facts.js";
+import { amtRules } from "./rules/amt.js";
 import { capitalGainsRules } from "./rules/capital-gains.js";
 import { cwbRules } from "./rules/cwb.js";
 import { cppSelfEmployedRules } from "./rules/cpp-self-employed.js";
@@ -99,14 +107,17 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  *   recovery tax has landed)
  * TODO(rules/tax-brackets.ts): a TY2026 version once s. 117.1 indexed
  *   thresholds are published — 2026 currently refuses, by design
- * TODO(rules/amt.ts): revised minimum tax, ss. 127.5–127.55 — IN SCOPE
- *   for v1 (decision D2): 20.5% rate, $177,882 exemption (2025), credit
- *   restrictions, carryforward
- * TODO(rules/quebec-abatement.ts): the rule exists and REFUSES. To close D6:
- *   ingest FPFAA (F-8) into docs/sources/ from the Justice Canada mirror, then
- *   compute basic federal tax (line 42900) and the s. 127.51 minimum amount,
- *   which ITA s. 120(4) makes the base. The 16.5% itself is settled: 3%
- *   (ITA 120(2)) + 8.5 + 5 units (FPFAA ss. 27(2),(3)).
+ * TODO(rules/quebec-abatement.ts): the rule exists and REFUSES. Of the three
+ *   things D6 needed, two are now done: basic federal tax is computed at
+ *   `ca.federal.basic_federal_tax` (line 42900), and the s. 120(4) base — the
+ *   greater of that and the s. 127.51 minimum amount — at
+ *   `ca.federal.tax_otherwise_payable`. What remains is NOT code: FPFAA (F-8)
+ *   must be committed to docs/sources/ from the Justice Canada mirror, because
+ *   a Citation with no committed primary source behind it is not permitted
+ *   here. That is Jason's decision, not a retrieval problem. The 16.5% itself
+ *   is settled: 3% (ITA 120(2)) + 8.5 + 5 units (FPFAA ss. 27(2),(3)).
+ * TODO(rules/amt.ts): the minimum tax CARRYOVER (s. 120.2, line 40427) is not
+ *   modelled — no fact expresses a prior year. AMT itself has landed.
  * TODO(rules/cwb.ts): AB/QC/NU only. The standard rule has landed; those
  *   three provinces refuse PERMANENTLY on statutory grounds — s. 122.71 sets
  *   their amounts by federal-provincial AGREEMENT, never published as a legal
@@ -135,6 +146,9 @@ export const rules: Rule[] = [
   ...dividendTaxCreditRules,
   ...cppSelfEmployedRules,
   ...topupCreditRules,
+  // AMT must follow the credit rules it reads (s. 127.531) and precede
+  // net-tax, which now takes both line 42900 and the AMT excess from it.
+  ...amtRules,
   ...quebecAbatementRules,
   ...cwbRules,
   ...socialBenefitsRepaymentRules,

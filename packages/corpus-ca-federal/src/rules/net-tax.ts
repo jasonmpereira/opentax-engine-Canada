@@ -16,8 +16,11 @@
  * ── WHAT IS NOT IN THIS TOTAL ──
  * Several line-42000 components are still unmodelled, and each has its own
  * refusing rule so the gap is visible rather than silently absorbed:
- *   alternative minimum tax (s. 127.5) not yet written (decision D2: in scope)
  *   Canada Workers Benefit (s. 122.7) refundable, not part of this line
+ *
+ * Alternative minimum tax was on that list until 2026-08-01 and is now
+ * modelled in rules/amt.ts. It enters as `ca.federal.amt_additional_tax`,
+ * which is nil unless the s. 127.51 minimum amount exceeds regular tax.
  *
  * The OAS recovery tax is NOT in that list either, and was wrongly INSIDE this
  * total until 2026-08-01. s. 180.2 is a Part I.2 tax reported at line 42200,
@@ -77,21 +80,19 @@ export const netTaxRules: Rule[] = [
     // afterwards at line 146. `ca.federal.oas_recovery_tax` remains an
     // answerable rule in its own right; it simply does not belong to this line.
     formula: {
-      kind: "max0",
-      arg: {
-        kind: "sub",
-        left: rule("ca.federal.tax_before_credits"),
-        right: {
-          kind: "add",
-          args: [
-            rule("ca.federal.non_refundable_credits"),
-            rule("ca.federal.dividend_tax_credit"),
-            rule("ca.federal.donations_credit"),
-            // Line 34990 feeds line 35000 alongside the other credits.
-            rule("ca.federal.topup_tax_credit"),
-          ],
-        },
-      },
+      kind: "add",
+      args: [
+        // Line 42900. Equal to line 41700 here — the surtax, the foreign tax
+        // credit, the recapture, and the logging, political, investment and
+        // labour-sponsored credits that sit between them are all unmodelled
+        // and nil. Line 42000 = 41700 + 41500 (ACWB) + 41800 (special taxes),
+        // and both of those are nil too.
+        rule("ca.federal.basic_federal_tax"),
+        // s. 127.5 replaces the ordinary computation when the minimum amount
+        // exceeds it; the excess is what line 42000 gains. Nil whenever AMT
+        // does not bite, which is the ordinary case.
+        rule("ca.federal.amt_additional_tax"),
+      ],
     },
   },
   {
