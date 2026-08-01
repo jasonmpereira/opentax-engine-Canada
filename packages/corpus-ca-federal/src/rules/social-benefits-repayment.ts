@@ -16,6 +16,26 @@
  * residence, so every return here is treated as full-year. That assumption is
  * recorded rather than hidden.
  *
+ * ── KNOWN GAP: THE s. 60(w) DEDUCTION IS NOT MODELLED ──
+ * TODO(net income): s. 60(w) allows a deduction in computing income of "the
+ * amount of the taxpayer's tax payable under Part I.2 for the year" — T1 line
+ * 23500, which the return subtracts from line 23400 to reach line 23600 net
+ * income. This corpus computes net income WITHOUT it, so for any filer whose
+ * OAS is clawed back, net income and therefore taxable income are OVERSTATED
+ * by the amount of the clawback.
+ *
+ * There is NO circularity in fixing this, which is worth recording because it
+ * looks like there should be. s. 180.2(1) defines "adjusted income" as what
+ * income would be "if in computing that income no amount were … deductible
+ * under paragraph 20(1)(ww) or 60(w), (y) or (z)". So the clawback is measured
+ * on income BEFORE its own deduction: this rule keeps using pre-deduction
+ * income, and the deduction flows one way into net income.
+ *
+ * Not fixed here because it changes `ca.federal.net_income`, which nearly
+ * every other rule depends on — the medical floor, the BPA and age phase-outs,
+ * the donations limit and the CWB all move for affected filers. That is a
+ * scoped change needing its own review, not a drive-by.
+ *
  * "Adjusted income" (s. 180.2(1)) is net income with specified adjustments —
  * chiefly excluding the OAS repayment itself and certain elections. The corpus
  * uses net income directly, which is exact for the ordinary case and would

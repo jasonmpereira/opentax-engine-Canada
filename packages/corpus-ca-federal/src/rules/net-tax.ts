@@ -19,6 +19,12 @@
  *   alternative minimum tax (s. 127.5) not yet written (decision D2: in scope)
  *   Canada Workers Benefit (s. 122.7) refundable, not part of this line
  *
+ * The OAS recovery tax is NOT in that list either, and was wrongly INSIDE this
+ * total until 2026-08-01. s. 180.2 is a Part I.2 tax reported at line 42200,
+ * and CRA's return puts line 42200 in Step 6 as an addend of line 43500 "Total
+ * payable" — a sibling of line 42000, not a component of it. See the formula
+ * comment below for the line-by-line evidence from 5006-R page 7.
+ *
  * The Quebec abatement is NOT in that list, and correcting that is the point
  * of the 2026-07-29 FPFAA research. It is T1 line 44000 — Step 6, inside
  * "total credits" — not a reduction of line 42000. ITA s. 120(2) deems it
@@ -59,31 +65,33 @@ export const netTaxRules: Rule[] = [
     effectiveTo: "2026-01-01",
     output: { type: "money" },
     // Non-refundable: floors at nil, never negative.
+    //
+    // The OAS recovery tax is NOT here. It is levied under Part I.2 and
+    // reported at line 42200, which CRA's return places in STEP 6 — line 42200
+    // is one of the addends of line 43500 "Total payable", alongside line 42000
+    // itself, Schedule 8 CPP (42100), Schedule 13 EI (42120) and provincial tax
+    // (42800). Adding it to line 42000 double-counts it against CRA's own
+    // arithmetic. Verified against 5006-R (2025) page 7, where Part C ends at
+    // "42000 Net federal tax: add lines 139 to 141" — lines 139-141 being
+    // 41700, 41500 (ACWB) and 41800 (special taxes), with 42200 appearing only
+    // afterwards at line 146. `ca.federal.oas_recovery_tax` remains an
+    // answerable rule in its own right; it simply does not belong to this line.
     formula: {
-      kind: "add",
-      args: [
-        {
-          kind: "max0",
-          arg: {
-            kind: "sub",
-            left: rule("ca.federal.tax_before_credits"),
-            right: {
-              kind: "add",
-              args: [
-                rule("ca.federal.non_refundable_credits"),
-                rule("ca.federal.dividend_tax_credit"),
-                rule("ca.federal.donations_credit"),
-                // Line 34990 feeds line 35000 alongside the other credits.
-                rule("ca.federal.topup_tax_credit"),
-              ],
-            },
-          },
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: rule("ca.federal.tax_before_credits"),
+        right: {
+          kind: "add",
+          args: [
+            rule("ca.federal.non_refundable_credits"),
+            rule("ca.federal.dividend_tax_credit"),
+            rule("ca.federal.donations_credit"),
+            // Line 34990 feeds line 35000 alongside the other credits.
+            rule("ca.federal.topup_tax_credit"),
+          ],
         },
-        // The OAS recovery tax is levied under Part I.2 and ADDED at line
-        // 42200; the non-refundable floor above does not absorb it, which is
-        // why it sits outside the max0 rather than inside the subtraction.
-        rule("ca.federal.oas_recovery_tax"),
-      ],
+      },
     },
   },
   {

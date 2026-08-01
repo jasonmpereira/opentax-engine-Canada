@@ -312,12 +312,29 @@ describe("OAS recovery tax (s. 180.2)", () => {
     expect(cents(facts, "ca.federal.oas_recovery_tax")).toBe(900000n);
   });
 
-  it("is ADDED to net tax, not absorbed by the non-refundable floor", () => {
+  it("is NOT part of net federal tax — it is line 42200, a Step 6 sibling of line 42000", () => {
+    // CRA 5006-R (2025) p. 7: Part C ends "42000 Net federal tax: add lines 139
+    // to 141" (41700 + 41500 + 41800). Line 42200 appears only afterwards, at
+    // line 146, as an addend of line 43500 "Total payable" — alongside line
+    // 42000 rather than inside it. This asserted the opposite until 2026-08-01.
     const facts = { ...WHO, employmentIncome: 0, taxablePensionIncome: 100000, oasBenefits: 9000, isAge65OrOlder: true };
-    const net = cents(facts, "ca.federal.net_tax");
     const clawback = cents(facts, "ca.federal.oas_recovery_tax");
     expect(clawback).toBeGreaterThan(0n);
-    expect(net).toBeGreaterThan(clawback);
+
+    // Net tax is identical whether or not the clawback bites: the same return
+    // with OAS income below the base amount differs in net tax only by the tax
+    // on the OAS itself, never by the recovery tax.
+    const noClawback = { ...facts, taxablePensionIncome: 50000 };
+    expect(cents(noClawback, "ca.federal.oas_recovery_tax")).toBe(0n);
+
+    const net = cents(facts, "ca.federal.net_tax");
+    const taxBefore = cents(facts, "ca.federal.tax_before_credits");
+    const credits =
+      cents(facts, "ca.federal.non_refundable_credits") +
+      cents(facts, "ca.federal.dividend_tax_credit") +
+      cents(facts, "ca.federal.donations_credit") +
+      cents(facts, "ca.federal.topup_tax_credit");
+    expect(net).toBe(taxBefore - credits);
   });
 });
 

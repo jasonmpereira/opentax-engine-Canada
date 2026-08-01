@@ -1,7 +1,7 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:645743cd96425938547d4e5ed4069b3fd731ba6efec8ed5150d712e9c9e41338",
+  "merkleRoot": "sha256:3e5796bfe820354d522ad1cfd05ced5be386a844bef15bd8b52e72e015565b2a",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 48,
   "factCount": 33,
@@ -34,7 +34,7 @@
     "ca.federal.net_capital_losses@1": "sha256:6203a23dc778c09047e99d6015ef58bcf83fefdc438445f85205562a4d37f0cf",
     "ca.federal.net_income@1": "sha256:da6c9805d0ffff8debb8f7d6c4307db0814b5ff1eeb6027da9310eb08e38c79c",
     "ca.federal.net_tax_completeness@1": "sha256:c6ec22cde5aa724e975008f1a82050d46be468c7b0b343943c876a9e7c06b9a7",
-    "ca.federal.net_tax@1": "sha256:1d56b651640cb1feba6b3340aca53d9a9bdb11858c8b53701e8e488d74f4a5d7",
+    "ca.federal.net_tax@1": "sha256:8094a94f381aa814acfcd4f88b4abab47855d5849c998a19c6ff236826a034af",
     "ca.federal.non_refundable_credits@1": "sha256:6bf5d104de99ba3103c5c807390d499c8556abc011ce4686d3080340d55a0e7d",
     "ca.federal.oas_recovery_tax@1": "sha256:7b841ad4a36abe8cdf2b7ded7e9744758683eea77f572069135aabf379186a88",
     "ca.federal.pension_and_benefit_income@1": "sha256:dc618f48e69a02ab77dcbebd9dac0395cd6c62ab16640178a0ed4b47ce25227e",
