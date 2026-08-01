@@ -55,8 +55,42 @@
     "crossCheck2025": "All eleven 2025 figures match rules/cwb.ts and the 5000-S6 extraction — a third independent source for the standard CWB parameters."
   },
 
+  "nonRefundableCreditAmounts": {
+    "note": "2025 column reproduces ty2025-cra-forms.json exactly in every case — a second independent source for figures extracted from the forms.",
+    "ageAmount": { "2026": "920800", "2025": "902800", "display2026": "$9,208", "display2025": "$9,028" },
+    "ageAmountThreshold": { "2026": "4643200", "2025": "4552200", "display2026": "$46,432", "display2025": "$45,522" },
+    "disabilityAmount": { "2026": "1034100", "2025": "1013800", "display2026": "$10,341", "display2025": "$10,138" },
+    "disabilityChildSupplement": { "2026": "603200", "2025": "591400", "display2026": "$6,032", "display2025": "$5,914" },
+    "canadaEmploymentAmount": { "2026": "150100", "2025": "147100", "display2026": "$1,501", "display2025": "$1,471" },
+    "medicalExpense3PercentCeiling": { "2026": "289000", "2025": "283400", "display2026": "$2,890", "display2025": "$2,834" },
+    "canadaCaregiverOtherInfirm": { "2026": "877300", "2025": "860100", "display2026": "$8,773", "display2025": "$8,601" },
+    "oasRepaymentThreshold": { "2026": "9532300", "2025": "9345400", "display2026": "$95,323", "display2025": "$93,454" }
+  },
+
+  "lowestFederalRate": {
+    "note": "The indexation page states bracket THRESHOLDS but no rates, so it cannot settle this. CRA's T4127 does, and it is the mirror image of the TY2025 trap: for 2025 the statute reads 14% while administration applied a blended 14.5%; for 2026 the two AGREE at 14%.",
+    "2026": { "num": "14", "den": "100", "display": "14%" },
+    "2025": { "num": "29", "den": "200", "display": "14.5% (blended)" },
+    "source": {
+      "document": "T4127 Payroll Deductions Formulas, 121st edition, effective January 1, 2026 (marked 'Updated May 2026')",
+      "sourceFile": "t4127-01-26e.pdf",
+      "page": 6,
+      "quote": "On May 27, 2025, the Government of Canada tabled a Notice of Ways and Means Motion with proposed legislation that reduces the lowest income tax rate from 15% to 14%. For 2025, the lowest tax rate was set at 14.5%. Effective July 2025, a prorated tax rate of 14% was used. For 2026 and subsequent tax years, the lowest federal tax bracket will be 14%."
+    },
+    "corroboration": "ITA s. 117(2)(a) in the pinned consolidation (current to 2026-06-14, last amended 2026-04-01) already reads 14%. Statute and administration agree for 2026; only TY2025 needed the blend.",
+    "appropriatePercentage": "s. 248(1) makes the 'appropriate percentage' the lowest s. 117(2) rate, so every s. 118 credit inherits 14% for TY2026 — as it inherits 14.5% for TY2025."
+  },
+
+  "t4127Table81For2026": {
+    "note": "T4127 Table 8.1 gives payroll constants K such that tax = R x income - K. K is redundant — it is derivable from the rates and thresholds — so it independently checks BOTH. All five reconcile exactly, which is the 2026 equivalent of the 2025 bracket table's printed cumulative tax column.",
+    "thresholds": ["0", "58523", "117045", "181440", "258482"],
+    "rates": ["0.1400", "0.2050", "0.2600", "0.2900", "0.3300"],
+    "constantsK": ["0", "3804", "10241", "15685", "26024"],
+    "derivation": "K(n) = K(n-1) + (R(n) - R(n-1)) x A(n); computed values are 0, 3804, 10241, 15685, 26024."
+  },
+
   "notCoveredHere": {
-    "alternativeMinimumTax": "The page carries NO AMT row. That is consistent with s. 127.51: the AMT exemption is not independently indexed, it is defined as the s. 117(2)(d) threshold, which the bracket table above already gives.",
-    "lowestFederalRate": "The page states bracket THRESHOLDS but no rates. It therefore does NOT settle the TY2026 lowest rate, and cannot be used to conclude that TY2026 is 14%. See docs/research/ty2026-readiness.md."
+    "alternativeMinimumTax": "The page carries NO AMT row. That is consistent with s. 127.51: the AMT exemption is not independently indexed, it is defined as the s. 117(2)(d) threshold, which the bracket table above already gives — $181,440 for 2026.",
+    "stillMissingFor2026": "Amounts that live only on the T1 forms and not on this page: the basic personal amount phase-out mechanics, the pension income amount, tuition, the top-up tax credit constants, and the s. 118.2 medical floor interaction. CRA publishes a tax year's T1 package in January of the FOLLOWING year, so the 2026 package does not exist yet and cannot until January 2027."
   }
 }
