@@ -16,3 +16,13 @@ dist/
 # would never match and the README would vanish too.
 docs/reference-local/*
 !docs/reference-local/README.md
+
+# Jason's local CRA form library, dropped in the repo root. Same Crown
+# copyright position as docs/reference-local/ above — it is a staging area,
+# not repo content, and a stray `git add -A` would otherwise commit ~720 CRA
+# PDFs into a commercially-licensed repository. Extract values from it; never
+# commit it.
+/2025 Tax Forms/
+
+# Local hook scratch state (tdd-guard), not project content.
+.claude/tdd-guard/

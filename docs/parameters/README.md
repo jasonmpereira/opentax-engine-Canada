@@ -1,5 +1,17 @@
 # docs/parameters — TY2025 parameter pins from CRA forms
 
+## Files
+
+| File | Holds |
+|---|---|
+| `ty2025-cra-forms.json` | 116 federal constants from the Ontario T1 package (the `5000-*` forms are common to every province) |
+| `ty2025-cwb-provincial.json` | Canada Workers Benefit amounts for the standard form and the three s. 122.71 agreement jurisdictions (AB, NU, QC) |
+| `ty2025-amt-t691.json` | Alternative minimum tax constants from Form T691 |
+| `indexation-2025-2026.json` | CRA's indexation page — 2025 **and 2026** indexed amounts, and the annual indexation factors |
+
+Three of the four are extracted from PDFs; the fourth is a web page. All four
+commit **values only**, never the source document.
+
 `ty2025-cra-forms.json` holds **116 statutory constants** read from CRA's own
 2025 T1 forms, each carrying the form, page, field and CRA's own description of
 the box it came from. These are primary authority for the indexed figures the
@@ -128,9 +140,20 @@ than apply these.
 Not present in any T1 package, still needed:
 
 - **CPP** contribution rates, YMPE and YAMPE (Schedule 8 references them; the
-  amounts live on a CRA rates page)
-- **T4127** payroll deductions formulas
-- **AB / NU / QC** packages — CWB reconfigurations and the Quebec abatement
-- The **indexation adjustment page** — not required for the values above, but
-  it states the 2.7% factor and would let s. 117.1 indexation be verified
-  rather than taken as given
+  amounts live on a CRA rates page). T4127 is now held locally and carries the
+  payroll arithmetic, so this is a cross-check away from closing.
+
+### Closed 2026-08-01
+
+Everything else on this list was retrieved once the work moved to a local
+machine, where `canada.ca` is reachable and Jason's CRA form library is on
+disk. See [`../research/m0/sourcing-manifest.md`](../research/m0/sourcing-manifest.md).
+
+- **AB / NU / QC** Schedule 6 → `ty2025-cwb-provincial.json`
+- **T691** → `ty2025-amt-t691.json`
+- **Indexation adjustment page** → `indexation-2025-2026.json`. It confirms the
+  2.7% factor for 2025 and 2.0% for 2026, and independently reproduces the four
+  bracket thresholds, the basic personal amount and eleven CWB figures already
+  pinned from the forms.
+- **T4127** (July 2025, plus the January and July 2026 editions) held at
+  `docs/reference-local/cra-rates-2025/`; not yet extracted.

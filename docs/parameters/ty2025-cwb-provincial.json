@@ -1,0 +1,264 @@
+{
+  "description": "Canada Workers Benefit amounts reconfigured under ITA s. 122.71 agreements, read from CRA's provincial Schedule 6 forms for TY2025. Values only — the forms are not reproduced (see docs/reference-local/README.md). These figures exist in NO legal instrument: s. 122.71 is an agreement power, not a regulation-making power, so the substituted amounts are never registered as a statutory instrument and appear in no consolidation. CRA's forms are the only published source.",
+  "taxYear": "2025",
+  "authority": "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.7 as modified for these provinces by agreements under s. 122.71",
+  "extractedFrom": "docs/reference-local/cra-t1-2025/{ontario,alberta,nunavut,quebec}",
+  "howRead": "Values marked source 'field' are read-only AcroForm field values pre-filled by CRA and extracted by tools/cra-forms/extract_params.py. Values marked source 'prose' are stated only in the form's printed instruction text for that line and were read from the page content stream. Both are primary authority; the distinction is recorded so an audit can reproduce either.",
+  "familyStatusModel": {
+    "standard": "Two categories. 'single' = neither an eligible spouse nor an eligible dependant; 'family' = either one.",
+    "alberta": "Two categories, same shape as standard.",
+    "nunavut": "Two categories, same shape as standard, but the line 26 reduction rate ALSO varies by category (standard and Alberta use one rate for both).",
+    "quebec": "FOUR categories — Quebec distinguishes an eligible spouse from an eligible dependant rather than treating either as 'family'. A two-category model cannot express Quebec."
+  },
+  "selfValidation": {
+    "method": "Each form prints an 'adjusted family net income limits' chart on page 3 stating the AFNI at which entitlement reaches nil. That figure is redundant: it must equal (reduction base amount) + (maximum benefit) / (reduction rate). All four jurisdictions reconcile, in every family category and for both the basic benefit and the disability supplement — 24 independent checks. Enforced by packages/corpus-ca-federal/test/cwb-params.test.ts.",
+    "note": "Quebec reconciles EXACTLY to the cent because its amounts carry cents; the others round to the dollar."
+  },
+  "jurisdictions": [
+    {
+      "code": "standard",
+      "appliesTo": "all provinces and territories except QC, AB and NU",
+      "form": "5000-S6",
+      "sourceFile": "5000-s6-fill-25e.pdf",
+      "sourceSha256": "a31ecaf0c664485b616c6726ba14b0194891ae81e6297abfd28adcee3da78574",
+      "basic": {
+        "workingIncomeBase": { "line": 17, "cents": "300000", "display": "$3,000.00", "source": "field" },
+        "rate": { "line": 19, "num": "27", "den": "100", "display": "27%", "source": "field" },
+        "maxBenefit": {
+          "line": 21,
+          "single": { "cents": "163300", "display": "$1,633" },
+          "family": { "cents": "281300", "display": "$2,813" },
+          "source": "prose"
+        },
+        "reductionBase": {
+          "line": 24,
+          "single": { "cents": "2685500", "display": "$26,855" },
+          "family": { "cents": "3063900", "display": "$30,639" },
+          "source": "prose"
+        },
+        "reductionRate": { "line": 26, "num": "15", "den": "100", "display": "15%", "source": "field" }
+      },
+      "disability": {
+        "workingIncomeBase": { "line": 30, "cents": "115000", "display": "$1,150.00", "source": "field" },
+        "rate": { "line": 32, "num": "27", "den": "100", "display": "27%", "source": "field" },
+        "maxSupplement": { "line": 34, "cents": "84300", "display": "$843", "source": "prose" },
+        "reductionBase": {
+          "line": 36,
+          "single": { "cents": "3774000", "display": "$37,740" },
+          "family": { "cents": "4938900", "display": "$49,389" },
+          "source": "prose"
+        },
+        "reductionRate": {
+          "line": 38,
+          "standard": { "num": "15", "den": "100", "display": "15%" },
+          "bothSpousesDtc": { "num": "15", "den": "200", "display": "7.5%" },
+          "source": "prose"
+        }
+      },
+      "afniLimits": {
+        "basic": { "single": "$37,742", "family": "$49,393" },
+        "disabilityOneDtc": { "single": "$43,360", "family": "$55,009" },
+        "disabilityBothDtc": { "family": "$60,629" },
+        "page": 3,
+        "source": "prose"
+      }
+    },
+    {
+      "code": "AB",
+      "appliesTo": "Alberta",
+      "form": "5009-S6",
+      "sourceFile": "5009-s6-fill-25e.pdf",
+      "sourceSha256": "82bc7e63a814a908f6877059f5735743928b0248d254dfa6ebd8791b0e7648fc",
+      "basic": {
+        "workingIncomeBase": { "line": 17, "cents": "276000", "display": "$2,760.00", "source": "field" },
+        "rate": { "line": 19, "num": "21", "den": "100", "display": "21%", "source": "field" },
+        "maxBenefit": {
+          "line": 21,
+          "single": { "cents": "175000", "display": "$1,750" },
+          "family": { "cents": "261900", "display": "$2,619" },
+          "source": "prose"
+        },
+        "reductionBase": {
+          "line": 24,
+          "single": { "cents": "2615900", "display": "$26,159" },
+          "family": { "cents": "3277200", "display": "$32,772" },
+          "source": "prose"
+        },
+        "reductionRate": { "line": 26, "num": "15", "den": "100", "display": "15%", "source": "field" }
+      },
+      "disability": {
+        "workingIncomeBase": { "line": 30, "cents": "91000", "display": "$910.00", "source": "field" },
+        "rate": { "line": 32, "num": "26", "den": "100", "display": "26%", "source": "field" },
+        "maxSupplement": { "line": 34, "cents": "84300", "display": "$843", "source": "prose" },
+        "reductionBase": {
+          "line": 36,
+          "single": { "cents": "3782600", "display": "$37,826" },
+          "family": { "cents": "5023200", "display": "$50,232" },
+          "source": "prose"
+        },
+        "reductionRate": {
+          "line": 38,
+          "standard": { "num": "15", "den": "100", "display": "15%" },
+          "bothSpousesDtc": { "num": "15", "den": "200", "display": "7.5%" },
+          "source": "prose"
+        }
+      },
+      "afniLimits": {
+        "basic": { "single": "$37,826", "family": "$50,232" },
+        "disabilityOneDtc": { "single": "$43,446", "family": "$55,852" },
+        "disabilityBothDtc": { "family": "$61,472" },
+        "page": 3,
+        "source": "prose"
+      }
+    },
+    {
+      "code": "NU",
+      "appliesTo": "Nunavut",
+      "form": "5014-S6",
+      "sourceFile": "5014-s6-fill-25e.pdf",
+      "sourceSha256": "d2be2cf1e5d8a67245c28cf42960541877312a02e793cc68b541adec8ec2bac2",
+      "basic": {
+        "workingIncomeBase": { "line": 17, "cents": "600000", "display": "$6,000.00", "source": "field" },
+        "rate": { "line": 19, "num": "14", "den": "100", "display": "14%", "source": "field" },
+        "maxBenefit": {
+          "line": 21,
+          "single": { "cents": "162100", "display": "$1,621" },
+          "family": { "cents": "243500", "display": "$2,435" },
+          "source": "prose"
+        },
+        "reductionBase": {
+          "line": 24,
+          "single": { "cents": "2683200", "display": "$26,832" },
+          "family": { "cents": "3692700", "display": "$36,927" },
+          "source": "prose"
+        },
+        "reductionRate": {
+          "line": 26,
+          "single": { "num": "4", "den": "100", "display": "4%" },
+          "family": { "num": "8", "den": "100", "display": "8%" },
+          "source": "prose",
+          "note": "Nunavut is the only jurisdiction whose line 26 reduction rate varies by family status. The read-only field on this line is absent for exactly that reason."
+        }
+      },
+      "disability": {
+        "workingIncomeBase": { "line": 30, "cents": "480000", "display": "$4,800.00", "source": "field" },
+        "rate": { "line": 32, "num": "26", "den": "100", "display": "26%", "source": "field" },
+        "maxSupplement": { "line": 34, "cents": "93600", "display": "$936", "source": "prose" },
+        "reductionBase": {
+          "line": 36,
+          "single": { "cents": "6735700", "display": "$67,357" },
+          "family": { "cents": "6736500", "display": "$67,365" },
+          "source": "prose"
+        },
+        "reductionRate": {
+          "line": 38,
+          "standard": { "num": "12", "den": "100", "display": "12%" },
+          "bothSpousesDtc": { "num": "6", "den": "100", "display": "6%" },
+          "source": "prose"
+        }
+      },
+      "afniLimits": {
+        "basic": { "single": "$67,357", "family": "$67,365" },
+        "disabilityOneDtc": { "single": "$75,157", "family": "$75,165" },
+        "disabilityBothDtc": { "family": "$82,965" },
+        "page": 3,
+        "source": "prose"
+      }
+    },
+    {
+      "code": "QC",
+      "appliesTo": "Quebec",
+      "form": "5005-S6",
+      "sourceFile": "5005-s6-fill-25e.pdf",
+      "sourceSha256": "72f049ac202e00db6a457018712a933537c2817fce00258d1a7003973bf91b37",
+      "categories": ["neither", "spouseOnly", "dependantOnly", "both"],
+      "basic": {
+        "workingIncomeBase": {
+          "line": 17,
+          "neither": { "cents": "240000", "display": "$2,400" },
+          "spouseOnly": { "cents": "360000", "display": "$3,600" },
+          "dependantOnly": { "cents": "240000", "display": "$2,400" },
+          "both": { "cents": "360000", "display": "$3,600" },
+          "source": "prose",
+          "note": "The form reads 'If you had an eligible spouse or you had both an eligible spouse and an eligible dependant, enter $3,600. If not, enter $2,400.' — i.e. $3,600 whenever there is an eligible spouse."
+        },
+        "rate": {
+          "line": 19,
+          "neither": { "num": "373", "den": "1000", "display": "37.3%" },
+          "spouseOnly": { "num": "373", "den": "1000", "display": "37.3%" },
+          "dependantOnly": { "num": "20", "den": "100", "display": "20%" },
+          "both": { "num": "239", "den": "1000", "display": "23.9%" },
+          "source": "prose",
+          "note": "The form's 'If not' branch (37.3%) catches BOTH 'neither' and 'spouse only'."
+        },
+        "maxBenefit": {
+          "line": 21,
+          "neither": { "cents": "381206", "display": "$3,812.06" },
+          "spouseOnly": { "cents": "594338", "display": "$5,943.38" },
+          "dependantOnly": { "cents": "204400", "display": "$2,044.00" },
+          "both": { "cents": "380823", "display": "$3,808.23" },
+          "source": "prose"
+        },
+        "reductionBase": {
+          "line": 24,
+          "neither": { "cents": "1417005", "display": "$14,170.05" },
+          "spouseOnly": { "cents": "2178719", "display": "$21,787.19" },
+          "dependantOnly": { "cents": "1434156", "display": "$14,341.56" },
+          "both": { "cents": "2200775", "display": "$22,007.75" },
+          "source": "prose"
+        },
+        "reductionRate": { "line": 26, "num": "20", "den": "100", "display": "20%", "source": "field" }
+      },
+      "disability": {
+        "workingIncomeBase": { "line": 30, "cents": "120000", "display": "$1,200.00", "source": "field" },
+        "rate": {
+          "line": 32,
+          "withSpouse": { "num": "20", "den": "100", "display": "20%" },
+          "withoutSpouse": { "num": "40", "den": "100", "display": "40%" },
+          "source": "prose"
+        },
+        "maxSupplement": { "line": 34, "cents": "85131", "display": "$851.31", "source": "prose" },
+        "reductionBase": {
+          "line": 36,
+          "neither": { "cents": "3323035", "display": "$33,230.35" },
+          "spouseOnly": { "cents": "5150409", "display": "$51,504.09" },
+          "dependantOnly": { "cents": "2456156", "display": "$24,561.56" },
+          "both": { "cents": "4104890", "display": "$41,048.90" },
+          "source": "prose"
+        },
+        "reductionRate": {
+          "line": 38,
+          "standard": { "num": "20", "den": "100", "display": "20%" },
+          "bothSpousesDtc": { "num": "10", "den": "100", "display": "10%" },
+          "source": "prose"
+        }
+      },
+      "afniLimits": {
+        "basic": {
+          "neither": "$33,230.35",
+          "spouseOnly": "$51,504.09",
+          "dependantOnly": "$24,561.56",
+          "both": "$41,048.90"
+        },
+        "disabilityOneDtc": {
+          "neither": "$37,486.90",
+          "spouseOnly": "$55,760.64",
+          "dependantOnly": "$28,818.11",
+          "both": "$45,305.45"
+        },
+        "disabilityBothDtc": { "spouseOnly": "$60,017.19", "both": "$49,562.00" },
+        "page": 3,
+        "source": "prose"
+      }
+    }
+  ],
+  "commonToAllJurisdictions": {
+    "secondaryEarnerExemptionMax": {
+      "line": 14,
+      "cents": "1638600",
+      "display": "$16,386",
+      "source": "prose",
+      "note": "Identical on all four forms."
+    }
+  }
+}

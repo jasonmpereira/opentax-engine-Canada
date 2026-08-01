@@ -1,0 +1,167 @@
+{
+  "description": "Alternative minimum tax constants for TY2025, read from CRA Form T691. Values only — the form is not reproduced (see docs/reference-local/README.md).",
+  "taxYear": "2025",
+  "form": "T691",
+  "formTitle": "Alternative Minimum Tax",
+  "edition": "T691 E (25)",
+  "sourceFile": "t691-fill-25e.pdf",
+  "sourceSha256": "64c10c0cca5ceb7b4d46354c86734f00e85a253ad93b9aaac458320d83194341",
+  "authority": "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 127.5-127.55 (Division E.1, Minimum Tax)",
+  "howRead": "source 'field' = read-only AcroForm value pre-filled by CRA; source 'prose' = stated only in the form's printed instruction text.",
+
+  "coreFormula": {
+    "statute": "s. 127.51",
+    "text": "An individual's minimum amount for a taxation year is the amount determined by the formula A(B - C) - D where A is 20.5%; B is the individual's adjusted taxable income for the year determined under section 127.52; C is (a) the first dollar amount for the year referred to in paragraph 117(2)(d) ...; and D is the individual's basic minimum tax credit for the year determined under section 127.531.",
+    "note": "Verbatim from docs/sources/ita-consolidated-2026-06-14.xml, s. 127.51."
+  },
+
+  "rate": {
+    "value": { "num": "41", "den": "200" },
+    "display": "20.5%",
+    "t691Line": 96,
+    "t691Label": "Line 96. Federal tax rate.",
+    "source": "field",
+    "statute": "s. 127.51, element A"
+  },
+
+  "basicExemption": {
+    "cents": "17788200",
+    "display": "$177,882.00",
+    "t691Line": 94,
+    "t691Label": "Line 94. Basic exemption.",
+    "source": "field",
+    "statute": "s. 127.51, element C — 'the first dollar amount for the year referred to in paragraph 117(2)(d)'",
+    "crossCheck": {
+      "independentSource": "The exemption is not a free-standing constant: s. 127.51 DERIVES it from the fourth federal bracket threshold. ITA s. 117(2)(d) reads '$177,882' in the consolidated text, and CRA form 5006-R Step 5 Part A prints $177,882 as the fourth bracket threshold — already pinned in ty2025-cra-forms.json. Three sources agree.",
+      "consequence": "A TY2026 version of this rule must take the exemption from the 2026 s. 117(2)(d) amount, NOT by indexing $177,882 independently."
+    }
+  },
+
+  "adjustedTaxableIncomeAdjustments": {
+    "statute": "s. 127.52",
+    "note": "Only the constants are pinned here; which adjustments the corpus models is a separate scoping question recorded in rules/amt.ts.",
+    "capitalGainsInclusionAddback": {
+      "t691Line": 23,
+      "note": "T691 Part 1 lines 15-23 bring the non-taxable part of capital gains into adjusted taxable income, i.e. a 100% inclusion rate for AMT purposes against the 50% used for regular tax.",
+      "source": "prose"
+    },
+    "giftsOfPubliclyListedSecurities": {
+      "t691Line": 26,
+      "num": "30",
+      "den": "100",
+      "display": "30%",
+      "source": "prose"
+    },
+    "securityOptionsGiftAdjustment": {
+      "t691Line": 31,
+      "num": "40",
+      "den": "100",
+      "display": "40%",
+      "source": "prose"
+    },
+    "nonDeductibleExpensesRate": {
+      "t691Line": 79,
+      "num": "50",
+      "den": "100",
+      "display": "50%",
+      "t691Label": "Line 79. Applicable rate.",
+      "source": "field",
+      "note": "Applied to the total of lines 63, 68 and 77 — deductions and expenses only half-allowed for AMT."
+    },
+    "nonEligibleDividendReversal": {
+      "t691Line": 84,
+      "num": "130435",
+      "den": "1000000",
+      "display": "13.0435%",
+      "source": "prose",
+      "note": "Removes the s. 82(1)(b)(i)(B) 15% gross-up: 0.15/1.15 = 13.0435%."
+    },
+    "eligibleDividendReversal": {
+      "t691Line": 85,
+      "num": "275362",
+      "den": "1000000",
+      "display": "27.5362%",
+      "source": "prose",
+      "note": "Removes the s. 82(1)(b)(ii)(D) 38% gross-up: 0.38/1.38 = 27.5362%."
+    },
+    "lifetimeCapitalGainsExemptionAddback": {
+      "t691Line": 87,
+      "num": "40",
+      "den": "100",
+      "display": "40%",
+      "source": "prose"
+    }
+  },
+
+  "basicMinimumTaxCredit": {
+    "statute": "s. 127.531",
+    "nonRefundableCreditsRate": {
+      "t691Line": 98,
+      "num": "50",
+      "den": "100",
+      "display": "50%",
+      "source": "prose",
+      "statuteText": "1/2 of an amount deducted under any of subsections 118(1), (2), (3) and (10), sections 118.01 to 118.07, subsections 118.3(1), (2) and (3) and sections 118.5 to 118.9 ... [and] 1/2 of the amount that was claimed under section 118.2",
+      "note": "T691 line 98 applies 50% to line 33800 of the return, which is the s. 118 family total BEFORE donations — matching paras. 127.531(a) and (b)."
+    },
+    "donationsRate": {
+      "t691Line": 99,
+      "num": "80",
+      "den": "100",
+      "display": "80%",
+      "source": "prose",
+      "statuteText": "4/5 of the amount that was claimed under section 118.1",
+      "note": "4/5 = 80%. T691 line 99 applies it to line 34900 of the return."
+    }
+  },
+
+  "specialForeignTaxCredit": {
+    "statute": "s. 127.54",
+    "applicableRate": {
+      "t691Line": 5,
+      "part": 4,
+      "num": "41",
+      "den": "200",
+      "display": "20.5%",
+      "t691Label": "Line 5. Applicable rate.",
+      "source": "field"
+    },
+    "nonBusinessTaxRate": {
+      "t691Line": 7,
+      "part": 4,
+      "num": "666666",
+      "den": "1000000",
+      "display": "66.6666%",
+      "source": "prose"
+    }
+  },
+
+  "basicFederalTax": {
+    "t691Part": 2,
+    "note": "T691 Part 2 computes basic federal tax (T1 line 42900) as line 40400 minus (line 35000 total non-refundable credits + line 40425 dividend tax credit), then minus any minimum tax carryover applied. This is the definition the corpus uses for ca.federal.basic_federal_tax.",
+    "source": "prose"
+  },
+
+  "quebecAbatementBase": {
+    "t691Part": 6,
+    "t691Line": 7,
+    "source": "prose",
+    "footnote14": "Use the amount on line 7 as your basic federal tax (instead of line 42900 of your return) when you calculate any refundable Quebec or Yukon First Nations abatement.",
+    "statute": "s. 120(4), definition 'tax otherwise payable under this Part', para. (a): 'the greater of (i) the individual\"s minimum amount for the year determined under section 127.51, and (ii) the amount that, but for this section, would be the individual's tax payable under this Part for the year ...'",
+    "note": "CRA's footnote is the operational form of the s. 120(4) 'greater of'. This is why the Quebec abatement is gated on AMT: its base is the GREATER of basic federal tax and the s. 127.51 minimum amount, so the abatement cannot be computed until the minimum amount can be."
+  },
+
+  "reportingLines": {
+    "additionalTaxUnderAmt": {
+      "t1Line": "41700",
+      "t691Part": 6,
+      "t691Line": 14,
+      "source": "prose"
+    },
+    "minimumTaxCarryover": {
+      "t691Part": 8,
+      "statute": "s. 120.2",
+      "note": "Carryforward of AMT paid, applied against regular tax in a later year. Scoped out of the initial rule — see rules/amt.ts."
+    }
+  }
+}
