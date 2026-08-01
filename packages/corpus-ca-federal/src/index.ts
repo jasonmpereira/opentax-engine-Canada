@@ -118,12 +118,12 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  *   is settled: 3% (ITA 120(2)) + 8.5 + 5 units (FPFAA ss. 27(2),(3)).
  * TODO(rules/amt.ts): the minimum tax CARRYOVER (s. 120.2, line 40427) is not
  *   modelled — no fact expresses a prior year. AMT itself has landed.
- * TODO(rules/cwb.ts): AB/QC/NU only. The standard rule has landed; those
- *   three provinces refuse PERMANENTLY on statutory grounds — s. 122.71 sets
- *   their amounts by federal-provincial AGREEMENT, never published as a legal
- *   instrument. Closing them needs CRA forms 5009-S6 / 5014-S6 / 5005-S6
- *   dropped into docs/reference-local/cra-t1-2025/{alberta,nunavut,quebec}/;
- *   tools/cra-forms/extract_params.py will read them unchanged.
+ * TODO(rules/cwb.ts): the SECONDARY EARNER EXEMPTION (Schedule 6 line 14,
+ *   $16,386) is not modelled — it needs the spouse's working income and the
+ *   catalogue carries only `spouseNetIncome`. It can only increase the
+ *   benefit, so omitting it understates. AB/QC/NU landed 2026-08-01 from CRA
+ *   forms 5009-S6 / 5014-S6 / 5005-S6; their amounts remain absent from every
+ *   legal instrument and always will be.
  *
  * Benefits (milestone 2, AFNI-first — see README):
  * TODO(rules/afni.ts): adjusted family net income

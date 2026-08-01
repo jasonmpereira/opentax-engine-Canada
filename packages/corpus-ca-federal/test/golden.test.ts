@@ -442,12 +442,23 @@ describe("Canada Workers Benefit (s. 122.7, refundable, line 45300)", () => {
       .toBe(84300n);
   });
 
-  it("REFUSES for Alberta, Quebec and Nunavut — s. 122.71 agreement amounts", () => {
+  it("uses each province's own s. 122.71 agreement amounts for AB, QC and NU", () => {
+    // This asserted a REFUSAL until 2026-08-01, when CRA forms 5009-S6,
+    // 5005-S6 and 5014-S6 were obtained. The amounts still appear in no legal
+    // instrument and never will — see rules/cwb.ts — so the forms remain the
+    // sole authority. Full parameter coverage is in test/cwb-params.test.ts;
+    // what matters here is that each is DIFFERENT from the standard figure,
+    // since silently applying the standard amounts was the original hazard.
+    const standard = cents({ ...WHO, employmentIncome: 20000 }, "ca.federal.cwb");
+    const seen = new Set<bigint>([standard]);
     for (const province of ["AB", "QC", "NU"]) {
-      expect(() =>
-        cents({ ...WHO, province, employmentIncome: 20000 }, "ca.federal.cwb"),
-      ).toThrow(/122\.71|agreement/i);
+      const v = cents({ ...WHO, province, employmentIncome: 20000 }, "ca.federal.cwb");
+      expect(v).toBeGreaterThan(0n);
+      expect(v).not.toBe(standard);
+      seen.add(v);
     }
+    // Four jurisdictions, four distinct answers on identical facts.
+    expect(seen.size).toBe(4);
   });
 
   it("computes for every other province", () => {

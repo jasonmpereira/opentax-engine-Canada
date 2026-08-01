@@ -2,8 +2,8 @@
  * Canada Workers Benefit — ITA s. 122.7, CRA Schedule 6. T1 line 45300.
  * REFUNDABLE, so it is not part of net federal tax (line 42000).
  *
- * ── WHY AB, QC AND NU REFUSE, AND WHY THAT IS PERMANENT ──
- * Those three provinces have reconfigured amounts. The power is ITA s. 122.71:
+ * ── FOUR JURISDICTIONS, NOT ONE ──
+ * Alberta, Quebec and Nunavut have reconfigured amounts under ITA s. 122.71:
  *
  *   "The Minister of Finance may enter into an agreement with the government
  *    of a province whereby the amounts determined under subsections 122.7(2)
@@ -14,23 +14,38 @@
  * "prescribed", no delegation to the Income Tax Regulations, and the
  * substituted amounts are therefore never registered as a statutory
  * instrument. Confirmed negatively: the ITR contains zero occurrences of
- * 122.7 or 122.71, in our committed copy and in the Justice Canada mirror's,
- * and the mirror's own index shows the ITR is the only income-tax regulation
- * in the federal corpus. No future consolidation will ever carry these
- * figures.
+ * 122.7 or 122.71, in our committed copy and in the Justice Canada mirror's.
+ * NO FUTURE CONSOLIDATION WILL EVER CARRY THESE FIGURES.
  *
- * So the AB/QC/NU amounts are not merely blocked by the canada.ca egress
- * wall — they are not derivable from law at all. They exist only on CRA's
- * separate forms 5009-S6 (AB), 5014-S6 (NU) and 5005-S6 (QC). The standard
- * form is titled "Schedule 6 – Canada Workers Benefit (for all except QC, AB,
- * and NU)", which is the scope condition this rule encodes.
+ * These three branches therefore rest on CRA's forms and nothing else —
+ * 5009-S6 (AB), 5014-S6 (NU) and 5005-S6 (QC), extracted to
+ * docs/parameters/ty2025-cwb-provincial.json. They refused outright until
+ * 2026-08-01, when the forms were obtained. The refusal was never a
+ * placeholder: it cited the provision explaining why the number could not be
+ * had, and silently applying the standard amounts to an Alberta filer would
+ * have been a wrong answer with a confident citation.
  *
- * The refusal is therefore well-founded rather than a placeholder: it cites a
- * real provision explaining why the number cannot be obtained. Silently
- * applying the standard amounts to an Alberta filer would be a wrong answer
- * with a confident citation, which is the failure this project exists to
- * prevent. Note CRA's guide does not even warn the reader that the three
- * provinces differ.
+ * ── QUEBEC HAS FOUR FAMILY CATEGORIES ──
+ * Every other jurisdiction asks one question: is there an eligible spouse OR
+ * an eligible dependant? Quebec asks two, and prices all four answers
+ * differently — different maxima, different phase-out bases, and a rate that
+ * takes three distinct values. A spouse-only filer and a dependant-only filer
+ * are treated as far apart as either is from a filer with neither. The
+ * `HAS_FAMILY` predicate the other three share cannot express this, which is
+ * why Quebec gets its own builder below rather than a parameter swap.
+ *
+ * Nunavut is a milder version of the same divergence: its phase-out RATE
+ * varies by family status (4% single, 8% family) where the standard form and
+ * Alberta use a single rate for both. That is why CRA leaves Nunavut's line 26
+ * blank as a pre-filled field and states it in prose instead.
+ *
+ * ── THE FORMS SELF-VALIDATE ──
+ * Each Schedule 6 prints, on page 3, the adjusted family net income at which
+ * entitlement reaches nil. That figure is redundant — it must equal the
+ * phase-out base plus the maximum divided by the phase-out rate — so it checks
+ * the other three parameters. All four jurisdictions reconcile in every family
+ * category, for both the basic benefit and the disability supplement. See
+ * test/cwb-params.test.ts, which enforces all 24.
  *
  * ── APPROXIMATIONS, STATED ──
  * Two s. 122.7(1) defined terms are approximated, because no fact expresses
@@ -44,47 +59,350 @@
  *
  * The "eligible spouse" test is likewise approximated by marital status: the
  * statute requires the spouse to be an eligible individual in their own right.
+ *
+ * The secondary earner exemption (Schedule 6 line 14, $16,386 in every
+ * jurisdiction) is NOT modelled: it needs the spouse's working income, and the
+ * catalogue carries only `spouseNetIncome`. It can only INCREASE the benefit,
+ * by reducing adjusted family net income, so omitting it understates rather
+ * than overstates — the conservative direction for a refundable credit.
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, RateLit, Rule } from "@invaro/opentax-core";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 const money = (cents: string): Expr => ({ kind: "money", cents });
-const c = (dollars: number): string => String(BigInt(dollars) * 100n);
 
 const CITE = {
-  source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.7; CRA Schedule 6 (5000-S6, 2025)",
+  source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.7",
   section: "s. 122.7(2)-(3)",
   url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.7.html",
 };
 
-/** True when the filer has an eligible spouse or an eligible dependant. */
-const HAS_FAMILY: Expr = {
+/** s. 122.71 — the agreement power under which AB, QC and NU differ. */
+const AGREEMENT_CITE = {
+  source:
+    "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 122.7, 122.71; amounts from the CRA form named in the rule title",
+  section: "s. 122.71",
+  url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.71.html",
+  excerpt:
+    "The Minister of Finance may enter into an agreement with the government of a province whereby the amounts determined under subsections 122.7(2) and (3) in respect of an individual resident in the province at the end of a taxation year shall, for that taxation year, be replaced by amounts determined in accordance with the agreement.",
+};
+
+const HAS_SPOUSE: Expr = {
   kind: "or",
   args: [
     { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "married" } },
     { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "common-law" } },
-    fact("hasEligibleDependant"),
   ],
 };
 
-/** AB, QC and NU have s. 122.71 agreement amounts this corpus cannot obtain. */
-const AGREEMENT_PROVINCE: Expr = {
-  kind: "or",
-  args: ["AB", "QC", "NU"].map((p) => ({
-    kind: "cmp" as const,
-    op: "eq" as const,
-    left: fact("province"),
-    right: { kind: "enum" as const, value: p },
-  })),
+const HAS_DEPENDANT: Expr = fact("hasEligibleDependant");
+
+/** The two-category test the standard form, Alberta and Nunavut all use. */
+const HAS_FAMILY: Expr = { kind: "or", args: [HAS_SPOUSE, HAS_DEPENDANT] };
+
+/** Working income (Schedule 6 line 5) minus a base, floored at nil. */
+const excess = (left: Expr, right: Expr): Expr => ({
+  kind: "max0",
+  arg: { kind: "sub", left, right },
+});
+
+const at = (base: Expr, rate: RateLit): Expr => ({
+  kind: "mulRate",
+  base,
+  rate,
+  round: "half-up",
+});
+
+const pick = (cond: Expr, then: Expr, otherwise: Expr): Expr => ({
+  kind: "if",
+  cond,
+  then,
+  else: otherwise,
+});
+
+/**
+ * The Schedule 6 shape, common to all four jurisdictions:
+ *
+ *   min( maximum, rate x (working income − base) )      Step 2 lines 16-22
+ *   − reductionRate x (adjusted net income − base)      Step 2 lines 23-27
+ *   floored at nil                                      Step 2 line 28
+ *
+ * Only the parameter SELECTION differs between jurisdictions, so the arithmetic
+ * lives here once and the four builders below choose what to feed it.
+ */
+function schedule6Step(opts: {
+  incomeBase: Expr;
+  rate: Expr;
+  maximum: Expr;
+  reduction: Expr;
+}): Expr {
+  return {
+    kind: "max0",
+    arg: {
+      kind: "sub",
+      left: { kind: "min", args: [opts.maximum, opts.rate] },
+      right: opts.reduction,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Two-category jurisdictions: the standard form, Alberta, Nunavut
+// ---------------------------------------------------------------------------
+
+interface TwoCat {
+  single: string;
+  family: string;
+}
+
+interface TwoCatConfig {
+  code: string;
+  form: string;
+  /** Schedule 6 line 17 / line 30 base amount. */
+  incomeBase: string;
+  /** Line 19 / line 32 rate. */
+  rate: RateLit;
+  /** Line 21 maximum benefit / line 34 maximum supplement. */
+  maximum: TwoCat | string;
+  /** Line 24 / line 36 phase-out base. */
+  reductionBase: TwoCat;
+  /** Line 26 / line 38 phase-out rate — one rate, or one per category. */
+  reductionRate: RateLit | { single: RateLit; family: RateLit };
+}
+
+function twoCatFormula(cfg: TwoCatConfig, workingIncome: Expr): Expr {
+  const maximum =
+    typeof cfg.maximum === "string"
+      ? money(cfg.maximum)
+      : pick(HAS_FAMILY, money(cfg.maximum.family), money(cfg.maximum.single));
+
+  const reductionExcess = excess(
+    rule("ca.federal.net_income"),
+    pick(HAS_FAMILY, money(cfg.reductionBase.family), money(cfg.reductionBase.single)),
+  );
+
+  // A rate cannot be selected by an expression — `mulRate` takes a literal —
+  // so a category-varying rate branches over the whole multiplication.
+  const reduction =
+    "num" in cfg.reductionRate
+      ? at(reductionExcess, cfg.reductionRate)
+      : pick(
+          HAS_FAMILY,
+          at(reductionExcess, cfg.reductionRate.family),
+          at(reductionExcess, cfg.reductionRate.single),
+        );
+
+  return schedule6Step({
+    incomeBase: money(cfg.incomeBase),
+    rate: at(excess(workingIncome, money(cfg.incomeBase)), cfg.rate),
+    maximum,
+    reduction,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Quebec: four categories
+// ---------------------------------------------------------------------------
+
+interface QcCat<T> {
+  neither: T;
+  spouseOnly: T;
+  dependantOnly: T;
+  both: T;
+}
+
+/** Select among Quebec's four categories. Order: both, spouse, dependant, neither. */
+function qcPick<T>(v: QcCat<T>, lift: (t: T) => Expr): Expr {
+  return pick(
+    HAS_SPOUSE,
+    pick(HAS_DEPENDANT, lift(v.both), lift(v.spouseOnly)),
+    pick(HAS_DEPENDANT, lift(v.dependantOnly), lift(v.neither)),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Parameter tables — docs/parameters/ty2025-cwb-provincial.json
+// ---------------------------------------------------------------------------
+
+const R = (num: string, den: string): RateLit => ({ num, den });
+
+const BASIC: Record<string, TwoCatConfig> = {
+  standard: {
+    code: "standard",
+    form: "5000-S6",
+    incomeBase: "300000", // $3,000 — line 17, a fixed statutory constant
+    rate: R("27", "100"),
+    maximum: { single: "163300", family: "281300" },
+    reductionBase: { single: "2685500", family: "3063900" },
+    reductionRate: R("15", "100"),
+  },
+  AB: {
+    code: "AB",
+    form: "5009-S6",
+    incomeBase: "276000", // $2,760
+    rate: R("21", "100"),
+    maximum: { single: "175000", family: "261900" },
+    reductionBase: { single: "2615900", family: "3277200" },
+    reductionRate: R("15", "100"),
+  },
+  NU: {
+    code: "NU",
+    form: "5014-S6",
+    incomeBase: "600000", // $6,000
+    rate: R("14", "100"),
+    maximum: { single: "162100", family: "243500" },
+    reductionBase: { single: "2683200", family: "3692700" },
+    // The only jurisdiction whose phase-out rate varies by family status.
+    reductionRate: { single: R("4", "100"), family: R("8", "100") },
+  },
 };
 
-const REFUSE_AGREEMENT_PROVINCE = {
-  kind: "unsupported" as const,
-  reason:
-    "The Canada Workers Benefit is reconfigured for Alberta, Quebec and Nunavut under an ITA s. 122.71 agreement between the Minister of Finance and the province. That is an agreement power, not a regulation-making power: the substituted amounts are never registered as a statutory instrument and appear in no consolidation — the Income Tax Regulations contain no reference to s. 122.7 at all. They exist only on CRA forms 5009-S6 (AB), 5014-S6 (NU) and 5005-S6 (QC), none of which this corpus holds. Applying the standard amounts here would produce a wrong answer with a confident citation.",
+const DISABILITY: Record<string, TwoCatConfig> = {
+  standard: {
+    code: "standard",
+    form: "5000-S6",
+    incomeBase: "115000", // $1,150 — not indexed
+    rate: R("27", "100"),
+    maximum: "84300",
+    reductionBase: { single: "3774000", family: "4938900" },
+    reductionRate: R("15", "100"),
+  },
+  AB: {
+    code: "AB",
+    form: "5009-S6",
+    incomeBase: "91000", // $910
+    rate: R("26", "100"),
+    maximum: "84300",
+    reductionBase: { single: "3782600", family: "5023200" },
+    reductionRate: R("15", "100"),
+  },
+  NU: {
+    code: "NU",
+    form: "5014-S6",
+    incomeBase: "480000", // $4,800
+    rate: R("26", "100"),
+    maximum: "93600", // $936, not the standard $843
+    reductionBase: { single: "6735700", family: "6736500" },
+    reductionRate: R("12", "100"), // not the standard 15%
+  },
 };
+
+const QC_BASIC = {
+  incomeBase: { neither: "240000", spouseOnly: "360000", dependantOnly: "240000", both: "360000" },
+  rate: {
+    neither: R("373", "1000"),
+    spouseOnly: R("373", "1000"),
+    dependantOnly: R("20", "100"),
+    both: R("239", "1000"),
+  },
+  maximum: { neither: "381206", spouseOnly: "594338", dependantOnly: "204400", both: "380823" },
+  reductionBase: {
+    neither: "1417005",
+    spouseOnly: "2178719",
+    dependantOnly: "1434156",
+    both: "2200775",
+  },
+  reductionRate: R("20", "100"),
+};
+
+const QC_DISABILITY = {
+  incomeBase: "120000", // $1,200
+  rateWithSpouse: R("20", "100"),
+  rateWithoutSpouse: R("40", "100"),
+  maximum: "85131", // $851.31
+  reductionBase: {
+    neither: "3323035",
+    spouseOnly: "5150409",
+    dependantOnly: "2456156",
+    both: "4104890",
+  },
+  reductionRate: R("20", "100"),
+};
+
+function qcBasicFormula(workingIncome: Expr): Expr {
+  // The rate varies four ways, so the whole multiplication branches.
+  const rateTerm = qcPick(QC_BASIC.rate, (r) =>
+    at(excess(workingIncome, qcPick(QC_BASIC.incomeBase, money)), r),
+  );
+  return schedule6Step({
+    incomeBase: qcPick(QC_BASIC.incomeBase, money),
+    rate: rateTerm,
+    maximum: qcPick(QC_BASIC.maximum, money),
+    reduction: at(
+      excess(rule("ca.federal.net_income"), qcPick(QC_BASIC.reductionBase, money)),
+      QC_BASIC.reductionRate,
+    ),
+  });
+}
+
+function qcDisabilityFormula(workingIncome: Expr): Expr {
+  const gained = excess(workingIncome, money(QC_DISABILITY.incomeBase));
+  return schedule6Step({
+    incomeBase: money(QC_DISABILITY.incomeBase),
+    // Line 32: 20% with an eligible spouse, 40% without.
+    rate: pick(
+      HAS_SPOUSE,
+      at(gained, QC_DISABILITY.rateWithSpouse),
+      at(gained, QC_DISABILITY.rateWithoutSpouse),
+    ),
+    maximum: money(QC_DISABILITY.maximum),
+    reduction: at(
+      excess(rule("ca.federal.net_income"), qcPick(QC_DISABILITY.reductionBase, money)),
+      QC_DISABILITY.reductionRate,
+    ),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Rules
+// ---------------------------------------------------------------------------
+
+const WORKING_INCOME = rule("ca.federal.cwb_working_income");
+
+/** Build the four per-jurisdiction rules for one Schedule 6 step. */
+function jurisdictionRules(
+  step: "basic" | "disability_supplement",
+  title: string,
+  step2Excerpt: string,
+  table: Record<string, TwoCatConfig>,
+  qcFormula: (wi: Expr) => Expr,
+): Rule[] {
+  const mk = (code: string, form: string, formula: Expr): Rule => ({
+    id: `ca.federal.cwb_${step}_${code.toLowerCase()}`,
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: `${title} — ${code === "standard" ? "standard amounts" : code} (${form})`,
+    citation:
+      code === "standard"
+        ? { ...CITE, excerpt: step2Excerpt }
+        : { ...AGREEMENT_CITE, section: "s. 122.71" },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" as const },
+    formula,
+  });
+
+  return [
+    mk("standard", table.standard.form, twoCatFormula(table.standard, WORKING_INCOME)),
+    mk("AB", table.AB.form, twoCatFormula(table.AB, WORKING_INCOME)),
+    mk("NU", table.NU.form, twoCatFormula(table.NU, WORKING_INCOME)),
+    mk("QC", step === "basic" ? "5005-S6" : "5005-S6", qcFormula(WORKING_INCOME)),
+  ];
+}
+
+/** Route to the jurisdiction's own rule. Lazy: only the matching one evaluates. */
+const byProvince = (step: string): Expr => ({
+  kind: "match",
+  on: fact("province"),
+  cases: [
+    { when: "AB", value: rule(`ca.federal.cwb_${step}_ab`) },
+    { when: "NU", value: rule(`ca.federal.cwb_${step}_nu`) },
+    { when: "QC", value: rule(`ca.federal.cwb_${step}_qc`) },
+  ],
+  else: rule(`ca.federal.cwb_${step}_standard`),
+});
 
 export const cwbRules: Rule[] = [
   {
@@ -102,164 +420,67 @@ export const cwbRules: Rule[] = [
     output: { type: "money" },
     formula: { kind: "add", args: [fact("employmentIncome"), fact("selfEmploymentIncome")] },
   },
+
+  ...jurisdictionRules(
+    "basic",
+    "Canada Workers Benefit, basic amount (Schedule 6 Step 2)",
+    "…the amount determined by the formula A − B where A is (a) if the individual has neither an eligible spouse nor an eligible dependant for the taxation year, the lesser of $1,395 and 27% of the amount, if any, by which the individual's working income for the taxation year exceeds $3,000 … and B is (a) … 15% of the amount, if any, by which the individual's adjusted net income for the taxation year exceeds $22,944 … [2019 base amounts; the indexed TY2025 figures are on CRA Schedule 6 lines 21 and 24]",
+    BASIC,
+    qcBasicFormula,
+  ),
+
   {
     id: "ca.federal.cwb_basic",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Canada Workers Benefit, basic amount (Schedule 6 Step 2)",
+    title: "Canada Workers Benefit, basic amount (line 45300, Step 2)",
     citation: {
       ...CITE,
       excerpt:
-        "…the amount determined by the formula A − B where A is (a) if the individual has neither an eligible spouse nor an eligible dependant for the taxation year, the lesser of $1,395 and 27% of the amount, if any, by which the individual's working income for the taxation year exceeds $3,000 … and B is (a) … 15% of the amount, if any, by which the individual's adjusted net income for the taxation year exceeds $22,944 … [2019 base amounts; the indexed TY2025 figures are on CRA Schedule 6 lines 21 and 24]",
+        "…the amount determined by the formula A − B … [s. 122.7(2); for Alberta, Quebec and Nunavut the amounts are replaced under s. 122.71 by agreement, and are taken from CRA forms 5009-S6, 5005-S6 and 5014-S6 respectively]",
     },
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    parameters: {
-      // $3,000 and the 27% / 15% rates are NOT in the s. 117.1(2) indexation
-      // list — they are fixed statutory constants, which CRA's form confirms
-      // by pre-filling them unchanged. The maxima and thresholds ARE indexed
-      // (s. 117.1(2)(q)) and come from the TY2025 form.
-      exclusion: { value: c(3000), type: "money" },
-      maxSingle: { value: c(1633), type: "money" },
-      maxFamily: { value: c(2813), type: "money" },
-      thresholdSingle: { value: c(26855), type: "money" },
-      thresholdFamily: { value: c(30639), type: "money" },
-    },
-    formula: {
-      kind: "if",
-      cond: AGREEMENT_PROVINCE,
-      then: REFUSE_AGREEMENT_PROVINCE,
-      else: {
-        kind: "max0",
-        arg: {
-          kind: "sub",
-          // A: lesser of the maximum and 27% of working income over $3,000
-          left: {
-            kind: "min",
-            args: [
-              {
-                kind: "if",
-                cond: HAS_FAMILY,
-                then: { kind: "param", name: "maxFamily" },
-                else: { kind: "param", name: "maxSingle" },
-              },
-              {
-                kind: "mulRate",
-                base: {
-                  kind: "max0",
-                  arg: {
-                    kind: "sub",
-                    left: rule("ca.federal.cwb_working_income"),
-                    right: { kind: "param", name: "exclusion" },
-                  },
-                },
-                rate: { num: "27", den: "100" },
-                round: "half-up",
-              },
-            ],
-          },
-          // B: 15% of adjusted net income over the threshold
-          right: {
-            kind: "mulRate",
-            base: {
-              kind: "max0",
-              arg: {
-                kind: "sub",
-                left: rule("ca.federal.net_income"),
-                right: {
-                  kind: "if",
-                  cond: HAS_FAMILY,
-                  then: { kind: "param", name: "thresholdFamily" },
-                  else: { kind: "param", name: "thresholdSingle" },
-                },
-              },
-            },
-            rate: { num: "15", den: "100" },
-            round: "half-up",
-          },
-        },
-      },
-    },
+    formula: byProvince("basic"),
   },
+
+  ...jurisdictionRules(
+    "disability_supplement",
+    "Canada Workers Benefit, disability supplement (Schedule 6 Step 3)",
+    "…the amount determined by the formula C − D where C is the lesser of $720 and 27% of the amount, if any, by which the individual's working income for the taxation year exceeds $1,150, and D is (a) … 15% of the amount, if any, by which the individual's adjusted net income for the taxation year exceeds $32,244 … [2019 base amounts; indexed TY2025 figures on CRA Schedule 6 lines 34 and 36]",
+    DISABILITY,
+    qcDisabilityFormula,
+  ),
+
   {
     id: "ca.federal.cwb_disability_supplement",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Canada Workers Benefit, disability supplement (Schedule 6 Step 3)",
+    title: "Canada Workers Benefit, disability supplement (line 45300, Step 3)",
     citation: {
       ...CITE,
       excerpt:
-        "…the amount determined by the formula C − D where C is the lesser of $720 and 27% of the amount, if any, by which the individual's working income for the taxation year exceeds $1,150, and D is (a) … 15% of the amount, if any, by which the individual's adjusted net income for the taxation year exceeds $32,244 … [2019 base amounts; indexed TY2025 figures on CRA Schedule 6 lines 34 and 36]",
+        "…the amount determined by the formula C − D … [s. 122.7(3); replaced for Alberta, Quebec and Nunavut under s. 122.71]",
     },
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    parameters: {
-      floor: { value: c(1150), type: "money" }, // not indexed
-      maxSupplement: { value: c(843), type: "money" },
-      thresholdSingle: { value: c(37740), type: "money" },
-      thresholdFamily: { value: c(49389), type: "money" },
-    },
+    // Schedule 6 Step 3 is completed only by a filer eligible for the DTC.
+    //
+    // Line 38 halves the phase-out rate where an eligible SPOUSE is also
+    // DTC-entitled, because each spouse then claims a supplement on their own
+    // Schedule 6. No fact expresses the spouse's DTC status, so the full rate
+    // is used — the conservative direction, since a larger reduction would
+    // understate the supplement.
     formula: {
       kind: "if",
-      cond: AGREEMENT_PROVINCE,
-      then: REFUSE_AGREEMENT_PROVINCE,
-      else: {
-        kind: "if",
-        cond: fact("hasDisabilityTaxCert"),
-        then: {
-          kind: "max0",
-          arg: {
-            kind: "sub",
-            left: {
-              kind: "min",
-              args: [
-                { kind: "param", name: "maxSupplement" },
-                {
-                  kind: "mulRate",
-                  base: {
-                    kind: "max0",
-                    arg: {
-                      kind: "sub",
-                      left: rule("ca.federal.cwb_working_income"),
-                      right: { kind: "param", name: "floor" },
-                    },
-                  },
-                  rate: { num: "27", den: "100" },
-                  round: "half-up",
-                },
-              ],
-            },
-            // 15%, or 7.5% where an eligible spouse is ALSO DTC-entitled —
-            // halved because each spouse claims a supplement on their own
-            // Schedule 6. No fact expresses the spouse's DTC status, so the
-            // full 15% is used; that is the conservative direction (a larger
-            // reduction would understate the supplement).
-            right: {
-              kind: "mulRate",
-              base: {
-                kind: "max0",
-                arg: {
-                  kind: "sub",
-                  left: rule("ca.federal.net_income"),
-                  right: {
-                    kind: "if",
-                    cond: HAS_FAMILY,
-                    then: { kind: "param", name: "thresholdFamily" },
-                    else: { kind: "param", name: "thresholdSingle" },
-                  },
-                },
-              },
-              rate: { num: "15", den: "100" },
-              round: "half-up",
-            },
-          },
-        },
-        else: money("0"),
-      },
+      cond: fact("hasDisabilityTaxCert"),
+      then: byProvince("disability_supplement"),
+      else: money("0"),
     },
   },
+
   {
     id: "ca.federal.cwb",
     version: 1,

@@ -144,13 +144,11 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
       { ...PENSIONER, province: "QC" },
       /Quebec abatement|line 44000/i,
     ],
-    [
-      // The CWB computes for most provinces; AB/QC/NU refuse permanently
-      // because s. 122.71 sets their amounts by unpublished agreement.
-      "ca.federal.cwb",
-      { ...PENSIONER, province: "AB", employmentIncome: 20000 },
-      /122\.71|agreement/i,
-    ],
+    // The CWB was here until 2026-08-01: AB/QC/NU refused because s. 122.71
+    // sets their amounts by agreement, which is published in no legal
+    // instrument. That reasoning still holds — no consolidation will ever
+    // carry those figures — but CRA's provincial Schedule 6 forms supply them,
+    // and the corpus now has all three. See test/cwb-params.test.ts.
     [
       "ca.federal.donations_annual_limit",
       { ...PENSIONER, charitableDonations: 50000 },
