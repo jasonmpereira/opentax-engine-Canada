@@ -313,12 +313,33 @@ describe("gaps that must refuse rather than understate", () => {
     expect(cents({ ...base, province: "QC" }, "ca.federal.net_tax_completeness")).toBe(0n);
   });
 
-  it("net tax is CORRECT for a Quebec resident; only the abatement is missing", () => {
+  it("computes the Quebec abatement at 16.5% of tax otherwise payable", () => {
     // ITA s. 120(2) deems the abatement "paid on account of" tax — T1 line
-    // 44000, inside total credits. Line 42000 itself is unaffected.
+    // 44000, inside total credits — so line 42000 itself is unaffected.
     const qc = { ...base, province: "QC" };
     expect(cents(qc, "ca.federal.net_tax")).toBe(cents(base, "ca.federal.net_tax"));
-    expect(() => cents(qc, "ca.federal.quebec_abatement")).toThrow(/line 44000|not modelled/i);
+
+    // 16.5% = 3% (ITA s. 120(2)) + 8.5 + 5 units (FPFAA ss. 27(2), (3)),
+    // applied to the s. 120(4) base — the greater of the s. 127.51 minimum
+    // amount and regular tax.
+    const abatement = cents(qc, "ca.federal.quebec_abatement");
+    const otherwise = cents(qc, "ca.federal.tax_otherwise_payable");
+    expect(abatement).toBeGreaterThan(0n);
+    expect(abatement).toBe((otherwise * 33n + 100n) / 200n);
+
+    // Nil outside Quebec — the rule gates on residency, as CRA's line 44000 does.
+    expect(cents(base, "ca.federal.quebec_abatement")).toBe(0n);
+  });
+
+  it("takes the abatement base from AMT when the minimum amount bites", () => {
+    // s. 120(4) makes the base the GREATER of basic federal tax and the
+    // s. 127.51 minimum amount, which is why this rule was gated on AMT.
+    // CRA T691 Part 6 footnote 14 says the same operationally.
+    const qcGain = { ...WHO, province: "QC", employmentIncome: 0, capitalGains: 1000000 };
+    const minimum = cents(qcGain, "ca.federal.amt_minimum_amount");
+    const basic = cents(qcGain, "ca.federal.basic_federal_tax");
+    expect(minimum).toBeGreaterThan(basic);
+    expect(cents(qcGain, "ca.federal.quebec_abatement")).toBe((minimum * 33n + 100n) / 200n);
   });
 });
 

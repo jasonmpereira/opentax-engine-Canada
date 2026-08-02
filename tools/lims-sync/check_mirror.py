@@ -34,6 +34,15 @@ SOURCES = [
         "local": "docs/sources/itr-consolidated-2026-03-31.xml",
         "mirror_path": "eng/regulations/C.R.C.,_c._945.xml",
     },
+    {
+        # ss. 26 and 27(1)-(3) carry the Quebec abatement: s. 26 defines "tax
+        # abatement" as a percentage of "tax otherwise payable ... within the
+        # meaning assigned by subsection 120(4) of the Income Tax Act", and
+        # s. 27(1) increases it by the unit numbers in (2) and (3) — 8.5 and 5.
+        "instrument": "FPFAA (R.S.C. 1985, c. F-8)",
+        "local": "docs/sources/fpfaa-consolidated-2026-03-31.xml",
+        "mirror_path": "eng/acts/F-8.xml",
+    },
 ]
 
 XML_DECL = re.compile(rb"^<\?xml[^>]*\?>")

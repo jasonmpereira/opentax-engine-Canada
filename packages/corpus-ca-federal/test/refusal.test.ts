@@ -149,12 +149,11 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
       /s\. 63\(2\)|supporting person/i,
     ],
     ["ca.federal.net_capital_losses", PENSIONER, /capital losses/i],
-    [
-      // The abatement rule exists and refuses for a Quebec resident only.
-      "ca.federal.quebec_abatement",
-      { ...PENSIONER, province: "QC" },
-      /Quebec abatement|line 44000/i,
-    ],
+    // The Quebec abatement was here until 2026-08-01. It refused because FPFAA
+    // (F-8) was not committed, so the 16.5% had no primary source behind it,
+    // and because its s. 120(4) base needed the AMT minimum amount. Both are
+    // now closed: F-8 is at docs/sources/fpfaa-consolidated-2026-03-31.xml and
+    // the base is ca.federal.tax_otherwise_payable. See golden.test.ts.
     // The CWB was here until 2026-08-01: AB/QC/NU refused because s. 122.71
     // sets their amounts by agreement, which is published in no legal
     // instrument. That reasoning still holds — no consolidation will ever
@@ -175,7 +174,6 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
     for (const target of [
       "ca.federal.cpp_both_employment_and_self_employment",
       "ca.federal.child_care_expenses",
-      "ca.federal.quebec_abatement",
     ]) {
       expect((run(PENSIONER, target).value as { cents: bigint }).cents).toBe(0n);
     }

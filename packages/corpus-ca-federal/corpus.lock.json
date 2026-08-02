@@ -1,7 +1,7 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:046c8d0cf760af55cc671437516c5d78d7794dcc6d0eb9d8cd77cf9ad1798ef3",
+  "merkleRoot": "sha256:ec3be019a10b5965fba2aa6c6134eb5eab0c13d4af5cbbe0f2ef67ed21c96b0b",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 66,
   "factCount": 33,
@@ -54,7 +54,7 @@
     "ca.federal.oas_recovery_tax@2": "sha256:bc4f715c58a353d6069502afc2819ce0f34136c32ae76b75d017dad4031162ee",
     "ca.federal.pension_and_benefit_income@1": "sha256:dc618f48e69a02ab77dcbebd9dac0395cd6c62ab16640178a0ed4b47ce25227e",
     "ca.federal.pension_income_amount@1": "sha256:4e674220c8c6ed12504960926b441e45806806ed3cda0f21845370d1daede96c",
-    "ca.federal.quebec_abatement@1": "sha256:414504cf0c9d6bcccb6d6c7df73164bcfa9fa88a31234ed29edaff2750ab557c",
+    "ca.federal.quebec_abatement@2": "sha256:5c8ba177913080da124105570d51cf9345a74f771aad5395e30150ed24df35ed",
     "ca.federal.rrsp_deduction@1": "sha256:28a2f93ca35c1873fd26be4c5561ac8d5059f43c33578d46dd1a3f250317c576",
     "ca.federal.social_benefits_repayment@1": "sha256:600cd8e17c3ac02a14aee674af5d5b59d799ead0c248dedd1eeac664921e628a",
     "ca.federal.spouse_amount@1": "sha256:353bad95458035cc29bbd2c1b2cbe07bb2b441947f279bc8eef5f13e9934a5f3",

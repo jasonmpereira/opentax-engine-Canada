@@ -23,6 +23,7 @@ the Department of Justice Canada.
 | `ita-consolidated-2026-06-14.xml` | Income Tax Act — LIMS XML (English) | current to 2026-06-14, last amended 2026-04-01 | `f65398c6f8a1006a` |
 | `itr-consolidated-2026-06-14.pdf` | Income Tax Regulations, C.R.C., c. 945 | current to 2026-06-14, last amended 2026-03-26 (1,361 pp, bilingual) | `fd624ad485ede26b` |
 | `itr-consolidated-2026-03-31.xml` | Income Tax Regulations — LIMS XML (English) | current to 2026-03-31, last amended 2026-03-26 | `67841e2c5ed4fe1c` |
+| `fpfaa-consolidated-2026-03-31.xml` | Federal-Provincial Fiscal Arrangements Act, R.S.C. 1985, c. F-8 — LIMS XML (English) | current to 2026-03-31, last amended 2026-03-26 | `d4da43e70b46b6cd` |
 
 The ITR XML snapshot's "current to" date (2026-03-31) is earlier than the
 PDF's (2026-06-14), but both carry the same last-amended date (2026-03-26),
@@ -35,22 +36,41 @@ When a newer consolidation is adopted, add it alongside (dated filename),
 update the registry row's `revision-date`, and only remove the old one once no
 rule citation pins it.
 
+FPFAA carries the Quebec abatement. s. 26 defines "tax abatement" by reference
+to "tax otherwise payable under this Part within the meaning assigned by
+subsection 120(4) of the *Income Tax Act*", and s. 27(1) increases it by the
+unit numbers in ss. 27(2) and 27(3) — 8.5 and 5. With ITA s. 120(2)'s 3%, that
+is the 16.5%. No PDF: the mirror serves none, and the XML is the preferred
+machine-readable form in any case.
+
 ## Verification against the official mirror
 
-`laws-lois.justice.gc.ca` is unreachable from this environment (egress proxy
-CONNECT 403, same denial as `canada.ca` — see
+`laws-lois.justice.gc.ca` was unreachable from the cloud environment this
+corpus was largely built in (egress proxy CONNECT 403, same denial as
+`canada.ca` — see
 [`../research/m0/cra-parameter-pins.md`](../research/m0/cra-parameter-pins.md)).
+**As of 2026-08-01 it answers 200 from Jason's local machine**, so the direct
+route is available again; the mirror remains the working route because it is
+scriptable and the verification record below is built on it.
 Justice Canada also publishes every consolidated federal instrument as XML on
 GitHub at [`justicecanada/laws-lois-xml`](https://github.com/justicecanada/laws-lois-xml),
 refreshed roughly biweekly, and **GitHub egress is allowed**. That mirror is
 the working route for verification and for future consolidations.
 
-**Verified 2026-07-28** against mirror `main` @ `14e448e` ("TOPS Update
-2026-07-24"): both XML files here reproduce the mirror **exactly**, and their
-`lims:current-date` / `lims:lastAmendedDate` values match the table above —
-ITA current to 2026-06-14 / last amended 2026-04-01, ITR current to
-2026-03-31 / last amended 2026-03-26. The mirror's 2026-07-24 refresh did not
-move either instrument, so nothing is stale.
+**Verified 2026-08-01** against mirror `main` @ `14e448e` ("TOPS Update
+2026-07-24"): all three XML files here reproduce the mirror **exactly**, and
+their `lims:current-date` / `lims:lastAmendedDate` values match the table
+above — ITA current to 2026-06-14 / last amended 2026-04-01, ITR current to
+2026-03-31 / last amended 2026-03-26, FPFAA current to 2026-03-31 / last
+amended 2026-03-26. `check_mirror.py` reports 3/3 in sync. The mirror's
+2026-07-24 refresh moved no instrument, so nothing is stale.
+
+> **Bootstrapping a new instrument.** `check_mirror.py --update` cannot do it:
+> `check()` tests for the local file *before* contacting the mirror and
+> returns MISSING without fetching, so the first copy must be vendored by
+> hand (`git cat-file -p HEAD:eng/acts/F-8.xml`, then `normalize()` from
+> `check_mirror` itself — one implementation, no second normalizer). The
+> SOURCES row then makes it self-verifying from that point on.
 
 > **Comparing by hand?** A plain `sha256sum` of each *committed* file
 > reproduces its hash in the table above — the committed XML copies are

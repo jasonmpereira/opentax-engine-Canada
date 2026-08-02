@@ -95,8 +95,8 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  *                             amount $93,454
  * rules/cwb.ts                s. 122.7 refundable CWB (line 45300), standard
  *                             amounts; AB/QC/NU refuse under s. 122.71
- * rules/quebec-abatement.ts   line 44000 — REFUSES; see the file for why 16.5%
- *                             is 3% (ITA) + 8.5 + 5 units (FPFAA ss. 27(2),(3))
+ * rules/quebec-abatement.ts   line 44000 — 16.5% of the s. 120(4) base, being
+ *                             3% (ITA 120(2)) + 8.5 + 5 units (FPFAA 27(2),(3))
  * rules/net-tax.ts            line 42000; DEFAULT_TARGET is answerable, plus
  *                             the completeness guard (now empty — see above)
  *
@@ -115,15 +115,12 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  *   settled at 14% — see docs/research/ty2026-readiness.md. What blocks the
  *   year is CRA's 2026 T1 package, which cannot exist before January 2027.
  *   Do not author a PARTIAL 2026 set; §5 of that note says why.
- * TODO(rules/quebec-abatement.ts): the rule exists and REFUSES. Of the three
- *   things D6 needed, two are now done: basic federal tax is computed at
- *   `ca.federal.basic_federal_tax` (line 42900), and the s. 120(4) base — the
- *   greater of that and the s. 127.51 minimum amount — at
- *   `ca.federal.tax_otherwise_payable`. What remains is NOT code: FPFAA (F-8)
- *   must be committed to docs/sources/ from the Justice Canada mirror, because
- *   a Citation with no committed primary source behind it is not permitted
- *   here. That is Jason's decision, not a retrieval problem. The 16.5% itself
- *   is settled: 3% (ITA 120(2)) + 8.5 + 5 units (FPFAA ss. 27(2),(3)).
+ * TODO(rules/quebec-abatement.ts): D6 CLOSED 2026-08-01 — the abatement
+ *   computes. What remains is a stated assumption, not a gap: s. 120(2)
+ *   apportions by income earned in the province, and no fact expresses a
+ *   multi-jurisdiction allocation (Form T2203), so the ratio is taken as 1.
+ *   That is exact for a Quebec resident earning all income in Quebec and
+ *   OVERSTATES the abatement for one who is not.
  * TODO(rules/amt.ts): the minimum tax CARRYOVER (s. 120.2, line 40427) is not
  *   modelled — no fact expresses a prior year. AMT itself has landed.
  * TODO(rules/cwb.ts): the SECONDARY EARNER EXEMPTION (Schedule 6 line 14,
