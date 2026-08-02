@@ -26,12 +26,13 @@ const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 
 export const taxableIncomeRules: Rule[] = [
   {
-    id: "ca.federal.net_income",
+    id: "ca.federal.net_income_before_adjustments",
     version: 1,
     jurisdiction: "ca.federal",
-    title: "Net income (line 23600)",
+    title: "Net income before adjustments (line 23400)",
     citation: {
-      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 3(c)",
+      source:
+        "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 3(c); CRA form 5006-R (2025) Step 3",
       section: "s. 3(c)",
       url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
       excerpt:
@@ -39,6 +40,16 @@ export const taxableIncomeRules: Rule[] = [
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
+    // Total income (line 15000) less total deductions (line 23300). This was
+    // `net_income` itself until 2026-08-01; net income is now the two-step
+    // figure CRA's return actually computes, and this is its first step.
+    //
+    // It exists as a NAMED line because two provisions measure on it rather
+    // than on line 23600: s. 180.2 (via the "adjusted income" definition) and
+    // s. 63(2). CRA's own form confirms the first — the line 23500 chart is
+    // triggered when "the amount on line 23400 is more than $93,454", not
+    // line 23600.
+    //
     // "the amount, if any, by which … exceeds …" — nil, never negative.
     formula: {
       kind: "max0",
@@ -46,6 +57,41 @@ export const taxableIncomeRules: Rule[] = [
         kind: "sub",
         left: rule("ca.federal.total_income"),
         right: rule("ca.federal.total_deductions"),
+      },
+    },
+  },
+  {
+    id: "ca.federal.net_income",
+    version: 2,
+    jurisdiction: "ca.federal",
+    title: "Net income (line 23600)",
+    citation: {
+      source:
+        "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 3(c), 60(w); CRA form 5006-R (2025) Step 3",
+      section: "s. 3(c); para. 60(w)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html",
+      excerpt:
+        "There may be deducted in computing a taxpayer's income for a taxation year such of the following amounts as are applicable … (w) the amount of the taxpayer's tax payable under Part I.2 for the year",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // Line 23600 = line 23400 − line 23500. The para. 60(w) deduction for the
+    // Part I.2 tax was MISSING entirely until 2026-08-01, so net income — and
+    // therefore taxable income, the medical floor, the BPA and age phase-outs,
+    // the donations limit and the CWB — were all overstated for any filer
+    // whose Old Age Security was clawed back.
+    //
+    // 5006-R (2025) page 4 is explicit: line 53 is "Add lines 35 to 52" giving
+    // 23300, line 54 is 23400 "Net income before adjustments", line 55 is
+    // 23500 "Social benefits repayment", and line 56 is 23600 "Line 54 minus
+    // line 55". The repayment sits OUTSIDE line 23300, which is why it is
+    // subtracted here rather than folded into `total_deductions`.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: rule("ca.federal.net_income_before_adjustments"),
+        right: rule("ca.federal.social_benefits_repayment"),
       },
     },
   },

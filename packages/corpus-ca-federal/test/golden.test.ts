@@ -499,3 +499,68 @@ describe("Canada Workers Benefit (s. 122.7, refundable, line 45300)", () => {
     }
   });
 });
+
+describe("s. 60(w) — the social benefits repayment deduction (line 23500)", () => {
+  // The deduction was missing entirely until 2026-08-01, so net income was
+  // overstated for every filer whose OAS was clawed back. CRA 5006-R (2025)
+  // p. 4: line 54 is 23400 "Net income before adjustments", line 55 is 23500
+  // "Social benefits repayment", line 56 is 23600 "Line 54 minus line 55".
+  const CLAWED_BACK = {
+    ...WHO,
+    employmentIncome: 0,
+    taxablePensionIncome: 100000,
+    oasBenefits: 9000,
+    isAge65OrOlder: true,
+  };
+
+  it("drives a wedge between line 23400 and line 23600", () => {
+    const before = cents(CLAWED_BACK, "ca.federal.net_income_before_adjustments");
+    const repayment = cents(CLAWED_BACK, "ca.federal.social_benefits_repayment");
+    const net = cents(CLAWED_BACK, "ca.federal.net_income");
+
+    expect(before).toBe(10900000n); // 100,000 pension + 9,000 OAS
+    expect(repayment).toBe(233190n); // 15% x (109,000 - 93,454)
+    expect(net).toBe(before - repayment); // 106,668.10
+    expect(net).toBeLessThan(before);
+  });
+
+  it("measures the clawback on line 23400, not on line 23600", () => {
+    // The circularity trap. If the recovery tax read net income, it would be
+    // computed on 106,668.10 and come out at $1,982.12 instead of $2,331.90 —
+    // and the engine would raise a dependency cycle before it got there.
+    // s. 180.2(1) and CRA's own line-23500 trigger both say 23400.
+    expect(cents(CLAWED_BACK, "ca.federal.oas_recovery_tax")).toBe(233190n);
+  });
+
+  it("still nets deductions off line 23400 first", () => {
+    // An OAS filer WITH deductions — the interaction nothing previously covered.
+    const withRrsp = { ...CLAWED_BACK, rrspDeduction: 10000 };
+    // 109,000 - 10,000 = 99,000 -> clawback 15% x (99,000 - 93,454) = 831.90
+    expect(cents(withRrsp, "ca.federal.net_income_before_adjustments")).toBe(9900000n);
+    expect(cents(withRrsp, "ca.federal.social_benefits_repayment")).toBe(83190n);
+    expect(cents(withRrsp, "ca.federal.net_income")).toBe(9900000n - 83190n);
+  });
+
+  it("is nil, and costs nothing, for a filer with no OAS", () => {
+    const noOas = { ...WHO, employmentIncome: 85000 };
+    expect(cents(noOas, "ca.federal.social_benefits_repayment")).toBe(0n);
+    expect(cents(noOas, "ca.federal.net_income")).toBe(
+      cents(noOas, "ca.federal.net_income_before_adjustments"),
+    );
+  });
+
+  it("does not itself acquire a TY2026 year bound — the guard is load-bearing", () => {
+    // `oas_recovery_tax` carries effectiveTo 2026-01-01. If this rule resolved
+    // it unconditionally rather than behind the `if`, it would inherit that
+    // bound and start refusing for TY2026 — including for filers with no OAS
+    // at all. Lazy `if` dispatch is what prevents that, and this is the
+    // assertion that stops the guard being "simplified" away later.
+    //
+    // Asserted on this rule ALONE, deliberately. Net income already refuses
+    // for TY2026 through `cpp_self_employment_deduction`, whose Schedule 8
+    // rates are year-bounded — a pre-existing bound that has nothing to do
+    // with s. 60(w), and which would mask this property if tested end to end.
+    const noOas = { ...WHO, employmentIncome: 85000 };
+    expect(cents(noOas, "ca.federal.social_benefits_repayment", "2026-06-15")).toBe(0n);
+  });
+});

@@ -16,31 +16,25 @@
  * residence, so every return here is treated as full-year. That assumption is
  * recorded rather than hidden.
  *
- * ── KNOWN GAP: THE s. 60(w) DEDUCTION IS NOT MODELLED ──
- * TODO(net income): s. 60(w) allows a deduction in computing income of "the
- * amount of the taxpayer's tax payable under Part I.2 for the year" — T1 line
- * 23500, which the return subtracts from line 23400 to reach line 23600 net
- * income. This corpus computes net income WITHOUT it, so for any filer whose
- * OAS is clawed back, net income and therefore taxable income are OVERSTATED
- * by the amount of the clawback.
+ * ── s. 60(w) IS NOW MODELLED (2026-08-01) ──
+ * The deduction for "the amount of the taxpayer's tax payable under Part I.2
+ * for the year" was missing entirely, so net income was OVERSTATED for every
+ * filer whose OAS was clawed back. It now lives at
+ * `ca.federal.social_benefits_repayment` (line 23500) below.
  *
- * There is NO circularity in fixing this, which is worth recording because it
- * looks like there should be. s. 180.2(1) defines "adjusted income" as what
- * income would be "if in computing that income no amount were … deductible
- * under paragraph 20(1)(ww) or 60(w), (y) or (z)". So the clawback is measured
- * on income BEFORE its own deduction: this rule keeps using pre-deduction
- * income, and the deduction flows one way into net income.
+ * Two independent authorities put the clawback's own base at line 23400, one
+ * step EARLIER than net income, which is what makes this non-circular:
+ *   s. 180.2(1)  "adjusted income" is income computed with no amount
+ *                "deductible under paragraph 20(1)(ww) or 60(w), (y) or (z)"
+ *   5006-R p. 4  the line 23500 chart applies when "the amount on line 23400
+ *                is more than $93,454"
+ * So this rule reads `net_income_before_adjustments`, and the dependency runs
+ * one way: 23400 -> 23500 -> 23600.
  *
- * Not fixed here because it changes `ca.federal.net_income`, which nearly
- * every other rule depends on — the medical floor, the BPA and age phase-outs,
- * the donations limit and the CWB all move for affected filers. That is a
- * scoped change needing its own review, not a drive-by.
- *
- * "Adjusted income" (s. 180.2(1)) is net income with specified adjustments —
- * chiefly excluding the OAS repayment itself and certain elections. The corpus
- * uses net income directly, which is exact for the ordinary case and would
- * differ only for returns involving the excluded items, none of which the
- * fact catalogue can express.
+ * s. 180.2(1) also excludes paras. 60(y), 60(z) and 20(1)(ww) — the UCCB and
+ * RDSP repayments — from adjusted income. None is modelled and no fact
+ * expresses any of them, so line 23400 is an exact proxy for adjusted income
+ * on every return this corpus can express.
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
@@ -53,7 +47,7 @@ const c = (dollars: number): string => String(BigInt(dollars) * 100n);
 export const socialBenefitsRepaymentRules: Rule[] = [
   {
     id: "ca.federal.oas_recovery_tax",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
     title: "Old Age Security recovery tax (line 42200)",
     citation: {
@@ -82,7 +76,15 @@ export const socialBenefitsRepaymentRules: Rule[] = [
             kind: "max0",
             arg: {
               kind: "sub",
-              left: rule("ca.federal.net_income"),
+              // Line 23400, NOT line 23600. Reading net income would be
+              // circular once para. 60(w) is modelled — net income is reduced
+              // by this very tax. The Act breaks its own cycle: s. 180.2(1)
+              // defines "adjusted income" as income computed with no amount
+              // "deductible under paragraph 20(1)(ww) or 60(w), (y) or (z)".
+              // CRA's return says the same thing operationally — the line
+              // 23500 chart is triggered when "the amount on line 23400 is
+              // more than $93,454".
+              left: rule("ca.federal.net_income_before_adjustments"),
               right: { kind: "param", name: "baseAmount" },
             },
           },
@@ -90,6 +92,51 @@ export const socialBenefitsRepaymentRules: Rule[] = [
           round: "half-up",
         },
       ],
+    },
+  },
+  {
+    id: "ca.federal.social_benefits_repayment",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Social benefits repayment (line 23500)",
+    citation: {
+      source:
+        "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), para. 60(w); CRA form 5006-R (2025) Step 3, line 23500",
+      section: "para. 60(w)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html",
+      excerpt:
+        "There may be deducted in computing a taxpayer's income for a taxation year such of the following amounts as are applicable … (w) the amount of the taxpayer's tax payable under Part I.2 for the year",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // The deduction that takes line 23400 down to line 23600.
+    //
+    // THE GUARD IS LOAD-BEARING, NOT DEFENSIVE. `if` evaluates only the taken
+    // branch, so a filer with no Old Age Security never resolves
+    // `oas_recovery_tax`. Without it, `net_income` would inherit that rule's
+    // `effectiveTo: "2026-01-01"` and begin refusing for TY2026 for EVERYONE,
+    // including filers with no OAS at all — an over-refusal that would look
+    // exactly like the deliberate TY2026 refusal and be very hard to spot.
+    // Same lazy-dispatch idiom as `byProvince` in rules/cwb.ts.
+    //
+    // KNOWN GAP: line 23500 is a SUM. Its other limb is the Employment
+    // Insurance benefit repayment (para. 60(v.1)), triggered when line 23400
+    // exceeds $82,125. The `eiBenefits` fact exists but no rule models the
+    // repayment, so for an affected filer this deduction is understated and
+    // net income correspondingly overstated — the same class of defect this
+    // rule fixes for OAS. It is left as a silent gap rather than a refusal
+    // because converting currently-answerable EI returns into refusals is a
+    // policy call for Jason, not a drive-by. Recorded in index.ts.
+    formula: {
+      kind: "if",
+      cond: {
+        kind: "cmp",
+        op: "le",
+        left: fact("oasBenefits"),
+        right: { kind: "money", cents: "0" },
+      },
+      then: { kind: "money", cents: "0" },
+      else: rule("ca.federal.oas_recovery_tax"),
     },
   },
 ];

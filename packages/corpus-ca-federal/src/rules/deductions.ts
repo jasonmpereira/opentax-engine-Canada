@@ -96,9 +96,12 @@ export const deductionRules: Rule[] = [
     // income is reduced by the child care deduction, which is what s. 63(2)
     // determines. The Act breaks its own cycle, and this rule follows it.
     //
-    // Paragraphs 60(v.1) (EI benefit repayment) and 60(w) (the Part I.2 tax)
-    // are also excluded by s. 63(2), and neither is modelled, so nothing more
-    // needs removing here.
+    // s. 63(2) also excludes paragraphs 60(v.1) (EI benefit repayment) and
+    // 60(w) (the Part I.2 tax). This rule is built UP from total income minus
+    // a hand-listed subset of deductions, rather than down from net income, so
+    // it never picks either up — which is why it stayed correct when 60(w)
+    // was modelled on 2026-08-01. That is a property of the construction, not
+    // a coincidence: do not "simplify" it to read net_income.
     formula: {
       kind: "max0",
       arg: {

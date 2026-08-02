@@ -104,11 +104,12 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  * TODO(rules/deductions.ts): s. 63(2) only — the supporting-person cap, which
  *   needs weeks of school/infirmity/confinement no fact expresses. s. 63(1)
  *   and (3) landed 2026-08-01.
- * TODO(rules/social-benefits-repayment.ts): the s. 60(w) DEDUCTION (line
- *   23500) is missing, so net income is overstated for any filer whose OAS is
- *   clawed back. Not circular — s. 180.2(1) measures on income before its own
- *   deduction — but it moves `net_income`, which most of this corpus reads.
- *   Also outstanding: the EI benefit clawback.
+ * TODO(rules/social-benefits-repayment.ts): the EI benefit repayment (para.
+ *   60(v.1)) is the other limb of line 23500 and is NOT modelled, so that
+ *   deduction is understated — and net income overstated — for a filer whose
+ *   EI is clawed back. Left silent rather than refusing because converting
+ *   currently-answerable EI returns into refusals is Jason's call. The s. 60(w)
+ *   half landed 2026-08-01: net income is now 23400 − 23500.
  * TODO(rules/tax-brackets.ts): TY2026 still refuses, deliberately. The
  *   thresholds ARE now published and pinned, and the 2026 lowest rate is
  *   settled at 14% — see docs/research/ty2026-readiness.md. What blocks the
