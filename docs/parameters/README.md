@@ -10,8 +10,8 @@
 | `indexation-2025-2026.json` | CRA's indexation page — 2025 **and 2026** indexed amounts, and the annual indexation factors |
 | `cpp-ei-t4127.json` | CPP and EI contribution parameters for 2025 and 2026, from T4127 Payroll Deductions Formulas |
 
-Three of the four are extracted from PDFs; the fourth is a web page. All four
-commit **values only**, never the source document.
+Four are extracted from PDFs; one (`indexation-2025-2026.json`) is a web page.
+All five commit **values only**, never the source document.
 
 `ty2025-cra-forms.json` holds **116 statutory constants** read from CRA's own
 2025 T1 forms, each carrying the form, page, field and CRA's own description of
@@ -132,9 +132,11 @@ Full detail in the JSON; this is the orientation map.
 | federal political contributions | 400/75%, 750/50%, 33.33% tiers | 5000-D1 line 41000 |
 
 The CWB figures are the **standard** reconfiguration. Alberta, Quebec and
-Nunavut differ under s. 122.7 and their amounts are in those provinces'
-packages, which we do not hold — `rules/cwb.ts` must refuse for AB/NU/QC rather
-than apply these.
+Nunavut differ under s. 122.71 and their amounts are in those provinces'
+packages, now held and pinned in `ty2025-cwb-provincial.json` — `rules/cwb.ts`
+computes all four jurisdictions as of 2026-08-01. Applying the standard
+figures to an Alberta filer would still be a wrong answer with a confident
+citation, which is what the per-jurisdiction rules prevent.
 
 ## Still missing
 

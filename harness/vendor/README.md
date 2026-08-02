@@ -242,3 +242,47 @@ redo this record — do not patch files in place. The defect claims must be
 re-verified too: they are statements about a specific commit, and PolicyEngine
 could fix either one at any time, which would invalidate the "per-component
 comparisons only" rationale in the direction of *more* trust, not less.
+
+---
+
+## Defect 3 — CWB and OAS parameters are keyed a year late (found 2026-08-01)
+
+Undocumented until now, and it changes how any Canadian differential harness
+must be written.
+
+PolicyEngine resolves a YEAR period at its **start**. PE-Canada's Canada
+Workers Benefit parameter files use `YYYY-12-31` effective dates, so the value
+intended for a tax year is unreachable at that year's period:
+
+```
+canada_workers_benefit, employment income 20,000, province ONT
+  2024 -> 1518.00     2025 -> 1590.00     2026 -> 1633.00
+```
+
+$1,633 is PE's own `2025-12-31` value for `amount/single`, and it is the
+correct TY2025 figure — the corpus computes $1,633 from CRA Schedule 6. PE
+returns it only when queried at 2026.
+
+The date-keying is a **per-comparable property, not a global one**:
+
+| parameter tree | key | status |
+|---|---|---|
+| `basic_personal_amount`, `income_tax_schedule` | `YYYY-01-01` | correct |
+| Canada Workers Benefit | `YYYY-12-31` | **off by one** |
+| OAS `repayment_tax.yaml` | `2024-12-31` | same risk |
+| CCB, GST/HST credit base amounts | `YYYY-07-01` | legitimate benefit-year keying (Jul–Jun) |
+
+So every comparable must declare a period convention. CWB and OAS need
+`queryYear = taxYear + 1`; the bracket and BPA comparables do not, which is
+exactly why those two already agree with this corpus to the cent across the
+full income range including both BPA phase-out endpoints.
+
+**Also: PE-Canada does not model the ITA s. 122.71 provincial CWB
+reconfiguration at all.** No province appears in its CWB variables or
+parameters. This corpus does model Alberta, Quebec and Nunavut, so those three
+will diverge structurally and must be excluded from a CWB comparison or
+pre-triaged as `policyengine-not-modelled`.
+
+**And: `province_code` is a HOUSEHOLD-level variable, and Ontario is `"ONT"`,
+not `"ON"`.** Valid codes: AB BC MB NB NL NS NT NU ONT PE QC SK YT. A mapping
+from this corpus's `province` fact is required.
