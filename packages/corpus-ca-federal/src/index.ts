@@ -101,12 +101,19 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  *                             the completeness guard (now empty — see above)
  *
  * ── STILL OUTSTANDING ──
- * TODO(rules/deductions.ts): child care (s. 63) proper computation (the
- *   para. 60(e.1) enhanced-contribution deduction has landed via Schedule 8)
- * TODO(rules/social-benefits-repayment.ts): the EI benefit clawback (the OAS
- *   recovery tax has landed)
- * TODO(rules/tax-brackets.ts): a TY2026 version once s. 117.1 indexed
- *   thresholds are published — 2026 currently refuses, by design
+ * TODO(rules/deductions.ts): s. 63(2) only — the supporting-person cap, which
+ *   needs weeks of school/infirmity/confinement no fact expresses. s. 63(1)
+ *   and (3) landed 2026-08-01.
+ * TODO(rules/social-benefits-repayment.ts): the s. 60(w) DEDUCTION (line
+ *   23500) is missing, so net income is overstated for any filer whose OAS is
+ *   clawed back. Not circular — s. 180.2(1) measures on income before its own
+ *   deduction — but it moves `net_income`, which most of this corpus reads.
+ *   Also outstanding: the EI benefit clawback.
+ * TODO(rules/tax-brackets.ts): TY2026 still refuses, deliberately. The
+ *   thresholds ARE now published and pinned, and the 2026 lowest rate is
+ *   settled at 14% — see docs/research/ty2026-readiness.md. What blocks the
+ *   year is CRA's 2026 T1 package, which cannot exist before January 2027.
+ *   Do not author a PARTIAL 2026 set; §5 of that note says why.
  * TODO(rules/quebec-abatement.ts): the rule exists and REFUSES. Of the three
  *   things D6 needed, two are now done: basic federal tax is computed at
  *   `ca.federal.basic_federal_tax` (line 42900), and the s. 120(4) base — the
