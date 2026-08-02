@@ -1,0 +1,95 @@
+{
+  "description": "Canada Pension Plan and Employment Insurance contribution parameters for 2025 and 2026, read from CRA's T4127 Payroll Deductions Formulas. Values only — the publication is not reproduced (see docs/reference-local/README.md). This closes the last entry on the parameters README's 'still missing' list.",
+  "source": {
+    "publisher": "Canada Revenue Agency",
+    "documents": [
+      {
+        "code": "T4127",
+        "edition": "121st, effective July 1 2025 (T4127(E) Rev. 25 (25/05))",
+        "sourceFile": "t4127-jul-25e.pdf",
+        "note": "ABRIDGED. This edition reproduces only what changed mid-year: 'As the formula to calculate the Canada Pension Plan contributions and the explanatory variables have not changed, they have not been reproduced' (p. 17), and Chapter 8 carries 'only the sections pertaining to changes effective July 1, 2025' (p. 18). It contains NO Tables 8.3-8.8. The 2025 CPP/EI values appear only embedded in its K2 formulas (p. 12) and worked example (p. 13); YMPE, YAMPE and CPP2 are never stated numerically in it."
+      },
+      {
+        "code": "T4127",
+        "edition": "122nd, effective January 1 2026",
+        "sourceFile": "t4127-01-26e.pdf",
+        "note": "Carries the 2026 tables (Chapter 8, pp. 33-34) AND the full 2025 tables as prior-year reference (Tables 8.24-8.29, pp. 41-42). This is the authoritative source for both years. Table 8.1 is annotated '*Updated May 2026'; Tables 8.3-8.8 carry no such marker."
+      }
+    ]
+  },
+  "rateConvention": {
+    "note": "T4127's rate columns are PER PARTY (employee, or employer). A self-employed contributor pays both halves, so the corpus's combined rates are exactly 2x the table figures. Confirmed by the maxima: Table 8.25 base max $3,356.10 x 2 = $6,712.20, which is the maximum stated in rules/cpp-self-employed.ts."
+  },
+
+  "cpp2025": {
+    "ympe": { "cents": "7130000", "display": "$71,300.00", "cite": "01-26 p. 41, Table 8.24", "note": "YMPE before rounding 71,343.40" },
+    "basicExemption": { "cents": "350000", "display": "$3,500.00", "cite": "01-26 p. 41, Table 8.24; also jul-25 p. 12" },
+    "ymce": { "cents": "6780000", "display": "$67,800.00", "cite": "01-26 p. 41, Table 8.24" },
+    "employeeTotalRate": { "num": "595", "den": "10000", "display": "0.0595", "maxCents": "403410", "cite": "01-26 p. 41, Table 8.24" },
+    "baseRate": { "num": "495", "den": "10000", "display": "0.0495", "maxCents": "335610", "cite": "01-26 p. 41, Table 8.25" },
+    "firstAdditionalRate": { "num": "100", "den": "10000", "display": "0.0100", "maxCents": "67800", "cite": "01-26 p. 42, Table 8.26" },
+    "yampe": { "cents": "8120000", "display": "$81,200.00", "cite": "01-26 p. 42, Table 8.27" },
+    "secondAdditionalBand": { "cents": "990000", "display": "$9,900.00", "cite": "01-26 p. 42, Table 8.27" },
+    "secondAdditionalRate": { "num": "400", "den": "10000", "display": "0.0400", "maxCents": "39600", "cite": "01-26 p. 42, Table 8.27" },
+    "qppTotalRate": { "num": "640", "den": "10000", "display": "0.0640", "maxCents": "433920", "cite": "01-26 p. 41, Table 8.24" },
+    "qppBaseRate": { "num": "540", "den": "10000", "display": "0.0540", "maxCents": "366120", "cite": "01-26 p. 41, Table 8.25" }
+  },
+
+  "ei2025": {
+    "maximumInsurableEarnings": { "cents": "6570000", "display": "$65,700.00", "cite": "01-26 p. 42, Table 8.28" },
+    "employeeRate": { "num": "164", "den": "10000", "display": "0.0164", "maxCents": "107748", "cite": "01-26 p. 42, Table 8.28; also jul-25 p. 12" },
+    "employerRate": { "num": "2296", "den": "100000", "display": "0.02296", "maxCents": "150847", "cite": "01-26 p. 42, Table 8.28" },
+    "quebecEmployeeRate": { "num": "131", "den": "10000", "display": "0.0131", "maxCents": "86067", "cite": "01-26 p. 42, Table 8.28" },
+    "qpipRate": { "num": "494", "den": "100000", "display": "0.00494", "maxCents": "48412", "mieCents": "9800000", "cite": "01-26 p. 42, Table 8.29" }
+  },
+
+  "cpp2026": {
+    "ympe": { "cents": "7460000", "display": "$74,600.00", "cite": "01-26 p. 33, Table 8.3", "note": "before rounding 74,696.54" },
+    "basicExemption": { "cents": "350000", "display": "$3,500.00", "cite": "01-26 p. 33, Table 8.3" },
+    "ymce": { "cents": "7110000", "display": "$71,100.00", "cite": "01-26 p. 33, Table 8.3" },
+    "employeeTotalRate": { "num": "595", "den": "10000", "display": "0.0595", "maxCents": "423045", "cite": "01-26 p. 33, Table 8.3" },
+    "baseRate": { "num": "495", "den": "10000", "display": "0.0495", "maxCents": "351945", "cite": "01-26 p. 33, Table 8.4" },
+    "firstAdditionalRate": { "num": "100", "den": "10000", "display": "0.0100", "maxCents": "71100", "cite": "01-26 p. 34, Table 8.5" },
+    "yampe": { "cents": "8500000", "display": "$85,000.00", "cite": "01-26 p. 34, Table 8.6" },
+    "secondAdditionalBand": { "cents": "1040000", "display": "$10,400.00", "cite": "01-26 p. 34, Table 8.6" },
+    "secondAdditionalRate": { "num": "400", "den": "10000", "display": "0.0400", "maxCents": "41600", "cite": "01-26 p. 34, Table 8.6" },
+    "qppTotalRate": { "num": "630", "den": "10000", "display": "0.0630", "maxCents": "447930", "cite": "01-26 p. 33, Table 8.3", "note": "QPP fell from 6.40% to 6.30%; CPP is UNCHANGED at 5.95%." },
+    "qppBaseRate": { "num": "530", "den": "10000", "display": "0.0530", "maxCents": "376830", "cite": "01-26 p. 33, Table 8.4", "note": "QPP base fell from 5.40% to 5.30%." }
+  },
+
+  "ei2026": {
+    "maximumInsurableEarnings": { "cents": "6890000", "display": "$68,900.00", "cite": "01-26 p. 34, Table 8.7" },
+    "employeeRate": { "num": "163", "den": "10000", "display": "0.0163", "maxCents": "112307", "cite": "01-26 p. 34, Table 8.7" },
+    "employerRate": { "num": "2282", "den": "100000", "display": "0.02282", "maxCents": "157230", "cite": "01-26 p. 34, Table 8.7" },
+    "quebecEmployeeRate": { "num": "130", "den": "10000", "display": "0.0130", "maxCents": "89570", "cite": "01-26 p. 34, Table 8.7" },
+    "qpipRate": { "num": "430", "den": "100000", "display": "0.00430", "maxCents": "44290", "mieCents": "10300000", "cite": "01-26 p. 34, Table 8.8" }
+  },
+
+  "confirmsEncodedValues": {
+    "note": "Every value already encoded in packages/corpus-ca-federal was checked against these tables. NO CONTRADICTIONS. Until now these carried '[official-snippet]' provenance; they now rest on a primary CRA table.",
+    "checked": [
+      { "where": "rules/cpp-self-employed.ts", "parameter": "YMPE $71,300", "verdict": "CONFIRMED" },
+      { "where": "rules/cpp-self-employed.ts", "parameter": "YAMPE $81,200", "verdict": "CONFIRMED" },
+      { "where": "rules/cpp-self-employed.ts", "parameter": "basic exemption $3,500", "verdict": "CONFIRMED" },
+      { "where": "rules/cpp-self-employed.ts", "parameter": "base rate 9.9% (self-employed)", "verdict": "CONFIRMED — 0.0495 x 2; max $3,356.10 x 2 = $6,712.20 matches" },
+      { "where": "rules/cpp-self-employed.ts", "parameter": "CPP1 2%", "verdict": "CONFIRMED — 0.0100 x 2; max $678.00 x 2 = $1,356.00 matches" },
+      { "where": "rules/cpp-self-employed.ts", "parameter": "CPP2 8%", "verdict": "CONFIRMED — 0.0400 x 2; max $396.00 x 2 = $792.00 matches" },
+      { "where": "rules/cpp-self-employed.ts", "parameter": "CPP2 band $9,900", "verdict": "CONFIRMED" },
+      { "where": "docs/parameters/ty2025-cra-forms.json", "parameter": "EI maximum insurable earnings $65,700", "verdict": "CONFIRMED" }
+    ],
+    "premiseCorrection": "rules/non-refundable-credits.ts does NOT encode an EI maximum insurable earnings. `ca.federal.cpp_ei_premium_amount` sums the attested `cppContributionsPaid` and `eiPremiumsPaid` facts and states explicitly that the corpus does not enforce those caps. The $65,700 lives only in the parameter documents."
+  },
+
+  "corroboratesTheScheduleEightSplit": {
+    "note": "T4127 never cites the ITA and never addresses self-employed contributors, so it cannot test para. 60(e) — in payroll, a real employer pays that half. It DOES independently corroborate the 60(e.1) routing for employees, which is the part most easily got backwards.",
+    "deductionVariableF5": "F5 = C x (0.0100/0.0595) + C2  [01-26 p. 14, jul-25 p. 13] — first additional plus CPP2, nothing of the base.",
+    "creditVariableK2": "K2 = [(0.14 x (P x C x (0.0495/0.0595), maximum $3,519.45 x (PM/12))) + ...]  [01-26 p. 15] — the 0.0495/0.0595 ratio strips the enhanced portion out, crediting the base only.",
+    "conclusion": "Base contribution -> s. 118.7 credit; enhanced (CPP1 + CPP2) -> deduction. That is what the corpus does."
+  },
+
+  "upcomingChange2027": {
+    "source": "t4127-jul-26e.pdf (123rd edition) p. 5, 'Upcoming Changes for January 1, 2027'",
+    "quote": "the Government of Canada announced its intention to reduce the contribution rate of the base CPP from 9.90% to 9.50%, effective January 1, 2027… the base contribution rate will decrease from 4.95% to 4.75%. The first additional contribution rates and second additional contribution rates will not be impacted.",
+    "consequence": "rules/cpp-self-employed.ts hardcodes the base rate as 99/1000 and is bounded effectiveTo 2026-01-01. A TY2027 version will need 95/1000. Recorded now so the change is not discovered late."
+  }
+}

@@ -8,6 +8,7 @@
 | `ty2025-cwb-provincial.json` | Canada Workers Benefit amounts for the standard form and the three s. 122.71 agreement jurisdictions (AB, NU, QC) |
 | `ty2025-amt-t691.json` | Alternative minimum tax constants from Form T691 |
 | `indexation-2025-2026.json` | CRA's indexation page — 2025 **and 2026** indexed amounts, and the annual indexation factors |
+| `cpp-ei-t4127.json` | CPP and EI contribution parameters for 2025 and 2026, from T4127 Payroll Deductions Formulas |
 
 Three of the four are extracted from PDFs; the fourth is a web page. All four
 commit **values only**, never the source document.
@@ -137,11 +138,15 @@ than apply these.
 
 ## Still missing
 
-Not present in any T1 package, still needed:
+**Nothing.** Every parameter the federal corpus needs for TY2025 now rests on a
+primary CRA source. The CPP row that stood here — contribution rates, YMPE and
+YAMPE — closed on 2026-08-01 against T4127's own tables, with no contradictions
+against what was already encoded.
 
-- **CPP** contribution rates, YMPE and YAMPE (Schedule 8 references them; the
-  amounts live on a CRA rates page). T4127 is now held locally and carries the
-  payroll arithmetic, so this is a cross-check away from closing.
+One forward-looking item is recorded rather than missing: T4127's July 2026
+edition (p. 5) announces that the base CPP rate falls from 9.90% to 9.50%
+effective **1 January 2027**. `rules/cpp-self-employed.ts` hardcodes 99/1000
+and is bounded to TY2025, so a TY2027 version will need 95/1000.
 
 ### Closed 2026-08-01
 
@@ -155,5 +160,8 @@ disk. See [`../research/m0/sourcing-manifest.md`](../research/m0/sourcing-manife
   2.7% factor for 2025 and 2.0% for 2026, and independently reproduces the four
   bracket thresholds, the basic personal amount and eleven CWB figures already
   pinned from the forms.
-- **T4127** (July 2025, plus the January and July 2026 editions) held at
-  `docs/reference-local/cra-rates-2025/`; not yet extracted.
+- **T4127** (July 2025, plus the January and July 2026 editions) →
+  `cpp-ei-t4127.json`. Note the July 2025 edition is ABRIDGED — it reproduces
+  only mid-year changes and contains no CPP/EI tables at all; the January 2026
+  edition carries the full 2025 tables as prior-year reference, and is the
+  authoritative source for both years.
