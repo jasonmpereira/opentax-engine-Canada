@@ -5079,6 +5079,82 @@ var facts = [
       value: "0",
       rationale: "Assumed no EI premiums withheld absent contrary input"
     }
+  },
+  // ---- conditional qualification: ASK, never assume (Jason, 2026-08-01) ----
+  //
+  // Each fact below exists because a rule turned on a condition the catalogue
+  // could not see, and the rule was either refusing or approximating in
+  // consequence. The standing instruction is to ask instead. Every one
+  // defaults to the value that makes it a NON-question for a filer it does
+  // not concern, so nobody is asked about a permanent establishment they do
+  // not have.
+  {
+    id: "spouseIsEligibleIndividualForCwb",
+    type: "bool",
+    description: "The cohabiting spouse or common-law partner is themselves an 'eligible individual' for the Canada Workers Benefit \u2014 ITA s. 122.7(1) defines 'eligible spouse' as a person who was the individual's cohabiting spouse or common-law partner at year end AND who is an eligible individual in their own right (resident throughout the year, 19 or older or with a spouse/child, not a full-time student for more than 13 weeks without an eligible dependant, not confined to a prison for 90 days or more). Marital status alone does NOT establish this, and the corpus approximated it that way until 2026-08-01: a filer married to a full-time student, a non-resident, or someone incarcerated most of the year has NO eligible spouse and is priced as a single filer. Getting it wrong moves the CWB maximum, the phase-out base, and \u2014 in Quebec, where the four family categories are priced separately \u2014 the rate as well.",
+    default: {
+      value: false,
+      rationale: "Assumed no eligible spouse absent contrary input \u2014 the s. 122.7(1) test is conjunctive and cannot be inferred from marital status"
+    }
+  },
+  {
+    id: "supportingPersonQualifyingWeeks",
+    type: "int",
+    min: "0",
+    description: "Number of weeks in the year during which child care expenses were incurred and throughout which a supporting person of the child was, per ITA s. 63(2) element C: (A) a student in full-time attendance at a designated educational institution or secondary school in a program of at least 3 consecutive weeks requiring at least 10 hours per week; (B) certified in writing by a medical doctor or nurse practitioner as incapable of caring for children through mental or physical infirmity AND confined for at least 2 weeks to bed, a wheelchair, or as a patient in a hospital or similar institution, or as likely to be so incapable for a long, continuous and indefinite period; (C) confined to a prison or similar institution for at least 2 weeks; or (D) living separate and apart from the taxpayer at year end because of a breakdown of the marriage or common-law partnership. Reported on Form T778. Only relevant where the TAXPAYER has the higher income \u2014 s. 63(2) does not otherwise apply, so a lower-earning claimant is never asked.",
+    default: {
+      value: "0",
+      rationale: "Assumed no weeks of supporting-person incapacity, schooling, confinement or separation absent contrary input"
+    }
+  },
+  {
+    id: "eiSpecialBenefits",
+    type: "money",
+    min: "0",
+    description: "The portion of Employment Insurance benefits received that are SPECIAL benefits \u2014 sickness, maternity, parental, compassionate care and family caregiver benefits \u2014 in dollars. Employment Insurance Act s. 145(1)(a) excludes special benefits (and Part VII.1 benefits) from the base on which the benefit repayment is computed, so a claimant whose EI was entirely parental benefits repays nothing however high their income. This is a strict subset of eiBenefits and must not exceed it.",
+    default: {
+      value: "0",
+      rationale: "Assumed no special benefits absent contrary input \u2014 the conservative direction, since special benefits REDUCE the repayment base"
+    }
+  },
+  {
+    id: "pensionableEmploymentEarnings",
+    type: "money",
+    min: "0",
+    description: "Pensionable employment earnings for CPP purposes (T4 box 26, or box 14 where box 26 is blank), in dollars. Needed only where the filer has BOTH employment and self-employment income: Schedule 8 apportions ONE set of ceilings \u2014 the year's maximum pensionable earnings and the second additional ceiling \u2014 across both, so self-employment contributions must be computed on the remaining room rather than from scratch. Without it the corpus cannot tell how much of the ceiling employment already consumed, which is why that case refused until 2026-08-01.",
+    default: {
+      value: "0",
+      rationale: "Assumed no pensionable employment earnings absent contrary input (the employment-only and self-employment-only cases never need it)"
+    }
+  },
+  {
+    id: "hasPermanentEstablishmentOutsideProvince",
+    type: "bool",
+    description: "The filer had a permanent establishment (a business) outside their province or territory of residence at any time in the year, requiring income to be allocated across jurisdictions on Form T2203. ITA s. 120(2) prorates the refundable Quebec abatement by the ratio of income earned in the province to total income, and s. 120(4) defines 'income earned in the year in a province' by reference to prescribed rules (ITR Part XXVI). For a filer with no out-of-province establishment the ratio is 1 and the question never arises \u2014 which is the ordinary case, and why this defaults to false. The corpus assumed the ratio was ALWAYS 1 until 2026-08-01, which overstated the abatement for a Quebec resident carrying on business elsewhere.",
+    default: {
+      value: false,
+      rationale: "Assumed all income earned in the province of residence absent contrary input \u2014 true for every filer without an out-of-province business"
+    }
+  },
+  {
+    id: "incomeEarnedInProvinceOfResidence",
+    type: "money",
+    min: "0",
+    description: "Income earned in the province or territory of residence, in dollars, as allocated on Form T2203 under the ITR Part XXVI rules. Read ONLY where hasPermanentEstablishmentOutsideProvince is true; otherwise the whole of income is earned in the province of residence and this is ignored. Feeds the ITA s. 120(2) apportionment of the refundable Quebec abatement.",
+    default: {
+      value: "0",
+      rationale: "Not read unless a permanent establishment outside the province of residence is reported"
+    }
+  },
+  {
+    id: "incomeTaxDeducted",
+    type: "money",
+    min: "0",
+    description: "Total income tax deducted at source from all Canadian slips (T4 box 22 and equivalents), in dollars \u2014 T1 line 43700. Feeds total credits (line 48200) and therefore the refund (line 48400) or balance owing (line 48500). Not required for any tax computation: net federal tax, provincial tax and every credit are computed without it. Supply it only when asking what is actually owed or refunded.",
+    default: {
+      value: "0",
+      rationale: "Assumed no tax deducted at source absent contrary input \u2014 a refund or balance-owing figure is only meaningful when this is supplied"
+    }
   }
 ];
 
@@ -7568,7 +7644,39 @@ var FACT_FLAGS = [
   money7("charitableDonations", "--donations <dollars>", "donations", "charitable donations and gifts (Schedule 9)", G_DEDUCT),
   money7("studentLoanInterest", "--student-loan-interest <dollars>", "studentLoanInterest", "interest paid on student loans (line 31900)", G_DEDUCT),
   money7("cppContributionsPaid", "--cpp-paid <dollars>", "cppPaid", "CPP/QPP contributions through employment (T4 boxes 16/17)", G_DEDUCT),
-  money7("eiPremiumsPaid", "--ei-paid <dollars>", "eiPaid", "EI premiums through employment (T4 box 18)", G_DEDUCT)
+  money7("eiPremiumsPaid", "--ei-paid <dollars>", "eiPaid", "EI premiums through employment (T4 box 18)", G_DEDUCT),
+  // -- Conditional qualification: asked only when they apply ----------------
+  // These exist because a rule turned on a condition the catalogue could not
+  // see, and the rule refused or approximated in consequence. Each defaults to
+  // the value that makes it a NON-question for a filer it does not concern.
+  {
+    factId: "spouseIsEligibleIndividualForCwb",
+    option: "--spouse-cwb-eligible",
+    key: "spouseCwbEligible",
+    help: "spouse independently qualifies as a CWB eligible individual (s. 122.7(1))",
+    boolean: true,
+    group: G_FAMILY
+  },
+  {
+    factId: "supportingPersonQualifyingWeeks",
+    option: "--supporting-person-weeks <n>",
+    key: "supportingPersonWeeks",
+    help: "weeks a supporting person was at school, infirm, confined or separated (s. 63(2), Form T778)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  money7("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion \u2014 sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  money7("pensionableEmploymentEarnings", "--pensionable-earnings <dollars>", "pensionableEarnings", "pensionable employment earnings, T4 box 26 \u2014 needed only with BOTH employment and self-employment income", G_DEDUCT),
+  {
+    factId: "hasPermanentEstablishmentOutsideProvince",
+    option: "--pe-outside-province",
+    key: "peOutsideProvince",
+    help: "had a business establishment outside the province of residence (Form T2203)",
+    boolean: true,
+    group: G_WHO
+  },
+  money7("incomeEarnedInProvinceOfResidence", "--income-in-province <dollars>", "incomeInProvince", "income allocated to the province of residence \u2014 read only with --pe-outside-province", G_WHO),
+  money7("incomeTaxDeducted", "--tax-deducted <dollars>", "taxDeducted", "income tax deducted at source, T4 box 22 (line 43700) \u2014 only needed to ask what is owed or refunded", G_DEDUCT)
 ];
 var BY_FACT = /* @__PURE__ */ new Map();
 for (const f of FACT_FLAGS) {

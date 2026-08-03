@@ -201,6 +201,39 @@ export const FACT_FLAGS: FactFlag[] = [
   money("studentLoanInterest", "--student-loan-interest <dollars>", "studentLoanInterest", "interest paid on student loans (line 31900)", G_DEDUCT),
   money("cppContributionsPaid", "--cpp-paid <dollars>", "cppPaid", "CPP/QPP contributions through employment (T4 boxes 16/17)", G_DEDUCT),
   money("eiPremiumsPaid", "--ei-paid <dollars>", "eiPaid", "EI premiums through employment (T4 box 18)", G_DEDUCT),
+
+  // -- Conditional qualification: asked only when they apply ----------------
+  // These exist because a rule turned on a condition the catalogue could not
+  // see, and the rule refused or approximated in consequence. Each defaults to
+  // the value that makes it a NON-question for a filer it does not concern.
+  {
+    factId: "spouseIsEligibleIndividualForCwb",
+    option: "--spouse-cwb-eligible",
+    key: "spouseCwbEligible",
+    help: "spouse independently qualifies as a CWB eligible individual (s. 122.7(1))",
+    boolean: true,
+    group: G_FAMILY,
+  },
+  {
+    factId: "supportingPersonQualifyingWeeks",
+    option: "--supporting-person-weeks <n>",
+    key: "supportingPersonWeeks",
+    help: "weeks a supporting person was at school, infirm, confined or separated (s. 63(2), Form T778)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  money("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion — sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  money("pensionableEmploymentEarnings", "--pensionable-earnings <dollars>", "pensionableEarnings", "pensionable employment earnings, T4 box 26 — needed only with BOTH employment and self-employment income", G_DEDUCT),
+  {
+    factId: "hasPermanentEstablishmentOutsideProvince",
+    option: "--pe-outside-province",
+    key: "peOutsideProvince",
+    help: "had a business establishment outside the province of residence (Form T2203)",
+    boolean: true,
+    group: G_WHO,
+  },
+  money("incomeEarnedInProvinceOfResidence", "--income-in-province <dollars>", "incomeInProvince", "income allocated to the province of residence — read only with --pe-outside-province", G_WHO),
+  money("incomeTaxDeducted", "--tax-deducted <dollars>", "taxDeducted", "income tax deducted at source, T4 box 22 (line 43700) — only needed to ask what is owed or refunded", G_DEDUCT),
 ];
 
 /**

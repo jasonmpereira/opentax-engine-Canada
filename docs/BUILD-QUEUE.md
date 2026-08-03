@@ -1,9 +1,20 @@
 # Build queue — the run to a complete TY2025 calculation
 
-Authorized by Jason 2026-08-01: complete provincial tax for all jurisdictions,
-all benefits, and the deferred federal features, then validate against
-taxtips.ca **last**. TY2025 only. The MCP server is explicitly deferred until
-the calculation is complete.
+Authorized by Jason 2026-08-01, **re-ordered by him the same day**. TY2025
+only. The MCP server is deferred until the calculation is complete.
+
+**FINISH FEDERAL COMPLETELY AND VALIDATE IT, THEN GO PROVINCE BY PROVINCE.**
+
+    1. fact-catalogue expansion
+    2. ALL federal benefits — not a selected few
+    3. deferred federal features
+    4. whatever else federal needs to be complete
+    5. taxtips.ca validation of FEDERAL
+    6. then loop: one province -> build -> taxtips validate -> next province
+
+The validation gate per province is the point of step 6: no province starts
+until the previous one is validated. Federal is validated before any province
+begins.
 
 This file exists so the work survives a session boundary. Update it as items
 land; it is the queue, not a wish list.
@@ -60,7 +71,45 @@ Still to extract per jurisdiction, then author:
 **Quebec is out of scope and that is correct**: no Form 428, separate TP-1
 return, which is why the 16.5% federal abatement exists.
 
-## 3. Benefits
+## 3. Benefits — ALL of them
+
+Enumerated from CRA form 5006-R (2025) Step 6, pages 7-8, so the list is the
+return's own and not a recollection. Line numbers are T1 lines.
+
+**Refundable credits on the return**
+
+| Line | Credit | Authority | State |
+|---|---|---|---|
+| 44000 | Refundable Quebec abatement | ITA s. 120(2); FPFAA ss. 26-27 | **DONE** |
+| 44800 | CPP/QPP overpayment | CPP s. 38 | to do |
+| 45000 | EI overpayment | EI Act s. 96 | to do |
+| 45200 | Refundable medical expense supplement | ITA s. 122.51 | to do — params ALREADY pinned (33,294 / 25% / 5%) |
+| 45300 | Canada workers benefit | ITA s. 122.7 | **DONE**, incl. AB/QC/NU |
+| 45350 | Canada training credit | ITA s. 122.91 | to do |
+| 45355 | Multigenerational home renovation tax credit | ITA s. 122.92 | to do |
+| 45400 | Refund of investment tax credit | ITA s. 127.1 | to do |
+| 45600 | Part XII.2 tax credit | ITA s. 210.2 | to do |
+| 45700 | Employee and partner GST/HST rebate | ETA s. 253 | to do |
+| 46900 | Eligible educator school supply tax credit | ITA s. 122.9 | to do — max $1,000 x 25% |
+| 47555 | Canadian journalism labour tax credit | ITA s. 125.6 | to do |
+| 47556 | Return of fuel charge proceeds to farmers | ITA s. 127.42 | to do |
+| 47600 | Tax paid by instalments | ITA s. 156 | to do |
+| 47900 | Provincial/territorial credits (Form 479) | provincial | PROVINCIAL phase |
+
+**Benefits paid outside the return**
+
+| Benefit | Authority | Note |
+|---|---|---|
+| Canada Child Benefit | ITA ss. 122.6, 122.61 | dollar amounts blocked on a CRA indexation re-extract |
+| GST/HST credit | ITA s. 122.5 | fully citable TODAY — do first |
+| Advanced Canada workers benefit | ITA s. 122.72; Sch 6 Step 4 | |
+| Canada Carbon Rebate | ITA s. 122.8 | **CHECK STATUS FIRST** — the fuel charge was removed in 2025; confirm against the pinned consolidation before assuming it still runs |
+
+Design decision (Jason): `asOf` stays the TAX YEAR; add `baseTaxationYear`
+and `benefitMonth` facts. Benefit years run July-June, so `asOf` alone cannot
+carry both coordinates.
+
+### Sequencing within benefits
 
 Design decision taken (Jason): `asOf` stays the TAX YEAR; add
 `baseTaxationYear` and `benefitMonth` facts. Benefit years run July–June, so

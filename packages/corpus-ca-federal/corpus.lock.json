@@ -1,10 +1,10 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:e2a187f0d9ee53628db0efe83c413c8fc004f87a5a0098180ee9b7b5b1e7107c",
+  "merkleRoot": "sha256:9c7a0332ba22b481a0c8afb12476f3bb618977656ed6c5a3074fa04719fea142",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 66,
-  "factCount": 33,
+  "factCount": 40,
   "rules": {
     "ca.federal.age_amount@1": "sha256:09888c97a6bf2daf701db833a9c3a6cdc353b95f34bed409da3a3ac54c8c02e6",
     "ca.federal.amt_additional_tax@1": "sha256:d27787184c9e44a3cc03e31a64de2c22edb34ef833fd5c9b36acd6fdbc2180d8",
