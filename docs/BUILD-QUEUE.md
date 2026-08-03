@@ -34,7 +34,35 @@ missing fact, not to unclear law.
 
 ---
 
-## STATUS 2026-08-01 — step 1 DONE, step 2 not started
+## STATUS 2026-08-01 — step 1 DONE; step 3 (benefits) IN PROGRESS
+
+Facts 33 -> 50. Rules 55 -> 79. Tests 589 -> 678.
+
+BENEFITS DONE: Canada Workers Benefit (all 4 jurisdictions), Quebec abatement,
+GST/HST credit (s. 122.5(3.005)), Canada Child Benefit + Child Disability
+Benefit (s. 122.61).
+
+BENEFITS REMAINING — none is blocked on a document:
+
+| Line | Credit | Authority | Note |
+|---|---|---|---|
+| 45200 | refundable medical expense supplement | s. 122.51(2) | A = lesser of the indexed max and (0.25/C) x D + 25% of s. 64; B = 5% of income over $33,294. Threshold, 25% and 5% ALREADY pinned in ty2025-cra-forms.json; the indexed maximum still needs reading off the indexation page. |
+| 45350 | Canada training credit | s. 122.91(1) | lesser of the training amount limit and 50% of eligible tuition. Needs a `trainingAmountLimit` fact — CRA tracks the balance, the filer reads it off their notice of assessment. |
+| 46900 | eligible educator school supply | s. 122.9 | supplies x 25%, maximum $1,000 of supplies. Needs an `eligibleEducatorSupplies` fact and an eligible-educator attestation. |
+| 45355 | multigenerational home renovation | s. 122.92 | |
+| 47555 | Canadian journalism labour | s. 125.6 | box 236 of T5013 — attested |
+| 47556 | return of fuel charge proceeds to farmers | s. 127.42 | Form T2043 |
+| 44800 / 45000 | CPP and EI overpayments | CPP s. 38; EI Act s. 96 | computable from contributions already modelled |
+| 45400 / 45600 / 45700 | ITC refund, Part XII.2, GST/HST rebate | ss. 127.1, 210.2; ETA s. 253 | all attested figures |
+| 47600 | tax paid by instalments | s. 156 | attested |
+| — | Advanced Canada workers benefit | s. 122.72; Sch 6 Step 4 | RC210 slip |
+
+CANADA CARBON REBATE (s. 122.8) — DO NOT ASSUME IT RUNS. The section is still
+in the pinned consolidation (last amended 2024-06-20) and was NOT repealed, but
+its payment amounts are set outside the Act and the federal fuel charge was
+removed during 2025. Whether a TY2025 base year generates any payment cannot be
+established from committed sources. Treat as a conditional REFUSAL with a link
+until primary evidence settles it; do not model it from recollection.
 
 Facts 33 -> 44. Rules 55 -> 70. Tests 589 -> 658.
 
