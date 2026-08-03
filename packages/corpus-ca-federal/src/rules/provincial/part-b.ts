@@ -87,7 +87,17 @@ export interface PartBAmounts {
  * two rates. Returns an Expr for a rule's `formula`; the caller supplies the
  * citation and any province-specific additions.
  */
-export function partB(a: PartBAmounts): Expr {
+/**
+ * The PRE-RATE total of the Part B amounts — line 52 on Alberta's form, the
+ * figure carried at line 58800 and multiplied by the credit rate afterwards.
+ *
+ * Exported because Alberta's supplemental tax credit measures on the AMOUNTS,
+ * not on the credit: reading `non_refundable_credits` there applies the 8%
+ * twice and yields nil, since 8% of an 8% credit never reaches the $4,800
+ * base. Donations are excluded, as they are on the form — they are credited
+ * after the rate, at their own rates.
+ */
+export function partBAmountsTotal(a: PartBAmounts): Expr {
   const spouseClaim = (base: number, dependantIncome: string): Expr => {
     const raw = excess(money(c(base)), fact(dependantIncome));
     return a.spouseMax === undefined ? raw : { kind: "min", args: [money(c(a.spouseMax)), raw] };
@@ -96,51 +106,55 @@ export function partB(a: PartBAmounts): Expr {
   return {
     kind: "add",
     args: [
+      money(c(a.basicPersonal)),
+      // s. 118(2)'s provincial mirror: the maximum reduced by 15% of net
+      // income above the threshold, floored at nil.
       {
-        kind: "mulRate",
-        base: {
-          kind: "add",
-          args: [
-            money(c(a.basicPersonal)),
-            // s. 118(2)'s provincial mirror: the maximum reduced by 15% of
-            // net income above the threshold, floored at nil.
-            {
-              kind: "if",
-              cond: fact("isAge65OrOlder"),
-              then: excess(money(c(a.ageMax)), {
-                kind: "mulRate",
-                base: excess(rule("ca.federal.net_income"), money(c(a.ageThreshold))),
-                rate: { num: "15", den: "100" },
-                round: "half-up",
-              }),
-              else: money("0"),
-            },
-            { kind: "if", cond: hasSpouse, then: spouseClaim(a.spouseBase, "spouseNetIncome"), else: money("0") },
-            {
-              kind: "if",
-              cond: fact("hasEligibleDependant"),
-              then: spouseClaim(a.spouseBase, "eligibleDependantNetIncome"),
-              else: money("0"),
-            },
-            // No age condition — s. 118(3) has none.
-            { kind: "min", args: [money(c(a.pensionMax)), fact("taxablePensionIncome")] },
-            { kind: "if", cond: fact("hasDisabilityTaxCert"), then: money(c(a.disability)), else: money("0") },
-            fact("cppContributionsPaid"),
-            fact("eiPremiumsPaid"),
-            fact("studentLoanInterest"),
-            fact("tuitionFees"),
-            excess(fact("medicalExpenses"), {
-              kind: "min",
-              args: [
-                money(c(a.medicalCeiling)),
-                { kind: "mulRate", base: rule("ca.federal.net_income"), rate: { num: "3", den: "100" }, round: "half-up" },
-              ],
-            }),
-          ],
-        },
-        rate: a.creditRate,
-        round: "half-up",
+        kind: "if",
+        cond: fact("isAge65OrOlder"),
+        then: excess(money(c(a.ageMax)), {
+          kind: "mulRate",
+          base: excess(rule("ca.federal.net_income"), money(c(a.ageThreshold))),
+          rate: { num: "15", den: "100" },
+          round: "half-up",
+        }),
+        else: money("0"),
       },
+      { kind: "if", cond: hasSpouse, then: spouseClaim(a.spouseBase, "spouseNetIncome"), else: money("0") },
+      {
+        kind: "if",
+        cond: fact("hasEligibleDependant"),
+        then: spouseClaim(a.spouseBase, "eligibleDependantNetIncome"),
+        else: money("0"),
+      },
+      // No age condition — s. 118(3) has none.
+      { kind: "min", args: [money(c(a.pensionMax)), fact("taxablePensionIncome")] },
+      { kind: "if", cond: fact("hasDisabilityTaxCert"), then: money(c(a.disability)), else: money("0") },
+      fact("cppContributionsPaid"),
+      fact("eiPremiumsPaid"),
+      fact("studentLoanInterest"),
+      fact("tuitionFees"),
+      excess(fact("medicalExpenses"), {
+        kind: "min",
+        args: [
+          money(c(a.medicalCeiling)),
+          { kind: "mulRate", base: rule("ca.federal.net_income"), rate: { num: "3", den: "100" }, round: "half-up" },
+        ],
+      }),
+    ],
+  };
+}
+
+/**
+ * Build the Part B total: the amounts at the province's credit rate, plus
+ * donations at their own two rates. Returns an Expr for a rule's `formula`;
+ * the caller supplies the citation and any province-specific additions.
+ */
+export function partB(a: PartBAmounts): Expr {
+  return {
+    kind: "add",
+    args: [
+      { kind: "mulRate", base: partBAmountsTotal(a), rate: a.creditRate, round: "half-up" },
       {
         kind: "mulRate",
         base: { kind: "min", args: [money(c(200)), rule("ca.federal.total_gifts")] },
