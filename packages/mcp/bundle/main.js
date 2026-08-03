@@ -44806,6 +44806,77 @@ var facts = [
       rationale: "Assumed no special benefits absent contrary input \u2014 the conservative direction, since special benefits REDUCE the repayment base"
     }
   },
+  {
+    id: "advancedCwbReceived",
+    type: "money",
+    min: "0",
+    description: "Advanced Canada Workers Benefit received during the year (ITA s. 122.72), in dollars \u2014 boxes 10 and 11 of all RC210 slips, reported at T1 line 41500. CRA pays up to half the prior year's CWB in advance, and the return reconciles: the ADVANCE is added back at line 41500 (increasing net federal tax) while the full year's entitlement is claimed at line 45300. So this is not a credit \u2014 it is the clawback half of a reconciliation, and omitting it UNDERSTATES net federal tax for anyone who received advances.",
+    default: { value: "0", rationale: "Assumed no advanced CWB received absent contrary input" }
+  },
+  // ---- other refundable credits, T1 Step 6 ----
+  {
+    id: "eligibleEducatorSupplies",
+    type: "money",
+    min: "0",
+    description: "Eligible supplies expense of an eligible educator for the year (ITA s. 122.9), in dollars \u2014 T1 line 46800. 'Teaching supplies' means consumable supplies and prescribed durable goods. The credit is 25% of the LEAST of $1,000 and this amount, so anything above $1,000 is wasted. Whether the claimant is an 'eligible educator' \u2014 employed in Canada as a teacher or early childhood educator and holding a valid provincial certificate \u2014 is ATTESTED, as is the s. 122.9(3) certificate from the employer.",
+    default: { value: "0", rationale: "Assumed no eligible educator supplies absent contrary input" }
+  },
+  {
+    id: "mhrtcQualifyingExpenditure",
+    type: "money",
+    min: "0",
+    description: "Qualifying expenditure for a qualifying renovation that ended in the year, for the multigenerational home renovation tax credit (ITA s. 122.92), in dollars \u2014 T1 line 45355 via Schedule 12. The renovation must create a self-contained secondary unit for a qualifying individual (a senior or an adult eligible for the disability tax credit). The credit is the appropriate percentage of the least of $50,000 and this amount. Whether the renovation and the individual qualify is ATTESTED.",
+    default: { value: "0", rationale: "Assumed no qualifying renovation absent contrary input" }
+  },
+  {
+    id: "trainingAmountLimit",
+    type: "money",
+    min: "0",
+    description: "The individual's Canada training credit limit for the year (ITA s. 122.91(2)), in dollars \u2014 a running balance CRA computes and reports on the notice of assessment. It accumulates $250 a year for those meeting the age and income conditions and is reduced by credits already claimed. The corpus holds one tax year and cannot reconstruct the balance, so it is ATTESTED; the s. 122.91(1) cap at 50% of eligible tuition IS enforced.",
+    default: { value: "0", rationale: "Assumed no accumulated training credit limit absent contrary input" }
+  },
+  {
+    id: "investmentTaxCreditRefund",
+    type: "money",
+    min: "0",
+    description: "Refundable portion of the investment tax credit (ITA s. 127.1), in dollars \u2014 T1 line 45400, from Form T2038(IND). Attested: the underlying credit depends on qualified expenditures the corpus does not model.",
+    default: { value: "0", rationale: "Assumed no refundable investment tax credit absent contrary input" }
+  },
+  {
+    id: "partXII2TaxCredit",
+    type: "money",
+    min: "0",
+    description: "Part XII.2 tax credit (ITA s. 210.2), in dollars \u2014 T1 line 45600, from box 38 of T3 slips and box 209 of T5013 slips. Attested from the slip.",
+    default: { value: "0", rationale: "Assumed no Part XII.2 credit absent contrary input" }
+  },
+  {
+    id: "employeeGstHstRebate",
+    type: "money",
+    min: "0",
+    description: "Employee and partner GST/HST rebate (Excise Tax Act s. 253), in dollars \u2014 T1 line 45700, from Form GST370. Attested: it is computed on employment expenses under a different Act.",
+    default: { value: "0", rationale: "Assumed no employee GST/HST rebate absent contrary input" }
+  },
+  {
+    id: "journalismLabourTaxCredit",
+    type: "money",
+    min: "0",
+    description: "Canadian journalism labour tax credit allocated to the individual (ITA s. 125.6), in dollars \u2014 T1 line 47555, from box 236 of T5013 slips. Attested from the slip.",
+    default: { value: "0", rationale: "Assumed no journalism labour credit absent contrary input" }
+  },
+  {
+    id: "fuelChargeProceedsToFarmers",
+    type: "money",
+    min: "0",
+    description: "Return of fuel charge proceeds to farmers tax credit (ITA s. 127.42), in dollars \u2014 T1 line 47556, from Form T2043. Attested: it is a rate per dollar of eligible farming expenses, varying by province and year.",
+    default: { value: "0", rationale: "Assumed no fuel charge proceeds credit absent contrary input" }
+  },
+  {
+    id: "taxPaidByInstalments",
+    type: "money",
+    min: "0",
+    description: "Tax paid by instalments during the year (ITA s. 156), in dollars \u2014 T1 line 47600. Attested: it is what the taxpayer actually remitted, which no computation can derive.",
+    default: { value: "0", rationale: "Assumed no instalments paid absent contrary input" }
+  },
   // ---- Canada Child Benefit (s. 122.6, 122.61) ----
   {
     id: "numCcbChildrenUnder6",
@@ -45968,6 +46039,31 @@ var cwbRules = [
       kind: "add",
       args: [rule4("ca.federal.cwb_basic"), rule4("ca.federal.cwb_disability_supplement")]
     }
+  },
+  ,
+  {
+    id: "ca.federal.advanced_cwb_repayment",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Advanced Canada Workers Benefit, added back (line 41500)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.72; CRA form 5006-R (2025) Step 5 Part C, line 41500",
+      section: "s. 122.72",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.72.html",
+      excerpt: "Advanced Canada workers benefit (ACWB) (complete Schedule 6) [T1 line 41500, ADDED in computing net federal tax at line 42000]"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // It is ADDED to tax, which reads backwards until the reconciliation is
+    // clear. CRA pays up to half the prior year's CWB in advance during the
+    // year; the return then adds those advances back at line 41500 and claims
+    // the FULL year's entitlement at line 45300. Net of the two the filer
+    // keeps exactly the year's benefit, and the advance is neither taxed nor
+    // double-counted.
+    //
+    // Attested from boxes 10 and 11 of the RC210 slip — the corpus cannot
+    // derive what CRA chose to advance.
+    formula: fact4("advancedCwbReceived")
   }
 ];
 
@@ -47140,7 +47236,18 @@ var netTaxRules = [
         // s. 127.5 replaces the ordinary computation when the minimum amount
         // exceeds it; the excess is what line 42000 gains. Nil whenever AMT
         // does not bite, which is the ordinary case.
-        rule11("ca.federal.amt_additional_tax")
+        rule11("ca.federal.amt_additional_tax"),
+        // Line 41500. The Advanced Canada Workers Benefit is ADDED here, which
+        // reads backwards until you see the reconciliation: CRA pays up to
+        // half the prior year's CWB in advance, so the return adds the advance
+        // back to tax and then claims the FULL year's entitlement at line
+        // 45300. Net of the two, the filer keeps the year's actual benefit.
+        //
+        // This was a genuine missing ADDEND of line 42000 — the exact class of
+        // gap `net_tax_completeness` exists to catch, and the first one found
+        // since AMT. Omitting it understated net federal tax for every filer
+        // who received advances.
+        rule11("ca.federal.advanced_cwb_repayment")
       ]
     }
   },
@@ -47735,6 +47842,206 @@ var refundableCreditRules = [
         needed: "s. 122.8 sets no dollar amounts \u2014 they are specified per province outside the Act, and the fuel charge funding them was removed during 2025. Closing this needs primary evidence of (a) whether any specified month draws on a 2025 base taxation year, and (b) the amount for the province if so. Neither is in the committed consolidation."
       },
       reason: "The Canada Carbon Rebate cannot be computed for TY2025 from committed sources. ITA s. 122.8 remains in force in the pinned consolidation (last amended 2024-06-20) and was not repealed, but it carries no payment amounts \u2014 those are set per province outside the Act \u2014 and the federal fuel charge funding them was removed during 2025. Returning nil would assert the programme ended; returning a figure would assert it continues at amounts no committed source carries. Neither is supportable, so this refuses."
+    }
+  },
+  {
+    id: "ca.federal.canada_training_credit",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Canada training credit (line 45350)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.91",
+      section: "s. 122.91(1)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.91.html",
+      excerpt: "An individual who is resident in Canada throughout a taxation year, files a return of income for the taxation year and makes a claim under this subsection is deemed to have paid, at the end of the taxation year, on account of tax payable under this Part for the taxation year, an amount claimed by the individual that does not exceed the lesser of (a) the training amount limit of the individual for the taxation year, and (b) 50% of the amount that would be deductible under paragraph 118.5(1)(a) or (d) in computing the individual's tax payable\u2026"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // The LIMIT is a running balance CRA maintains — $250 accrues each year on
+    // meeting age and income conditions, less credits already claimed — and it
+    // is reported on the notice of assessment. One tax year cannot reconstruct
+    // it, so it is attested. The 50%-of-tuition cap is enforced here.
+    //
+    // Claiming the credit also REDUCES the tuition available for the s. 118.5
+    // non-refundable credit. That interaction is not modelled: `tuitionFees`
+    // feeds the s. 118.5 amount at its full value, so a filer claiming both
+    // would be over-credited. Recorded in the file header.
+    formula: {
+      kind: "min",
+      args: [
+        fact14("trainingAmountLimit"),
+        {
+          kind: "mulRate",
+          base: fact14("tuitionFees"),
+          rate: { num: "1", den: "2" },
+          round: "half-up"
+        }
+      ]
+    }
+  },
+  {
+    id: "ca.federal.educator_school_supply_credit",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Eligible educator school supply tax credit (line 46900)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.9",
+      section: "s. 122.9(2)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.9.html",
+      excerpt: "\u2026deemed to have paid, at the end of the year, on account of tax payable under this Part for the year, an amount equal to 25% of the least of (a) $1,000; (b) the total of all amounts each of which is an eligible supplies expense of the eligible educator for the year; and (c) if the eligible educator fails to provide the certificate referred to in subsection (3) in respect of the year, as and when requested by the Minister, nil."
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    parameters: {
+      // $1,000 on the face of s. 122.9(2)(a). NOT indexed — it is absent from
+      // the s. 117.1(2) list and CRA's return prints it unchanged.
+      supplyCap: { value: c7(1e3), type: "money" }
+    },
+    // 25% of the LEAST of the cap and the expense, so spending beyond $1,000
+    // buys nothing. Limb (c) — nil where the employer certificate is not
+    // produced on request — is an administrative condition the corpus cannot
+    // observe and is treated as satisfied, which the fact description states.
+    formula: {
+      kind: "mulRate",
+      base: {
+        kind: "min",
+        args: [{ kind: "param", name: "supplyCap" }, fact14("eligibleEducatorSupplies")]
+      },
+      rate: { num: "25", den: "100" },
+      round: "half-up"
+    }
+  },
+  {
+    id: "ca.federal.mhrtc",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Multigenerational home renovation tax credit (line 45355)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.92",
+      section: "s. 122.92(3)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.92.html",
+      excerpt: "\u2026deemed to have paid, at the end of the taxation year, on account of tax payable under this Part for the taxation year, an amount equal to the amount determined by the formula A \xD7 B where A is the appropriate percentage for the taxation year; and B is the least of (a) $50,000, (b) the total of all amounts, each of which is a qualifying expenditure of the individual in respect of a qualifying renovation that ended in the taxation year\u2026"
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    parameters: {
+      expenditureCap: { value: c7(5e4), type: "money" }
+    },
+    // A is the APPROPRIATE PERCENTAGE — so this credit inherits the TY2025
+    // blended 14.5%, exactly as the s. 118 family does, and not the 15% a
+    // reader of the pre-Bill-C-4 statute would expect. That is the same trap
+    // the non-refundable credits carry, in a refundable credit.
+    formula: {
+      kind: "mulRate",
+      base: {
+        kind: "min",
+        args: [{ kind: "param", name: "expenditureCap" }, fact14("mhrtcQualifyingExpenditure")]
+      },
+      rate: { num: "145", den: "1000" },
+      round: "half-up"
+    }
+  },
+  {
+    id: "ca.federal.cpp_overpayment",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "CPP or QPP overpayment (line 44800)",
+    citation: {
+      source: "Canada Pension Plan, R.S.C. 1985, c. C-8, s. 38(1); CRA form 5006-R (2025) Step 6",
+      section: "CPP s. 38(1)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/C-8/section-38.html",
+      excerpt: "CPP or QPP overpayment [T1 line 44800 \u2014 the excess of employee contributions withheld over the maximum required for the year]"
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    parameters: {
+      // Maximum EMPLOYEE contribution for 2025: 0.0595 x $67,800 = $4,034.10,
+      // from T4127 Table 8.24, pinned in docs/parameters/cpp-ei-t4127.json.
+      maxEmployeeContribution: { value: "403410", type: "money" }
+    },
+    // Over-withholding happens when someone works for more than one employer:
+    // each applies the basic exemption and the ceiling independently, so the
+    // combined total can exceed the annual maximum. The excess is refunded.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: fact14("cppContributionsPaid"),
+        right: { kind: "param", name: "maxEmployeeContribution" }
+      }
+    }
+  },
+  {
+    id: "ca.federal.ei_overpayment",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Employment Insurance overpayment (line 45000)",
+    citation: {
+      source: "Employment Insurance Act, S.C. 1996, c. 23, s. 96; CRA form 5006-R (2025) Step 6",
+      section: "EI Act s. 96",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/E-5.6/section-96.html",
+      excerpt: "Employment insurance (EI) overpayment [T1 line 45000 \u2014 the excess of premiums withheld over the maximum for the year]"
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    parameters: {
+      // Maximum employee premium for 2025: 0.0164 x $65,700 = $1,077.48, from
+      // T4127 Table 8.28.
+      maxEmployeePremium: { value: "107748", type: "money" }
+    },
+    // Same multiple-employer mechanism as the CPP overpayment above.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: fact14("eiPremiumsPaid"),
+        right: { kind: "param", name: "maxEmployeePremium" }
+      }
+    }
+  },
+  {
+    id: "ca.federal.total_refundable_credits",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Total refundable credits on the return (toward line 48200)",
+    citation: {
+      source: "CRA form 5006-R (2025) Step 6, lines 44000-47900",
+      section: "T1 Step 6",
+      url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package.html",
+      excerpt: "Total credits: Add lines 150 to 165. [5006-R (2025) p. 8, line 48200 \u2014 the total subtracted from line 43500 to give a refund or balance owing]"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // Line 48200 also includes line 43700, income tax deducted at source. That
+    // is deliberately NOT here: this rule totals the CREDITS, and withholding
+    // is not a credit. Jason's instruction is that tax payable and the refund
+    // are computed only when asked for with withholding supplied, so the two
+    // stay separate and this rule is answerable without it.
+    //
+    // The Canada Carbon Rebate is absent because it REFUSES — including it
+    // would make this whole total refuse for every filer, which would be the
+    // refusal spreading rather than being contained.
+    formula: {
+      kind: "add",
+      args: [
+        rule14("ca.federal.quebec_abatement"),
+        rule14("ca.federal.cpp_overpayment"),
+        rule14("ca.federal.ei_overpayment"),
+        rule14("ca.federal.refundable_medical_expense_supplement"),
+        rule14("ca.federal.cwb"),
+        rule14("ca.federal.canada_training_credit"),
+        rule14("ca.federal.mhrtc"),
+        rule14("ca.federal.educator_school_supply_credit"),
+        fact14("investmentTaxCreditRefund"),
+        fact14("partXII2TaxCredit"),
+        fact14("employeeGstHstRebate"),
+        fact14("journalismLabourTaxCredit"),
+        fact14("fuelChargeProceedsToFarmers"),
+        fact14("taxPaidByInstalments")
+      ]
     }
   }
 ];
@@ -48341,6 +48648,7 @@ var FACT_FLAGS = [
     group: G_FAMILY
   },
   money10("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion \u2014 sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  money10("advancedCwbReceived", "--acwb-received <dollars>", "acwbReceived", "advanced CWB received, RC210 boxes 10 + 11 (line 41500)", G_DEDUCT),
   money10("eligibleEducatorSupplies", "--educator-supplies <dollars>", "educatorSupplies", "eligible educator teaching supplies, max $1,000 counts (s. 122.9)", G_DEDUCT),
   money10("mhrtcQualifyingExpenditure", "--mhrtc-expenditure <dollars>", "mhrtcExpenditure", "multigenerational home renovation qualifying expenditure (s. 122.92)", G_DEDUCT),
   money10("trainingAmountLimit", "--training-limit <dollars>", "trainingLimit", "Canada training credit limit from your notice of assessment (s. 122.91)", G_DEDUCT),

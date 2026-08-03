@@ -22,6 +22,11 @@
  * modelled in rules/amt.ts. It enters as `ca.federal.amt_additional_tax`,
  * which is nil unless the s. 127.51 minimum amount exceeds regular tax.
  *
+ * The ADVANCED Canada Workers Benefit (line 41500) was a second missing addend,
+ * found the same day while completing the Step 6 credits. It is added to tax
+ * rather than subtracted, because the return reconciles advances against the
+ * full entitlement claimed at line 45300.
+ *
  * The OAS recovery tax is NOT in that list either, and was wrongly INSIDE this
  * total until 2026-08-01. s. 180.2 is a Part I.2 tax reported at line 42200,
  * and CRA's return puts line 42200 in Step 6 as an addend of line 43500 "Total
@@ -92,6 +97,17 @@ export const netTaxRules: Rule[] = [
         // exceeds it; the excess is what line 42000 gains. Nil whenever AMT
         // does not bite, which is the ordinary case.
         rule("ca.federal.amt_additional_tax"),
+        // Line 41500. The Advanced Canada Workers Benefit is ADDED here, which
+        // reads backwards until you see the reconciliation: CRA pays up to
+        // half the prior year's CWB in advance, so the return adds the advance
+        // back to tax and then claims the FULL year's entitlement at line
+        // 45300. Net of the two, the filer keeps the year's actual benefit.
+        //
+        // This was a genuine missing ADDEND of line 42000 — the exact class of
+        // gap `net_tax_completeness` exists to catch, and the first one found
+        // since AMT. Omitting it understated net federal tax for every filer
+        // who received advances.
+        rule("ca.federal.advanced_cwb_repayment"),
       ],
     },
   },

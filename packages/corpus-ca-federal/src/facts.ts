@@ -469,6 +469,15 @@ export const facts: FactSpec[] = [
         "Assumed no special benefits absent contrary input — the conservative direction, since special benefits REDUCE the repayment base",
     },
   },
+  {
+    id: "advancedCwbReceived",
+    type: "money",
+    min: "0",
+    description:
+      "Advanced Canada Workers Benefit received during the year (ITA s. 122.72), in dollars — boxes 10 and 11 of all RC210 slips, reported at T1 line 41500. CRA pays up to half the prior year's CWB in advance, and the return reconciles: the ADVANCE is added back at line 41500 (increasing net federal tax) while the full year's entitlement is claimed at line 45300. So this is not a credit — it is the clawback half of a reconciliation, and omitting it UNDERSTATES net federal tax for anyone who received advances.",
+    default: { value: "0", rationale: "Assumed no advanced CWB received absent contrary input" },
+  },
+
   // ---- other refundable credits, T1 Step 6 ----
   {
     id: "eligibleEducatorSupplies",

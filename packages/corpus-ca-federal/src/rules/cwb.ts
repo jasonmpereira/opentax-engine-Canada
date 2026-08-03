@@ -524,4 +524,30 @@ export const cwbRules: Rule[] = [
       args: [rule("ca.federal.cwb_basic"), rule("ca.federal.cwb_disability_supplement")],
     },
   },
+  {
+    id: "ca.federal.advanced_cwb_repayment",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Advanced Canada Workers Benefit, added back (line 41500)",
+    citation: {
+      source:
+        "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.72; CRA form 5006-R (2025) Step 5 Part C, line 41500",
+      section: "s. 122.72",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.72.html",
+      excerpt:
+        "Advanced Canada workers benefit (ACWB) (complete Schedule 6) [T1 line 41500, ADDED in computing net federal tax at line 42000]",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // It is ADDED to tax, which reads backwards until the reconciliation is
+    // clear. CRA pays up to half the prior year's CWB in advance during the
+    // year; the return then adds those advances back at line 41500 and claims
+    // the FULL year's entitlement at line 45300. Net of the two the filer
+    // keeps exactly the year's benefit, and the advance is neither taxed nor
+    // double-counted.
+    //
+    // Attested from boxes 10 and 11 of the RC210 slip — the corpus cannot
+    // derive what CRA chose to advance.
+    formula: fact("advancedCwbReceived"),
+  },
 ];

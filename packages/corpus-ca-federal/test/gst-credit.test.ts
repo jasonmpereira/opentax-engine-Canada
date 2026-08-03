@@ -267,3 +267,26 @@ describe("the remaining Step 6 refundable credits", () => {
     expect(() => cents(f, "ca.federal.canada_carbon_rebate")).toThrow(/Carbon Rebate/i);
   });
 });
+
+describe("advanced CWB reconciliation — s. 122.72, line 41500", () => {
+  it("ADDS the advance to net federal tax, not subtracts it", () => {
+    // The reconciliation reads backwards until you see both halves: CRA pays
+    // up to half the prior year's CWB in advance, so the return adds the
+    // advance back to tax (41500) and claims the FULL entitlement at 45300.
+    // Net of the two, the filer keeps exactly the year's benefit.
+    const base = { ...WHO, employmentIncome: 25000 };
+    const withAdvance = { ...base, advancedCwbReceived: 500 };
+
+    expect(cents(withAdvance, "ca.federal.advanced_cwb_repayment")).toBe(50000n);
+    expect(cents(withAdvance, "ca.federal.net_tax")).toBe(cents(base, "ca.federal.net_tax") + 50000n);
+
+    // The full year's CWB is unaffected — it is claimed in full at 45300.
+    expect(cents(withAdvance, "ca.federal.cwb")).toBe(cents(base, "ca.federal.cwb"));
+  });
+
+  it("is nil for a filer who received no advances", () => {
+    const f = { ...WHO, employmentIncome: 85000 };
+    expect(cents(f, "ca.federal.advanced_cwb_repayment")).toBe(0n);
+    expect(cents(f, "ca.federal.net_tax")).toBe(1143050n); // unchanged headline figure
+  });
+});
