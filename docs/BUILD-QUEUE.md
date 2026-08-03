@@ -50,7 +50,7 @@ dispatches on the `province` fact, so a caller needs no per-province rule id.
 | British Columbia | BC428 | 6/6 | tax reduction self-validates at $40,807 |
 | Alberta | AB428 | 6/6 | new 8% bracket; supplemental credit; 60% donations |
 | Saskatchewan | SK428 | 6/6 | senior supplementary $2,028; $7,704 per child |
-| Manitoba | MB428 | 5/6 | see the disagreement below |
+| Manitoba | MB428 | 6/6* | *$300,000 asserted against the statute — see below |
 | New Brunswick | NB428 | 6/6 | family-income reduction, $1,604 cap |
 | Nova Scotia | NS428 | 6/6 | steepest taper, 5% above $15,000 |
 | Prince Edward Island | PE428 | 6/6 | six amounts, two age-based, no cap |
@@ -83,23 +83,35 @@ And one found by a test rather than the oracle:
    applying the 8% twice so it was always nil. The sweep could not see it
    because it carries no medical expenses.
 
-### The Manitoba disagreement — open, and deliberately not "fixed"
+### The Manitoba disagreement — RESOLVED 2026-08-03 in this engine's favour
 
-Manitoba is the only province with an income-tested basic personal amount.
-CRA's Worksheet MB428 carries the whole computation in read-only pre-filled
-fields: base $15,780, income threshold $200,000 at line 3, $200,000 again at
-line 5. That reaches nil at exactly $400,000, matching the worksheet's own
-stated shortcut — the form self-validates.
+Settled by the statute, not by argument. **The Income Tax Act (Manitoba),
+C.C.S.M. c. I10, s. 4.6(3.0.1)**, headed "Reduced amount if income exceeds
+$200,000", reduces the basic personal amount by `A x (B / $200,000)` where A
+is the $15,780 set by para. 4.6(3)(c) and B is *"the lesser of (a) $200,000;
+and (b) the amount by which the individual's income for the year exceeds
+$200,000"*. B's own $200,000 cap is what makes the amount reach nil at exactly
+$400,000 and go no further — the rule now mirrors that construction literally
+rather than flooring the subtraction.
 
-This engine and TaxTips agree exactly at $199,000, $200,000 and $400,000 and
-differ only strictly inside the range (~$10 at $300,000). Fitting their
-interior values implies 8% per dollar rather than the worksheet's 7.89%, which
-would reach nil at $397,250, not the $400,000 the form states. **The CRA form
-is the authority and this engine follows it.** Recorded in
-`test/provincial-prairie-atlantic.test.ts`, not papered over.
+CRA's Worksheet MB428 agrees, stating it three ways, with read-only fields
+carrying base $15,780 and the $200,000 threshold at both line 3 and line 5.
 
-If Jason wants this resolved rather than recorded, the next step is the
-Manitoba Income Tax Act s. 4.6 text itself, which is not in this repo.
+TaxTips' **calculator** still differs inside the range (~$10 of tax at
+$300,000), implying 8% per dollar against the statute's 7.89%. Three
+independent sources say otherwise, including TaxTips itself:
+
+- TaxTips' own Manitoba rates page: $15,780 "reaches zero when net income is
+  $400,000 and above".
+- EY and Sun Life both state the effect as **"0.85% on ordinary income"** over
+  the range with **"$1,704"** of credit eliminated. $15,780 x 10.8% =
+  $1,704.24, and $1,704.24 / $200,000 = **0.852%**.
+
+An 8% reduction would eliminate $1,728 at 0.864% and reach nil at $397,250.
+TaxTips' calculator disagrees with TaxTips' own rates page.
+
+**All 72 provincial checkpoints now stand**, 71 against the oracle and the
+Manitoba $300,000 case against the statute. No open disagreements remain.
 
 ### Known gaps, all understatements of credits rather than of tax
 

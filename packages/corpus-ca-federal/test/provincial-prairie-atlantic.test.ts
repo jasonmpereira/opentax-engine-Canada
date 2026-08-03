@@ -3,25 +3,33 @@
  * TaxTips.ca. SK, NB and NS agree 6/6. Manitoba agrees at five of six, and
  * the sixth is a genuine disagreement recorded below rather than a defect.
  *
- * THE MANITOBA DISAGREEMENT. Manitoba is the only province whose basic
- * personal amount is income-tested. CRA's Worksheet MB428 carries the whole
- * computation in READ-ONLY pre-filled fields: base amount $15,780, income
- * threshold $200,000 at line 3, income threshold $200,000 again at line 5,
- * base amount $15,780 again at line 7. That is
+ * THE MANITOBA DISAGREEMENT IS RESOLVED — IN THIS ENGINE'S FAVOUR, and by
+ * the statute rather than by argument. The Income Tax Act (Manitoba),
+ * C.C.S.M. c. I10, s. 4.6(3.0.1) is headed "Reduced amount if income exceeds
+ * $200,000" and reduces the basic personal amount by A x (B / $200,000),
+ * where A is the $15,780 amount set by para. 4.6(3)(c) and B is "the lesser
+ * of (a) $200,000; and (b) the amount by which the individual's income for
+ * the year exceeds $200,000". B's own $200,000 cap is what makes the amount
+ * reach nil at exactly $400,000 and go no further.
  *
- *     BPA = $15,780 - $15,780 x (net income - $200,000) / $200,000
+ * CRA's Worksheet MB428 says the same thing three ways — $15,780 below
+ * $200,000, nil at $400,000 or more, and the calculation in between — with
+ * read-only fields carrying base $15,780 and the $200,000 threshold at BOTH
+ * line 3 and line 5.
  *
- * which reaches nil at exactly $400,000 — matching the worksheet's own stated
- * shortcut, "$400,000 or more, enter 0". The form therefore self-validates,
- * the same species of check as the BC tax reduction and the MB age amount.
+ * TaxTips' CALCULATOR still differs strictly inside the range (about $10 of
+ * tax at $300,000), implying 8% per dollar rather than the statute's 7.89%.
+ * Three independent sources say otherwise, including TaxTips itself:
+ *   - TaxTips' own Manitoba rates page states $15,780 "reaches zero when net
+ *     income is $400,000 and above";
+ *   - EY and Sun Life both put the effect at "0.85% on ordinary income" over
+ *     the range, with "$1,704" of credit eliminated. $15,780 x 10.8% is
+ *     $1,704.24, and $1,704.24 / $200,000 is 0.852%.
+ * An 8% reduction would eliminate $1,728 at 0.864% and reach nil at
+ * $397,250. TaxTips' calculator disagrees with TaxTips' own rates page.
  *
- * This engine and TaxTips agree exactly at $199,000, $200,000 and $400,000 —
- * the two ends and below — and differ only strictly inside the range, where
- * TaxTips gives about $10 more tax at $300,000. Fitting a line through
- * TaxTips' interior values implies a reduction of 8% per dollar rather than
- * the worksheet's 7.89% ($15,780 / $200,000), and 8% would reach nil at
- * $397,250, not the $400,000 the form states. The CRA form is the authority
- * and this engine follows it.
+ * The $300,000 checkpoint below is therefore asserted against the STATUTE,
+ * not against the oracle — the one place in this suite where they part.
  *
  * SOURCE: TaxTips.ca Canadian Income Tax Calculator, https://www.taxtips.ca —
  * verification only; see docs/validation/taxtips-ca-federal-2025.md.
@@ -52,13 +60,12 @@ const INCOMES = [15000, 30000, 60000, 85000, 150000, 300000];
 
 describe.each([
   ["SK", "ca.sk.provincial_tax", [0n, 110300n, 438400n, 750900n, 1563400n, 3732900n]],
-  ["MB", "ca.mb.provincial_tax", [0n, 153600n, 502900n, 821700n, 1882900n, null]],
+  ["MB", "ca.mb.provincial_tax", [0n, 153600n, 502900n, 821700n, 1882900n, 4578100n]],
   ["NB", "ca.nb.provincial_tax", [0n, 100100n, 478100n, 828100n, 1832800n, 4617600n]],
   ["NS", "ca.ns.provincial_tax", [0n, 160500n, 605800n, 1020900n, 2149300n, 5283000n]],
-] as [string, string, (bigint | null)[]][])("%s tax (line 42800) against TaxTips.ca", (prov, target, expected) => {
+] as [string, string, bigint[]][])("%s tax (line 42800) against TaxTips.ca", (prov, target, expected) => {
   INCOMES.forEach((income, i) => {
     const want = expected[i];
-    if (want === null) return; // MB $300,000 — see the disagreement above
     it(`$${income.toLocaleString()} → $${(Number(want) / 100).toLocaleString()}`, () => {
       expect(toDollar(cents({ ...BASE, province: prov, employmentIncome: income }, target))).toBe(want);
     });
@@ -82,6 +89,18 @@ describe("Manitoba's income-tested basic personal amount", () => {
 
   it("falls linearly to exactly half at the midpoint", () => {
     expect(mb(300000, "ca.mb.basic_personal_amount")).toBe(789000n);
+  });
+
+  it("follows s. 4.6(3.0.1) inside the range, where TaxTips' calculator does not", () => {
+    // $45,781.38, against TaxTips' $45,792. See the header: the statute, the
+    // CRA worksheet and TaxTips' own rates page all give the figure below.
+    expect(mb(300000, "ca.mb.provincial_tax")).toBe(4578138n);
+  });
+
+  it("caps B at $200,000, so the amount is nil above $400,000 and never negative", () => {
+    // s. 4.6(3.0.1)'s B is "the lesser of (a) $200,000; and (b) the amount by
+    // which the individual's income for the year exceeds $200,000".
+    expect(mb(1000000, "ca.mb.basic_personal_amount")).toBe(0n);
   });
 
   it("agrees with TaxTips at both ends, where the reading is not in dispute", () => {

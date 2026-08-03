@@ -1,7 +1,7 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:367bad9d35eb527c86ac5e694b24a0cf6851f0d0ec00d31b8e619f940455eadd",
+  "merkleRoot": "sha256:db1422bebb69a597a636b5e53a182032f3a0da3a68597a58b28cf6afee8a805a",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 152,
   "factCount": 74,
@@ -111,7 +111,7 @@
     "ca.federal.total_refundable_credits@1": "sha256:52eeea8b9ab97ff8868c643032e86c15e894b5236a628dc79a82195f1373f498",
     "ca.federal.tuition_amount@1": "sha256:ff1dac80ef87c08f556eab0d80806e7593fd7a266e8763e823672ce101cd0e74",
     "ca.federal.union_and_professional_dues@1": "sha256:6680575ecfc8160bccd4c0633b3f2cebd5be3f75099460550900a0ba45860dfb",
-    "ca.mb.basic_personal_amount@1": "sha256:3f2d144d0bf102360cbdaff04b8222ae8851b930e35f8f0ca91709fa90ee972a",
+    "ca.mb.basic_personal_amount@1": "sha256:b64dc50e8090ad56d272ce5c08d76c0f6a7ca020db301c5c534b45f83daba82e",
     "ca.mb.family_tax_benefit@1": "sha256:693e66327f4b384f9b762cc384a108d59fd99b68c10300f3721927c85bc1a1e2",
     "ca.mb.non_refundable_credits@1": "sha256:5ae06501a6dcb7b4a503be1477693133fad39703824b8282b6e4376873a1c808",
     "ca.mb.provincial_tax@1": "sha256:934898f1554dfd7cd0615e142be6a51615086c1b1a365b4307fc4f2bddfe9c41",

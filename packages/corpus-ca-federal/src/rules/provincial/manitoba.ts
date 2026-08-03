@@ -62,7 +62,13 @@ export const manitobaRules: Rule[] = [
     version: 1,
     jurisdiction: "ca.mb",
     title: "Manitoba basic personal amount (MB428 line 58040)",
-    citation: { ...MB428, section: "The Income Tax Act (MB) s. 4.6", excerpt: "Line 58040 – Basic personal amount. If the amount from line 23600 of your return is: • less than $200,000, enter $15,780 … • $400,000 or more, enter \"0\" … Otherwise [$15,780 x (line 23600 minus $200,000) / $200,000 is subtracted] [Worksheet MB428]" },
+    citation: {
+      source: "The Income Tax Act, C.C.S.M. c. I10, s. 4.6(3)(c) and s. 4.6(3.0.1); CRA Worksheet MB428 (5007-D, 2025)",
+      section: "s. 4.6(3.0.1)",
+      url: "https://web2.gov.mb.ca/laws/statutes/ccsm/i010.php",
+      excerpt:
+        "Reduced amount if income exceeds $200,000 … B is the lesser of (a) $200,000; and (b) the amount by which the individual's income for the year exceeds $200,000. [the reduction being A x (B / $200,000), where A is the basic personal amount of $15,780 under para. 4.6(3)(c)]",
+    },
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
@@ -70,14 +76,30 @@ export const manitobaRules: Rule[] = [
       baseAmount: { value: c(15780), type: "money" },
       threshold: { value: c(200000), type: "money" },
     },
-    // The worksheet divides the excess by the SAME $200,000 that is the
-    // threshold, so the amount reaches nil at exactly twice the threshold —
-    // which is why the form can state the $400,000 cut-off as a shortcut.
-    // mulDiv keeps it exact: base x excess / 200,000, no intermediate rate.
+    // WRITTEN TO MIRROR s. 4.6(3.0.1) LITERALLY. The reduction is
+    // A x (B / $200,000), and B is itself CAPPED at $200,000 — which is what
+    // makes the amount reach nil at exactly $400,000 and go no further. The
+    // cap is the statute's own device, so it is reproduced rather than
+    // replaced by flooring the subtraction; both give identical answers at
+    // every income, but only one of them reads like the provision.
     //
-    // The three worksheet cases collapse to one expression, because the
-    // straight-line case already yields $15,780 below the threshold (excess
-    // is nil) and nil above twice it (max0 floors the subtraction).
+    // mulDiv keeps it exact: base x excess / 200,000, with no intermediate
+    // rate to round.
+    //
+    // CRA's Worksheet MB428 states the same thing three ways — $15,780 below
+    // $200,000, nil at $400,000 or more, and the calculation in between — and
+    // its read-only fields carry base $15,780 with the $200,000 threshold at
+    // BOTH line 3 and line 5. Statute and form agree.
+    //
+    // TaxTips.ca's CALCULATOR disagrees inside the range (about $10 of tax at
+    // $300,000), implying a reduction of 8% per dollar rather than the
+    // statute's 7.89%. It is not a close question and it is not our error:
+    // TaxTips' own Manitoba rates page states the $15,780 amount reaching
+    // zero at $400,000, and EY and Sun Life both put the effect at "0.85% on
+    // ordinary income" over the range with "$1,704" of credit eliminated —
+    // $15,780 x 10.8% is $1,704.24, and $1,704.24 / $200,000 is 0.852%. An
+    // 8% reduction would eliminate $1,728 of credit at 0.864% and reach nil
+    // at $397,250. Their calculator disagrees with their own rates page.
     formula: {
       kind: "max0",
       arg: {
@@ -86,7 +108,13 @@ export const manitobaRules: Rule[] = [
         right: {
           kind: "mulDiv",
           a: { kind: "param", name: "baseAmount" },
-          b: excess(rule("ca.federal.net_income"), { kind: "param", name: "threshold" }),
+          b: {
+            kind: "min",
+            args: [
+              { kind: "param", name: "threshold" },
+              excess(rule("ca.federal.net_income"), { kind: "param", name: "threshold" }),
+            ],
+          },
           c: { kind: "param", name: "threshold" },
           round: "half-up",
         },

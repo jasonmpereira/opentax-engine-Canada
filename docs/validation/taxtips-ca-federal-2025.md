@@ -114,14 +114,26 @@ $300,000), with CPP and EI switched off and insurable/pensionable earnings
 zeroed so the comparison is like-for-like. The compared field is TaxTips'
 "Provincial or territorial tax", T1 line 42800.
 
-**71 of 72 checkpoints agree.** The exception is Manitoba at $300,000 and is a
-genuine disagreement about the reading of Manitoba's income-tested basic
-personal amount, not a defect — see `docs/BUILD-QUEUE.md` and
-`packages/corpus-ca-federal/test/provincial-prairie-atlantic.test.ts` for the
-evidence. In short: CRA's Worksheet MB428 carries base $15,780 and threshold
-$200,000 twice in read-only fields, which reaches nil at exactly the $400,000
-the form states independently; we agree with TaxTips at $199,000, $200,000 and
-$400,000 and differ only strictly inside the range.
+**71 of 72 checkpoints agree with the oracle.** The exception is Manitoba at
+$300,000, and it was resolved against TaxTips by going to the statute.
+
+**The Income Tax Act (Manitoba), C.C.S.M. c. I10, s. 4.6(3.0.1)** — "Reduced
+amount if income exceeds $200,000" — reduces the basic personal amount by
+`A x (B / $200,000)`, where A is the $15,780 set by para. 4.6(3)(c) and B is
+"the lesser of (a) $200,000; and (b) the amount by which the individual's
+income for the year exceeds $200,000". CRA's Worksheet MB428 agrees. TaxTips'
+calculator implies 8% per dollar rather than 7.89%, which would reach nil at
+$397,250 rather than the $400,000 both the statute and the form give.
+
+Three independent sources confirm the statutory reading, one of them being
+TaxTips itself: their Manitoba rates page states the amount "reaches zero when
+net income is $400,000 and above", and EY and Sun Life both put the effect at
+"0.85% on ordinary income" with "$1,704" of credit eliminated — $15,780 x
+10.8% is $1,704.24 and $1,704.24 / $200,000 is 0.852%, against 0.864% for an
+8% reduction. **TaxTips' calculator disagrees with TaxTips' own rates page.**
+
+That case is therefore asserted against the statute rather than the oracle,
+and it is the only place in the suite where the two part.
 
 A senior sweep (born 1955, $40,000 / $60,000 / $90,000) was run against Ontario
 and BC after the age-amount phase-out was fixed; 6/6.
@@ -135,7 +147,9 @@ reported it as a false failure. The bound was mine, not a disagreement.
 
 ### What the oracle caught that unit tests could not
 
-Three defects were found only because an independent implementation disagreed:
+An oracle is also not always right, and the Manitoba case above is the proof:
+a disagreement is a prompt to go to the source, not a verdict. Three defects,
+though, were found only because an independent implementation disagreed:
 the ungated Ontario spouse amount, the missing Ontario LIFT credit, and the
 missing Yukon Canada employment amount. Each was a real error in this engine.
 That is the argument for keeping an external oracle in the loop even though a
