@@ -132,22 +132,8 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
       { ...PENSIONER, selfEmploymentIncome: 30000, cppContributionsPaid: 1500 },
       /shared ceiling|over-state/i,
     ],
-    [
-      // s. 63 now computes. What still refuses is s. 63(2): where a supporting
-      // person exists and the TAXPAYER has the higher income, the deduction is
-      // capped by a weekly formula no fact can supply — and in the ordinary
-      // two-parent case that rule is what forces the claim onto the lower
-      // earner. A single parent computes normally (see the conditional test).
-      "ca.federal.child_care_expenses",
-      {
-        ...PENSIONER,
-        maritalStatus: "married",
-        spouseNetIncome: 10000,
-        numChildrenUnder7: 1,
-        childcareExpenses: 6000,
-      },
-      /s\. 63\(2\)|supporting person/i,
-    ],
+    // s. 63 was here. Both (1) and (2) now compute: the s. 63(2) cap needed
+    // only the number of qualifying weeks, which is asked as of 2026-08-01.
     ["ca.federal.net_capital_losses", PENSIONER, /capital losses/i],
     // The Quebec abatement was here until 2026-08-01. It refused because FPFAA
     // (F-8) was not committed, so the 16.5% had no primary source behind it,
@@ -173,7 +159,6 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
     // must still get an answer, or the corpus would be useless.
     for (const target of [
       "ca.federal.cpp_both_employment_and_self_employment",
-      "ca.federal.child_care_expenses",
     ]) {
       expect((run(PENSIONER, target).value as { cents: bigint }).cents).toBe(0n);
     }

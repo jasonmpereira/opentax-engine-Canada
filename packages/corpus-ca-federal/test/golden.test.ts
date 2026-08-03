@@ -126,8 +126,8 @@ describe("the boundaries of what is modelled", () => {
     expect(cents(facts, "ca.federal.child_care_expenses")).toBe(600000n);
   });
 
-  it("refuses under s. 63(2) when a lower-earning spouse exists", () => {
-    const facts = {
+  it("caps the higher earner at A x C under s. 63(2)", () => {
+    const higherEarner = {
       ...WHO,
       maritalStatus: "married",
       spouseNetIncome: 20000,
@@ -135,7 +135,34 @@ describe("the boundaries of what is modelled", () => {
       childcareExpenses: 5000,
       numChildrenUnder7: 1,
     };
-    expect(() => cents(facts, "ca.federal.taxable_income")).toThrow(/s\. 63\(2\)|supporting person/i);
+
+    // With NO qualifying weeks the cap is nil, so the higher earner deducts
+    // NOTHING — which is the statute working, not a bug. s. 63(2) is what
+    // forces the claim onto the lower-income spouse.
+    expect(cents(higherEarner, "ca.federal.child_care_expenses")).toBe(0n);
+
+    // Ten weeks of a supporting person at school or infirm: the periodic
+    // amount for a child under 7 is 1/40 of $8,000 = $200/week, so the cap is
+    // $2,000 and it binds below the $5,000 paid.
+    const tenWeeks = { ...higherEarner, supportingPersonQualifyingWeeks: 10 };
+    expect(cents(tenWeeks, "ca.federal.child_care_expenses")).toBe(200000n);
+
+    // Forty weeks restores the full annual amount (40 x $200 = $8,000), so the
+    // $5,000 actually paid governs again.
+    const fortyWeeks = { ...higherEarner, supportingPersonQualifyingWeeks: 40 };
+    expect(cents(fortyWeeks, "ca.federal.child_care_expenses")).toBe(500000n);
+  });
+
+  it("does not cap the LOWER earner — s. 63(2) does not apply to them", () => {
+    const lowerEarner = {
+      ...WHO,
+      maritalStatus: "married",
+      spouseNetIncome: 90000,
+      employmentIncome: 20000,
+      childcareExpenses: 5000,
+      numChildrenUnder7: 1,
+    };
+    expect(cents(lowerEarner, "ca.federal.child_care_expenses")).toBe(500000n);
   });
 
   it("but computes normally when no child care is claimed", () => {

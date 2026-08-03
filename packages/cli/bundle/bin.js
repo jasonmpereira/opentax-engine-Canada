@@ -5118,6 +5118,15 @@ var facts = [
     }
   },
   {
+    id: "paidRegularEiBenefitsInPriorTenYears",
+    type: "bool",
+    description: "The claimant was paid REGULAR Employment Insurance benefits for at least one week in the ten years before the taxation year. Employment Insurance Act s. 145(2) exempts from the benefit repayment entirely any claimant paid regular benefits for LESS than one week in that period \u2014 a first-time claimant repays nothing however high their income. s. 145(3) excludes weeks beginning before 30 June 1996 from that count. Special benefits (sickness, maternity, parental, compassionate care) are not regular benefits and do not count toward the ten-year test.",
+    default: {
+      value: true,
+      rationale: "Assumed a prior regular-benefit claim absent contrary input \u2014 the non-exempt case, so the repayment applies. Defaulting the other way would exempt every claimant and understate tax."
+    }
+  },
+  {
     id: "pensionableEmploymentEarnings",
     type: "money",
     min: "0",
@@ -7208,85 +7217,133 @@ var socialBenefitsRepaymentRules = [
     }
   },
   {
-    id: "ca.federal.social_benefits_repayment",
+    id: "ca.federal.ei_benefit_repayment",
     version: 1,
     jurisdiction: "ca.federal",
-    title: "Social benefits repayment (line 23500)",
+    title: "Employment Insurance benefit repayment (EI Act s. 145)",
     citation: {
-      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), para. 60(w); CRA form 5006-R (2025) Step 3, line 23500",
-      section: "para. 60(w)",
-      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html",
-      excerpt: "There may be deducted in computing a taxpayer's income for a taxation year such of the following amounts as are applicable \u2026 (w) the amount of the taxpayer's tax payable under Part I.2 for the year"
+      source: "Employment Insurance Act, S.C. 1996, c. 23, s. 145; deductible under Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), para. 60(v.1)",
+      section: "EI Act s. 145(1), (2)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/E-5.6/section-145.html",
+      excerpt: "If a claimant's income for a taxation year exceeds 1.25 times the maximum yearly insurable earnings, the claimant shall repay to the Receiver General 30% of the lesser of (a) the total benefits, other than special benefits and benefits under Part VII.1, paid to the claimant in the taxation year, and (b) the amount by which the claimant's income for the taxation year exceeds 1.25 times the maximum yearly insurable earnings. \u2026 (2) Subsection (1) does not apply in respect of a claimant who was paid regular benefits for less than one week in the ten years before the taxation year referred to in that subsection."
     },
     effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // The deduction that takes line 23400 down to line 23600.
-    //
-    // THE GUARD IS LOAD-BEARING, NOT DEFENSIVE. `if` evaluates only the taken
-    // branch, so a filer with no Old Age Security never resolves
-    // `oas_recovery_tax`. Without it, `net_income` would inherit that rule's
-    // `effectiveTo: "2026-01-01"` and begin refusing for TY2026 for EVERYONE,
-    // including filers with no OAS at all — an over-refusal that would look
-    // exactly like the deliberate TY2026 refusal and be very hard to spot.
-    // Same lazy-dispatch idiom as `byProvince` in rules/cwb.ts.
-    //
-    // LINE 23500 IS A SUM, and its other limb REFUSES.
-    //
-    // The Employment Insurance benefit repayment is levied by EI Act s. 145
-    // and made deductible by ITA para. 60(v.1). It is not modelled, so leaving
-    // it silent would understate this deduction and overstate net income —
-    // exactly the defect this rule fixes for OAS. Jason's call, 2026-08-01:
-    // refuse rather than answer quietly.
-    //
-    // The refusal is narrow. It bites only where the repayment could actually
-    // arise, which CRA states as both limbs together: an amount on line 11900
-    // AND line 23400 over $82,125. A filer with no EI, or with EI below the
-    // threshold, computes normally.
-    //
-    // THE THRESHOLD IS DERIVED, NOT A SEPARATE CONSTANT. EI Act s. 145(1)
-    // triggers where income "exceeds 1.25 times the maximum yearly insurable
-    // earnings", and 1.25 x $65,700 = $82,125 — matching the figure printed on
-    // 5006-R p. 4 exactly. The MIE is pinned in docs/parameters/cpp-ei-t4127.json
-    // from T4127 Table 8.28, so this figure rests on that one rather than
-    // floating free. A TY2026 version must recompute it from the 2026 MIE
-    // ($68,900 -> $86,125), never index $82,125 on its own.
     parameters: {
-      eiRepaymentThreshold: { value: c5(82125), type: "money" }
+      // 1.25 x the maximum yearly insurable earnings. NOT an independent
+      // constant: the MIE is $65,700 for 2025 (T4127 Table 8.28, pinned in
+      // docs/parameters/cpp-ei-t4127.json), and 1.25 x 65,700 = 82,125 —
+      // exactly the figure CRA prints on 5006-R p. 4. A TY2026 version must
+      // recompute from the 2026 MIE ($68,900 -> $86,125), never index this.
+      threshold: { value: c5(82125), type: "money" }
     },
+    // This REFUSED until 2026-08-01, for want of two facts rather than for any
+    // uncertainty about the law. Both are now asked.
+    //
+    // SPECIAL BENEFITS ARE EXCLUDED. s. 145(1)(a) takes "the total benefits,
+    // other than special benefits and benefits under Part VII.1" — so
+    // sickness, maternity, parental and compassionate-care benefits are not in
+    // the base at all. A claimant whose EI was entirely parental benefits
+    // repays NOTHING however high their income, which is the opposite of what
+    // a naive reading of the threshold would produce.
+    //
+    // s. 145(2) EXEMPTS A FIRST-TIME CLAIMANT outright: someone paid regular
+    // benefits for less than one week in the prior ten years repays nothing.
+    // That is a complete carve-out, not a reduction.
+    //
+    // Income is measured on line 23400, consistent with the OAS limb and with
+    // CRA's own trigger on 5006-R p. 4.
     formula: {
       kind: "if",
       cond: {
-        kind: "and",
+        kind: "or",
         args: [
-          { kind: "cmp", op: "gt", left: fact12("eiBenefits"), right: { kind: "money", cents: "0" } },
-          {
-            kind: "cmp",
-            op: "gt",
-            left: rule11("ca.federal.net_income_before_adjustments"),
-            right: { kind: "param", name: "eiRepaymentThreshold" }
-          }
+          { kind: "cmp", op: "le", left: fact12("eiBenefits"), right: { kind: "money", cents: "0" } },
+          { kind: "not", arg: fact12("paidRegularEiBenefitsInPriorTenYears") }
         ]
       },
-      then: {
-        kind: "unsupported",
-        authority: {
-          url: "https://laws-lois.justice.gc.ca/eng/acts/E-5.6/section-145.html",
-          cite: "Employment Insurance Act, S.C. 1996, c. 23, s. 145; ITA para. 60(v.1)",
-          needed: "EI Act s. 145(1) requires repayment of 30% of the lesser of total benefits (excluding special benefits and Part VII.1 benefits) and the excess of income over 1.25x the maximum yearly insurable earnings. Modelling it needs the SPECIAL-benefit portion of the EI received, which the `eiBenefits` fact does not separate \u2014 special benefits (sickness, maternity, parental, compassionate care) are excluded from the repayment base."
-        },
-        reason: "This filer's Employment Insurance benefits are subject to the EI Act s. 145 benefit repayment: EI was received and net income before adjustments exceeds $82,125 (1.25x the $65,700 maximum yearly insurable earnings). That repayment is the second limb of T1 line 23500 and is not modelled, so both the line 23500 deduction and net income would be wrong. The `eiBenefits` fact does not distinguish special benefits (sickness, maternity, parental, compassionate care), which s. 145(1)(a) excludes from the repayment base, so the amount cannot be derived from what this corpus holds."
-      },
+      then: { kind: "money", cents: "0" },
       else: {
-        kind: "if",
-        cond: {
-          kind: "cmp",
-          op: "le",
-          left: fact12("oasBenefits"),
-          right: { kind: "money", cents: "0" }
+        kind: "mulRate",
+        base: {
+          kind: "min",
+          args: [
+            // (a) benefits paid, LESS special benefits
+            {
+              kind: "max0",
+              arg: {
+                kind: "sub",
+                left: fact12("eiBenefits"),
+                right: fact12("eiSpecialBenefits")
+              }
+            },
+            // (b) income over 1.25 x the maximum insurable earnings
+            {
+              kind: "max0",
+              arg: {
+                kind: "sub",
+                left: rule11("ca.federal.net_income_before_adjustments"),
+                right: { kind: "param", name: "threshold" }
+              }
+            }
+          ]
         },
-        then: { kind: "money", cents: "0" },
-        else: rule11("ca.federal.oas_recovery_tax")
+        rate: { num: "30", den: "100" },
+        round: "half-up"
       }
+    }
+  },
+  {
+    id: "ca.federal.social_benefits_repayment",
+    version: 2,
+    jurisdiction: "ca.federal",
+    title: "Social benefits repayment (line 23500, and line 42200)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), paras. 60(v.1), 60(w); CRA form 5006-R (2025) Step 3, line 23500",
+      section: "paras. 60(v.1), 60(w)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html",
+      excerpt: "There may be deducted in computing a taxpayer's income for a taxation year such of the following amounts as are applicable \u2026 (v.1) any benefit repayment payable by the taxpayer under Part VII of the Employment Insurance Act \u2026 (w) the amount of the taxpayer's tax payable under Part I.2 for the year"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // LINE 23500 IS A SUM OF TWO LIMBS, and CRA's own chart says so: it is
+    // completed if EITHER "you entered an amount for EI and other benefits on
+    // line 11900 and the amount on line 23400 is more than $82,125" OR "you
+    // entered an amount for OAS pension on line 11300 … and the amount on line
+    // 23400 is more than $93,454" (5006-R p. 4). The same total is carried to
+    // line 42200 in Step 6.
+    //
+    // The EI limb REFUSED until 2026-08-01 and now computes. Both limbs are
+    // guarded so that a filer with neither benefit resolves neither rule —
+    // which also keeps `net_income` free of their year bounds. Same lazy
+    // dispatch idiom as `byProvince` in rules/cwb.ts.
+    formula: {
+      kind: "add",
+      args: [
+        {
+          kind: "if",
+          cond: {
+            kind: "cmp",
+            op: "le",
+            left: fact12("oasBenefits"),
+            right: { kind: "money", cents: "0" }
+          },
+          then: { kind: "money", cents: "0" },
+          else: rule11("ca.federal.oas_recovery_tax")
+        },
+        {
+          kind: "if",
+          cond: {
+            kind: "cmp",
+            op: "le",
+            left: fact12("eiBenefits"),
+            right: { kind: "money", cents: "0" }
+          },
+          then: { kind: "money", cents: "0" },
+          else: rule11("ca.federal.ei_benefit_repayment")
+        }
+      ]
     }
   }
 ];

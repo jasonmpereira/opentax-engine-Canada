@@ -1,7 +1,7 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:a2992edece4ac9f0a573a22aacaf4d028a2f63e6396da5b77c7e6f41d924e1c7",
+  "merkleRoot": "sha256:b4816c61b47d5dae71a545847c84c86417000c18afaab5618c7062cd2ef01fbf",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 67,
   "factCount": 41,
@@ -15,7 +15,7 @@
     "ca.federal.basic_personal_amount@1": "sha256:b08a4f1e9116f844d00b0e945c27b4072590cb25f32fc2b48eda0650ef1fdb43",
     "ca.federal.business_income@1": "sha256:c1ad65cedde7f8b345dc5b03cb6b2ed56e4b26b6849d1ee0d1dbb35096217ab3",
     "ca.federal.canada_employment_amount@1": "sha256:df5bbb3da6aa3159ae36ac524f4a88ee342c7aa537a9d485dd49ee1f0f21e9f1",
-    "ca.federal.child_care_expenses@2": "sha256:2ce185840e0d93f1399913d3813d6186e8635a8b3bcff474706d17c55f81c780",
+    "ca.federal.child_care_expenses@2": "sha256:7670f5c9a985b938b0f431093eb58573d73d623aea3dd30ddef00d6b3590a7ef",
     "ca.federal.cpp_base_self_employment@1": "sha256:11444140331c1483e09aa6db4816f0fbf940fad2ed5e4fe502732205b2f8dfa1",
     "ca.federal.cpp_both_employment_and_self_employment@1": "sha256:c8d3983b7218d9c5af304be5dba4b6c820513a16f0dd160349169c22ea348d15",
     "ca.federal.cpp_contributory_self_employment_earnings@1": "sha256:f25ad84c919783bebcb8211f1e6e5a2c05dc7bcb88557069487ba5198f2033e2",

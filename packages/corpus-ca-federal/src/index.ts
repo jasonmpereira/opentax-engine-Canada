@@ -15,9 +15,10 @@
  *
  * Everything NOT modelled still FAILS LOUD, in one of two ways. A target with
  * no rule raises NoApplicableRule. A rule that exists but covers a provision
- * deliberately out of scope raises NotModeled from an `unsupported` node —
- * s. 63(2) child care, capital losses, the Schedule 8 shared ceiling and the
- * EI benefit repayment all work this way.
+ * deliberately out of scope raises NotModeled from an `unsupported` node.
+ * TWO refusals remain, down from four: capital losses, and the Schedule 8
+ * shared ceiling. s. 63(2) and the EI benefit repayment were rewired onto
+ * asked facts on 2026-08-01 and now compute.
  *
  * EVERY refusal in this corpus carries a LINK to what would close it (Jason's
  * rule, 2026-08-01): a resolvable URL, what it points at, and what would have
@@ -107,9 +108,11 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  *                             the completeness guard (now empty — see above)
  *
  * ── STILL OUTSTANDING ──
- * TODO(rules/deductions.ts): s. 63(2) only — the supporting-person cap, which
- *   needs weeks of school/infirmity/confinement no fact expresses. s. 63(1)
- *   and (3) landed 2026-08-01.
+ * rules/deductions.ts s. 63 is COMPLETE as of 2026-08-01 — (1), (2) and (3)
+ *   all compute. One approximation remains, stated in the file: "supporting
+ *   person" keys on the spouse limb of the s. 63(3) definition, so a
+ *   non-spouse supporting person (a co-resident who claimed the child under
+ *   s. 118) is not detected.
  * rules/social-benefits-repayment.ts is COMPLETE as of 2026-08-01: line 23500
  *   is the sum of the OAS recovery tax (s. 180.2) and the EI benefit repayment
  *   (EI Act s. 145), and both compute. Nothing outstanding.

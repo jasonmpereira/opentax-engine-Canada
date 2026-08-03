@@ -211,21 +211,27 @@ describe("s. 120(4) tax otherwise payable — the Quebec abatement base", () => 
 });
 
 describe("refusals are inherited, and therefore conditional", () => {
-  it("refuses where s. 63(2) blocks the child care deduction", () => {
-    // s. 127.52(1)(j)(v) restricts the s. 63 deduction to half, so AMT must
-    // read the child care rule. No separate guard exists in rules/amt.ts; the
-    // refusal arrives through the reference.
-    const facts = {
+  it("adds back half of the s. 63(2)-capped child care, not half of what was paid", () => {
+    // s. 127.52(1)(j)(v) restricts the s. 63 deduction to half. What AMT must
+    // halve is the amount ACTUALLY DEDUCTIBLE after s. 63(2), not the amount
+    // paid — so the two rules have to compose in the right order.
+    const higherEarner = {
       ...WHO,
       maritalStatus: "married",
       spouseNetIncome: 20000,
       employmentIncome: 200000,
       childcareExpenses: 8000,
       numChildrenUnder7: 1,
+      supportingPersonQualifyingWeeks: 10,
     };
-    expect(() => cents(facts, "ca.federal.amt_adjusted_taxable_income")).toThrow(
-      /s\. 63\(2\)|supporting person/i,
-    );
+    // cap = 10 weeks x $200 = $2,000, below the $8,000 paid
+    const deduction = cents(higherEarner, "ca.federal.child_care_expenses");
+    expect(deduction).toBe(200000n);
+
+    const gap =
+      cents(higherEarner, "ca.federal.amt_adjusted_taxable_income") -
+      cents(higherEarner, "ca.federal.taxable_income");
+    expect(gap).toBe(deduction / 2n); // $1,000, not $4,000
   });
 
   it("still computes for a single parent claiming child care", () => {
