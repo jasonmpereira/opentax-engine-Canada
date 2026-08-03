@@ -627,6 +627,20 @@ export const facts: FactSpec[] = [
 
   // ---- Canada Child Benefit (s. 122.6, 122.61) ----
   {
+    id: "isVolunteerFirefighter",
+    type: "bool",
+    description:
+      "Completed at least 200 hours of eligible volunteer firefighting services in the year (ITA s. 118.06). Nunavut's Form NU428 Part C claims a flat $722 against tax for a volunteer firefighter or search and rescue volunteer.",
+    default: { value: false, rationale: "Assumed not a volunteer firefighter absent contrary input" },
+  },
+  {
+    id: "isSearchAndRescueVolunteer",
+    type: "bool",
+    description:
+      "Completed at least 200 hours of eligible search and rescue volunteer services in the year (ITA s. 118.07). Asked separately from isVolunteerFirefighter because the two are alternative qualifications for the same Nunavut credit and a filer may hold either.",
+    default: { value: false, rationale: "Assumed not a search and rescue volunteer absent contrary input" },
+  },
+  {
     id: "spouseHasDisabilityTaxCert",
     type: "bool",
     description:

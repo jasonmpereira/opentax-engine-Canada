@@ -137,6 +137,22 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   {
+    factId: "isVolunteerFirefighter",
+    option: "--volunteer-firefighter",
+    key: "volunteerFirefighter",
+    help: "200+ hours of volunteer firefighting (s. 118.06; Nunavut NU428 $722 credit)",
+    boolean: true,
+    group: G_FAMILY,
+  },
+  {
+    factId: "isSearchAndRescueVolunteer",
+    option: "--search-rescue-volunteer",
+    key: "searchRescueVolunteer",
+    help: "200+ hours of search and rescue volunteering (s. 118.07; Nunavut NU428 $722 credit)",
+    boolean: true,
+    group: G_FAMILY,
+  },
+  {
     factId: "spouseHasDisabilityTaxCert",
     option: "--spouse-disability",
     key: "spouseDisability",

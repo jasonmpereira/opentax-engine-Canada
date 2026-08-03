@@ -71,6 +71,8 @@ import { saskatchewanRules } from "./rules/provincial/saskatchewan.js";
 import { manitobaRules } from "./rules/provincial/manitoba.js";
 import { newBrunswickRules } from "./rules/provincial/new-brunswick.js";
 import { novaScotiaRules } from "./rules/provincial/nova-scotia.js";
+import { territoryRules } from "./rules/provincial/territories.js";
+import { atlanticRules } from "./rules/provincial/atlantic.js";
 import { ontarioRules } from "./rules/provincial/ontario.js";
 import { nonRefundableCreditRules } from "./rules/non-refundable-credits.js";
 import { quebecAbatementRules } from "./rules/quebec-abatement.js";
@@ -196,6 +198,8 @@ export const rules: Rule[] = [
   ...manitobaRules,
   ...newBrunswickRules,
   ...novaScotiaRules,
+  ...territoryRules,
+  ...atlanticRules,
 ];
 
 export const corpusInput: CorpusInput = {
