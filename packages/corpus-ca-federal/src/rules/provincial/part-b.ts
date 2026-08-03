@@ -80,6 +80,13 @@ export interface PartBAmounts {
    * only province that departs from the pattern. Defaults to `creditRate`.
    */
   donationFirstRate?: RateLit;
+  /**
+   * Amounts a single province adds to the ladder — Saskatchewan's senior
+   * supplementary amount and its per-child amount, Manitoba's family tax
+   * benefit, and so on. They enter the PRE-RATE total, so they are credited
+   * at the province's rate along with everything else.
+   */
+  extraAmounts?: Expr[];
 }
 
 /**
@@ -141,6 +148,7 @@ export function partBAmountsTotal(a: PartBAmounts): Expr {
           { kind: "mulRate", base: rule("ca.federal.net_income"), rate: { num: "3", den: "100" }, round: "half-up" },
         ],
       }),
+      ...(a.extraAmounts ?? []),
     ],
   };
 }
@@ -167,6 +175,61 @@ export function partB(a: PartBAmounts): Expr {
         rate: a.donationTopRate,
         round: "half-up",
       },
+    ],
+  };
+}
+
+/**
+ * "Adjusted family income" as the provincial low-income tax reductions define
+ * it — the filer's net income plus the spouse's, where there is one.
+ *
+ * New Brunswick, Nova Scotia, Prince Edward Island and Newfoundland all
+ * measure their reductions on this rather than on line 23600 alone, which is
+ * why a single filer and a one-earner couple on the same income get different
+ * answers. The forms then subtract the universal child care benefit and
+ * registered disability savings plan income; neither is modelled or
+ * expressible in this corpus, so they are omitted, which can only OVERSTATE
+ * the adjusted income and therefore UNDERSTATE the reduction.
+ */
+export const adjustedFamilyIncome: Expr = {
+  kind: "add",
+  args: [
+    rule("ca.federal.net_income"),
+    { kind: "if", cond: hasSpouse, then: fact("spouseNetIncome"), else: money("0") },
+  ],
+};
+
+/**
+ * The common low-income tax reduction shape: a sum of flat per-person
+ * amounts, reduced by a rate applied to adjusted family income above a base,
+ * floored at nil and then capped at the tax it reduces.
+ *
+ * NB, NS and PE all use it with different amounts; the cap matters because
+ * these are reductions, not refundable credits.
+ */
+export function lowIncomeReduction(opts: {
+  amounts: Expr[];
+  /** Cap on the summed amounts, where the form states one (NB $1,604, NS $600). */
+  amountsCap?: number;
+  base: number;
+  rate: RateLit;
+  /** The rule id of the tax this reduction is capped at. */
+  taxRuleId: string;
+}): Expr {
+  const total: Expr = { kind: "add", args: opts.amounts };
+  return {
+    kind: "min",
+    args: [
+      rule(opts.taxRuleId),
+      excess(
+        opts.amountsCap === undefined ? total : { kind: "min", args: [money(c(opts.amountsCap)), total] },
+        {
+          kind: "mulRate",
+          base: excess(adjustedFamilyIncome, money(c(opts.base))),
+          rate: opts.rate,
+          round: "half-up",
+        },
+      ),
     ],
   };
 }

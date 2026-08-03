@@ -627,6 +627,29 @@ export const facts: FactSpec[] = [
 
   // ---- Canada Child Benefit (s. 122.6, 122.61) ----
   {
+    id: "spouseHasDisabilityTaxCert",
+    type: "bool",
+    description:
+      "Spouse or common-law partner has an approved Form T2201 disability tax credit certificate. Asked separately from the taxpayer's own hasDisabilityTaxCert because Manitoba's Schedule MB428-A line 6 claims $2,752 for the spouse's disability specifically, on top of any claim for the taxpayer.",
+    default: { value: false, rationale: "Assumed no spousal disability certificate absent contrary input" },
+  },
+  {
+    id: "numDisabledDependantsOver18",
+    type: "int",
+    min: "0",
+    description:
+      "Number of dependants OTHER than the spouse or common-law partner, born in 2007 or earlier (i.e. 19 or older at the end of TY2025), who have an approved disability tax credit certificate. Manitoba's Schedule MB428-A line 8 claims $2,752 for each. Distinct from numChildrenWithDisabilityCert, which counts s. 63(3) eligible children for the child care expense bands.",
+    default: { value: "0", rationale: "Assumed no disabled adult dependants absent contrary input" },
+  },
+  {
+    id: "numDependentChildrenUnder19",
+    type: "int",
+    min: "0",
+    description:
+      "Number of dependent children who were UNDER 19 at the end of the taxation year. Saskatchewan's Form SK428 line 18 states the test as 'born in 2007 or later', which for TY2025 is exactly this: a child born in 2007 is 18 at the end of 2025, and one born in 2006 is 19. Asked rather than derived from the CCB counts, which are keyed to the benefit-year age bands (under 6, 6 to 17) and would silently exclude an 18-year-old.",
+    default: { value: "0", rationale: "Assumed no dependent children absent contrary input" },
+  },
+  {
     id: "numCcbChildrenUnder6",
     type: "int",
     min: "0",

@@ -1,10 +1,10 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:30e8e557bb7488783a4aad09c140cd0ff4409318630f3894a9e9d2c7236bc6c2",
+  "merkleRoot": "sha256:2a1da758aedaee8ed3d2b7bc0d1d2251b8dbc1904c9274ecba962e3693ddf091",
   "defaultTarget": "ca.federal.net_tax",
-  "ruleCount": 114,
-  "factCount": 69,
+  "ruleCount": 132,
+  "factCount": 72,
   "rules": {
     "ca.ab.non_refundable_credits@1": "sha256:0004a2cccf06831053a4fbdb288ea20396c6ce47d0e580604f40e5eeaf44776e",
     "ca.ab.provincial_tax@1": "sha256:0a01d46f70f6a64740cd5a2978375a65da369d69bbc628645c8bf4830ed00cc3",
@@ -111,6 +111,21 @@
     "ca.federal.total_refundable_credits@1": "sha256:52eeea8b9ab97ff8868c643032e86c15e894b5236a628dc79a82195f1373f498",
     "ca.federal.tuition_amount@1": "sha256:ff1dac80ef87c08f556eab0d80806e7593fd7a266e8763e823672ce101cd0e74",
     "ca.federal.union_and_professional_dues@1": "sha256:6680575ecfc8160bccd4c0633b3f2cebd5be3f75099460550900a0ba45860dfb",
+    "ca.mb.basic_personal_amount@1": "sha256:3f2d144d0bf102360cbdaff04b8222ae8851b930e35f8f0ca91709fa90ee972a",
+    "ca.mb.family_tax_benefit@1": "sha256:693e66327f4b384f9b762cc384a108d59fd99b68c10300f3721927c85bc1a1e2",
+    "ca.mb.non_refundable_credits@1": "sha256:5ae06501a6dcb7b4a503be1477693133fad39703824b8282b6e4376873a1c808",
+    "ca.mb.provincial_tax@1": "sha256:934898f1554dfd7cd0615e142be6a51615086c1b1a365b4307fc4f2bddfe9c41",
+    "ca.mb.tax_on_taxable_income@1": "sha256:59b03eefd20a42451dc27e93fd4702ec5d10d19d5fcb97c3744d8b2f54638137",
+    "ca.nb.low_income_tax_reduction@1": "sha256:363ce6b219d9e767a46c18cea66a4cd55668f42cfa01a862f0a4c1ae0062cc15",
+    "ca.nb.non_refundable_credits@1": "sha256:f8882202385ef96e4a0a54ad3216de403a8f796fc41dda3e9bd0815645ce2e20",
+    "ca.nb.provincial_tax@1": "sha256:d88f59a9768a6718bbd9292c7758b5381af89ed09030777b9ffced1197ea1898",
+    "ca.nb.tax_before_reduction@1": "sha256:a437755a3fc58c741a815f0d79104ad163d22efc518c0f0c8226719fda88622c",
+    "ca.nb.tax_on_taxable_income@1": "sha256:d96c8b616266f31bbd67a493a2f3ee930d9a0f38ba8eb872a0be7c43bb519d22",
+    "ca.ns.low_income_tax_reduction@1": "sha256:bf81b1cf9f686a79d02d11a8b1db36a65e427cf5fd71a3fee41305de9fb3bc44",
+    "ca.ns.non_refundable_credits@1": "sha256:0886124784497097e8aebce4b4e41481f965d1ffe9106802b255799e236cebfb",
+    "ca.ns.provincial_tax@1": "sha256:14fdb26d91b17db782e96077f65248020123b029e53c3be0d3f479ea3821f77b",
+    "ca.ns.tax_before_reduction@1": "sha256:b6c7775ef024ade4908cf9a8e7fa06aa5a4ea97a903db999a558cfc909af4883",
+    "ca.ns.tax_on_taxable_income@1": "sha256:cbff84bfa4af74ccd5d41861ad64094bbd50006a7399493b19d4a6d58ba60dce",
     "ca.on.health_premium@1": "sha256:6727fbcaaa1aed4b8b50dd0cfc4192e3a12b927ea3d9c9b1a9a60195552e03c9",
     "ca.on.lift_credit@1": "sha256:202082a15c7f1f46bbd0fc0dea63245af6734a3a67dc0ec22908f08dcd75e0b8",
     "ca.on.non_refundable_credits@1": "sha256:0496eba8d6cb2de7ac0e5cba07f7cd7226e8fdeceb3da322d6fe894fd030a8be",
@@ -119,6 +134,9 @@
     "ca.on.tax_after_dividend_credit@1": "sha256:98d6fecf294ceab2c3e2ed0717a8419b3aa6970a6127450053ca9bdf254c3ae8",
     "ca.on.tax_before_surtax@1": "sha256:16b84309ce720b709a264bd188784986c2783c893e0af8e049d869fd695ad607",
     "ca.on.tax_on_taxable_income@1": "sha256:d5b400a442348cabc9ee65dd7b315d587482e1d4edfada1a53efcf9f23de5eac",
-    "ca.on.tax_reduction@1": "sha256:4d587b43504c202ebb1adee149a7b8aba50c2215be3d00d7bbf090a449371960"
+    "ca.on.tax_reduction@1": "sha256:4d587b43504c202ebb1adee149a7b8aba50c2215be3d00d7bbf090a449371960",
+    "ca.sk.non_refundable_credits@1": "sha256:b78cee3a8a681ac64ed364fe8f960be47bbb4881ced93cadcb72209c8126f74c",
+    "ca.sk.provincial_tax@1": "sha256:2cc16c1e536859f1bc6190e41037c5c4c2c5bb1cd3496d70e7d1af23a603f80b",
+    "ca.sk.tax_on_taxable_income@1": "sha256:ed364a521048add45b87c4e5a3f8e380553328c08252b1fed9144136a5d65f2b"
   }
 }
