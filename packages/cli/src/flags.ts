@@ -223,6 +223,15 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   money("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion — sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  {
+    factId: "paidRegularEiBenefitsInPriorTenYears",
+    option: "--no-prior-ei",
+    key: "noPriorEi",
+    help: "paid regular EI for LESS than one week in the prior ten years — exempt from the s. 145 repayment",
+    boolean: true,
+    setValue: false,
+    group: G_DEDUCT,
+  },
   money("pensionableEmploymentEarnings", "--pensionable-earnings <dollars>", "pensionableEarnings", "pensionable employment earnings, T4 box 26 — needed only with BOTH employment and self-employment income", G_DEDUCT),
   {
     factId: "hasPermanentEstablishmentOutsideProvince",

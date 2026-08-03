@@ -110,14 +110,9 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  * TODO(rules/deductions.ts): s. 63(2) only — the supporting-person cap, which
  *   needs weeks of school/infirmity/confinement no fact expresses. s. 63(1)
  *   and (3) landed 2026-08-01.
- * TODO(rules/social-benefits-repayment.ts): the EI benefit repayment (EI Act
- *   s. 145; deductible under ITA para. 60(v.1)) is the other limb of line
- *   23500 and now REFUSES rather than answering quietly — Jason's call,
- *   2026-08-01. Closing it needs the SPECIAL-benefit portion of EI received,
- *   which s. 145(1)(a) excludes from the repayment base and the `eiBenefits`
- *   fact does not separate. The refusal is narrow: it bites only where EI was
- *   received AND line 23400 exceeds $82,125 (1.25x the maximum yearly
- *   insurable earnings).
+ * rules/social-benefits-repayment.ts is COMPLETE as of 2026-08-01: line 23500
+ *   is the sum of the OAS recovery tax (s. 180.2) and the EI benefit repayment
+ *   (EI Act s. 145), and both compute. Nothing outstanding.
  * TODO(rules/tax-brackets.ts): TY2026 still refuses, deliberately. The
  *   thresholds ARE now published and pinned, and the 2026 lowest rate is
  *   settled at 14% — see docs/research/ty2026-readiness.md. What blocks the

@@ -5496,10 +5496,16 @@ var AGREEMENT_CITE = {
   excerpt: "The Minister of Finance may enter into an agreement with the government of a province whereby the amounts determined under subsections 122.7(2) and (3) in respect of an individual resident in the province at the end of a taxation year shall, for that taxation year, be replaced by amounts determined in accordance with the agreement."
 };
 var HAS_SPOUSE = {
-  kind: "or",
+  kind: "and",
   args: [
-    { kind: "cmp", op: "eq", left: fact3("maritalStatus"), right: { kind: "enum", value: "married" } },
-    { kind: "cmp", op: "eq", left: fact3("maritalStatus"), right: { kind: "enum", value: "common-law" } }
+    {
+      kind: "or",
+      args: [
+        { kind: "cmp", op: "eq", left: fact3("maritalStatus"), right: { kind: "enum", value: "married" } },
+        { kind: "cmp", op: "eq", left: fact3("maritalStatus"), right: { kind: "enum", value: "common-law" } }
+      ]
+    },
+    fact3("spouseIsEligibleIndividualForCwb")
   ]
 };
 var HAS_DEPENDANT = fact3("hasEligibleDependant");
@@ -7113,10 +7119,35 @@ var quebecAbatementRules = [
       kind: "if",
       cond: { kind: "cmp", op: "eq", left: fact11("province"), right: { kind: "enum", value: "QC" } },
       then: {
-        kind: "mulRate",
-        base: rule10("ca.federal.tax_otherwise_payable"),
-        rate: { num: "33", den: "200" },
-        round: "half-up"
+        // s. 120(2) APPORTIONS: the abatement bears the same relation to 16.5%
+        // of tax otherwise payable as income earned in the province bears to
+        // income for the year. For a filer with no establishment outside the
+        // province that ratio is 1 and the multiplication is the whole story —
+        // which is every ordinary employee, and why the question is not asked
+        // of them. Only a filer reporting an out-of-province establishment
+        // (Form T2203) pays the division.
+        kind: "if",
+        cond: fact11("hasPermanentEstablishmentOutsideProvince"),
+        then: {
+          // 16.5% x tax x (income in province / total income), exact — mulDiv
+          // multiplies before dividing, so no intermediate rounding.
+          kind: "mulDiv",
+          a: {
+            kind: "mulRate",
+            base: rule10("ca.federal.tax_otherwise_payable"),
+            rate: { num: "33", den: "200" },
+            round: "half-up"
+          },
+          b: fact11("incomeEarnedInProvinceOfResidence"),
+          c: rule10("ca.federal.total_income"),
+          round: "half-up"
+        },
+        else: {
+          kind: "mulRate",
+          base: rule10("ca.federal.tax_otherwise_payable"),
+          rate: { num: "33", den: "200" },
+          round: "half-up"
+        }
       },
       else: money6("0")
     }
@@ -7666,6 +7697,15 @@ var FACT_FLAGS = [
     group: G_FAMILY
   },
   money7("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion \u2014 sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  {
+    factId: "paidRegularEiBenefitsInPriorTenYears",
+    option: "--no-prior-ei",
+    key: "noPriorEi",
+    help: "paid regular EI for LESS than one week in the prior ten years \u2014 exempt from the s. 145 repayment",
+    boolean: true,
+    setValue: false,
+    group: G_DEDUCT
+  },
   money7("pensionableEmploymentEarnings", "--pensionable-earnings <dollars>", "pensionableEarnings", "pensionable employment earnings, T4 box 26 \u2014 needed only with BOTH employment and self-employment income", G_DEDUCT),
   {
     factId: "hasPermanentEstablishmentOutsideProvince",

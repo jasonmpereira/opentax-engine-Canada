@@ -87,7 +87,7 @@ describe("the link reaches the reader, not just the data", () => {
   });
 });
 
-describe("the EI benefit repayment refuses, narrowly", () => {
+describe("the EI benefit repayment computes — EI Act s. 145", () => {
   const WHO = { province: "ON", maritalStatus: "single" } as const;
 
   function cents(facts: Record<string, unknown>, target: string): bigint {
@@ -97,24 +97,61 @@ describe("the EI benefit repayment refuses, narrowly", () => {
     return r.value.cents;
   }
 
-  it("refuses when EI was received AND line 23400 exceeds $82,125", () => {
-    // EI Act s. 145(1): 1.25 x the $65,700 maximum yearly insurable earnings.
-    const facts = { ...WHO, employmentIncome: 90000, eiBenefits: 5000 };
-    expect(cents(facts, "ca.federal.net_income_before_adjustments")).toBe(9500000n);
-    expect(() => cents(facts, "ca.federal.net_income")).toThrow(/s\. 145|benefit repayment/i);
+  // Refused until 2026-08-01 for want of two facts, not for any uncertainty
+  // about the law. Both are now asked, so it computes.
+  const CLAIMANT = { ...WHO, employmentIncome: 90000, eiBenefits: 5000 };
+
+  it("repays 30% of the lesser of benefits and the excess over $82,125", () => {
+    // line 23400 = 95,000; excess over 82,125 = 12,875
+    // benefits (no special portion) = 5,000  ->  lesser is 5,000
+    // 30% x 5,000 = 1,500.00
+    expect(cents(CLAIMANT, "ca.federal.net_income_before_adjustments")).toBe(9500000n);
+    expect(cents(CLAIMANT, "ca.federal.ei_benefit_repayment")).toBe(150000n);
   });
 
-  it("computes normally for an EI recipient BELOW the threshold", () => {
-    // The refusal must not sweep in every filer who touched EI.
-    const facts = { ...WHO, employmentIncome: 40000, eiBenefits: 5000 };
-    expect(cents(facts, "ca.federal.net_income_before_adjustments")).toBe(4500000n);
-    expect(cents(facts, "ca.federal.social_benefits_repayment")).toBe(0n);
-    expect(cents(facts, "ca.federal.net_income")).toBe(4500000n);
+  it("takes the EXCESS when it is the smaller of the two", () => {
+    // line 23400 = 85,000; excess = 2,875, which is less than 5,000 of benefits
+    const near = { ...WHO, employmentIncome: 80000, eiBenefits: 5000 };
+    expect(cents(near, "ca.federal.net_income_before_adjustments")).toBe(8500000n);
+    expect(cents(near, "ca.federal.ei_benefit_repayment")).toBe(86250n); // 30% x 2,875
   });
 
-  it("computes normally for a high earner with no EI at all", () => {
-    const facts = { ...WHO, employmentIncome: 200000 };
-    expect(cents(facts, "ca.federal.social_benefits_repayment")).toBe(0n);
+  it("excludes SPECIAL benefits from the base entirely — s. 145(1)(a)", () => {
+    // The result a naive reading of the threshold would get wrong: a claimant
+    // on parental benefits repays NOTHING however high their income.
+    const parental = { ...CLAIMANT, eiSpecialBenefits: 5000 };
+    expect(cents(parental, "ca.federal.ei_benefit_repayment")).toBe(0n);
+
+    // A partial special portion reduces the base proportionately.
+    const half = { ...CLAIMANT, eiSpecialBenefits: 2000 };
+    expect(cents(half, "ca.federal.ei_benefit_repayment")).toBe(90000n); // 30% x 3,000
+  });
+
+  it("exempts a first-time claimant outright — s. 145(2)", () => {
+    const firstTime = { ...CLAIMANT, paidRegularEiBenefitsInPriorTenYears: false };
+    expect(cents(firstTime, "ca.federal.ei_benefit_repayment")).toBe(0n);
+  });
+
+  it("is nil below the threshold, and nil with no EI at all", () => {
+    expect(cents({ ...WHO, employmentIncome: 40000, eiBenefits: 5000 }, "ca.federal.ei_benefit_repayment")).toBe(0n);
+    expect(cents({ ...WHO, employmentIncome: 200000 }, "ca.federal.social_benefits_repayment")).toBe(0n);
+  });
+
+  it("line 23500 is the SUM of the OAS and EI limbs", () => {
+    // CRA 5006-R p. 4 completes the line 23500 chart if EITHER applies.
+    const both = {
+      ...WHO,
+      employmentIncome: 0,
+      taxablePensionIncome: 100000,
+      oasBenefits: 9000,
+      eiBenefits: 5000,
+      isAge65OrOlder: true,
+    };
+    const oas = cents(both, "ca.federal.oas_recovery_tax");
+    const ei = cents(both, "ca.federal.ei_benefit_repayment");
+    expect(oas).toBeGreaterThan(0n);
+    expect(ei).toBeGreaterThan(0n);
+    expect(cents(both, "ca.federal.social_benefits_repayment")).toBe(oas + ei);
   });
 
   it("the threshold is 1.25x the maximum insurable earnings, not a loose constant", () => {

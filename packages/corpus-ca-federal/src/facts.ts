@@ -470,6 +470,17 @@ export const facts: FactSpec[] = [
     },
   },
   {
+    id: "paidRegularEiBenefitsInPriorTenYears",
+    type: "bool",
+    description:
+      "The claimant was paid REGULAR Employment Insurance benefits for at least one week in the ten years before the taxation year. Employment Insurance Act s. 145(2) exempts from the benefit repayment entirely any claimant paid regular benefits for LESS than one week in that period — a first-time claimant repays nothing however high their income. s. 145(3) excludes weeks beginning before 30 June 1996 from that count. Special benefits (sickness, maternity, parental, compassionate care) are not regular benefits and do not count toward the ten-year test.",
+    default: {
+      value: true,
+      rationale:
+        "Assumed a prior regular-benefit claim absent contrary input — the non-exempt case, so the repayment applies. Defaulting the other way would exempt every claimant and understate tax.",
+    },
+  },
+  {
     id: "pensionableEmploymentEarnings",
     type: "money",
     min: "0",
