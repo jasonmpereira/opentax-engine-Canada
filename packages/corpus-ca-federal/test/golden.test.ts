@@ -481,9 +481,41 @@ describe("CPP on self-employment (Schedule 8)", () => {
     expect(Math.floor((1.14 * 71300) / 100) * 100).toBe(81200);
   });
 
-  it("refuses when employment and self-employment CPP share one ceiling", () => {
-    const both = { ...WHO, employmentIncome: 0, selfEmploymentIncome: 50000, cppContributionsPaid: 2000 };
-    expect(() => cents(both, "ca.federal.net_tax")).toThrow(/shared ceiling|over-state|Part 5/i);
+  it("shares ONE ceiling across employment and self-employment — Schedule 8 Part 5", () => {
+    // The YMPE and the $3,500 basic exemption apply once across all
+    // pensionable earnings, not once per source. This REFUSED until
+    // 2026-08-01 because the corpus could not see how much of the ceiling
+    // employment had already used.
+    const both = {
+      ...WHO,
+      employmentIncome: 40000,
+      pensionableEmploymentEarnings: 40000,
+      selfEmploymentIncome: 40000,
+      cppContributionsPaid: 2000,
+    };
+    // combined:   min(80,000, 71,300) − 3,500 = 67,800
+    // employment: min(40,000, 71,300) − 3,500 = 36,500
+    // self-employment gets the remainder:       31,300
+    expect(cents(both, "ca.federal.cpp_contributory_self_employment_earnings")).toBe(3130000n);
+
+    // Computing the self-employment path in isolation would have given
+    // min(40,000, 71,300) − 3,500 = 36,500 — over by $5,200 of contributory
+    // earnings, which is exactly the over-contribution the refusal prevented.
+    expect(cents(both, "ca.federal.cpp_contributory_self_employment_earnings")).toBeLessThan(3650000n);
+
+    // CPP2: employment alone is under the YMPE so contributes none of the
+    // band; self-employment lifts the combined total to 80,000, putting
+    // 8,700 in the 71,300–81,200 band.
+    expect(cents(both, "ca.federal.cpp2_self_employment_earnings")).toBe(870000n);
+
+    expect(cents(both, "ca.federal.net_tax")).toBeGreaterThan(0n);
+  });
+
+  it("is unchanged for a self-employment-only return", () => {
+    // With no pensionable employment earnings both subtrahends are nil and the
+    // formula reduces to what it always was.
+    const only = { ...WHO, employmentIncome: 0, selfEmploymentIncome: 40000 };
+    expect(cents(only, "ca.federal.cpp_contributory_self_employment_earnings")).toBe(3650000n);
   });
 
   it("a self-employed return now computes net tax", () => {

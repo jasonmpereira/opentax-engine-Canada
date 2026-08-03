@@ -16,9 +16,10 @@
  * Everything NOT modelled still FAILS LOUD, in one of two ways. A target with
  * no rule raises NoApplicableRule. A rule that exists but covers a provision
  * deliberately out of scope raises NotModeled from an `unsupported` node.
- * TWO refusals remain, down from four: capital losses, and the Schedule 8
- * shared ceiling. s. 63(2) and the EI benefit repayment were rewired onto
- * asked facts on 2026-08-01 and now compute.
+ * ONE refusal remains, down from four: CAPITAL LOSSES. s. 63(2), the EI
+ * benefit repayment and the Schedule 8 shared ceiling were all rewired onto
+ * asked facts on 2026-08-01. In every case the law was clear and the only
+ * thing missing was an input.
  *
  * EVERY refusal in this corpus carries a LINK to what would close it (Jason's
  * rule, 2026-08-01): a resolvable URL, what it points at, and what would have
@@ -94,8 +95,8 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  *                             33% tranche; the 75% limit refuses
  * rules/dividend-tax-credit.ts s. 121 — 6/11 eligible, 9/13 non-eligible
  * rules/cpp-self-employed.ts  Schedule 8 — YMPE $71,300 / YAMPE $81,200,
- *                             base 9.9% / CPP1 2% / CPP2 8%; refuses only when
- *                             employment and self-employment share one ceiling
+ *                             base 9.9% / CPP1 2% / CPP2 8%; Part 5 shares the
+ *                             ceiling across employment and self-employment
  * rules/topup-credit.ts       line 34990, NEW for 2025 — restores a 15% rate
  *                             on credits above the first bracket threshold
  * rules/social-benefits-repayment.ts  OAS recovery tax (s. 180.2), base

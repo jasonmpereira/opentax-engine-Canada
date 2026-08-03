@@ -125,13 +125,10 @@ describe("an employed filer now computes end to end", () => {
 
 describe("every deliberately unmodelled provision refuses when it applies", () => {
   const CASES: [string, Record<string, unknown>, RegExp][] = [
-    [
-      // Schedule 8 is modelled now; what still refuses is the case where
-      // employment and self-employment CPP would both draw on one ceiling.
-      "ca.federal.cpp_both_employment_and_self_employment",
-      { ...PENSIONER, selfEmploymentIncome: 30000, cppContributionsPaid: 1500 },
-      /shared ceiling|over-state/i,
-    ],
+    // The Schedule 8 shared ceiling was here. It refused because the corpus
+    // could not see how much of the YMPE employment had already consumed;
+    // `pensionableEmploymentEarnings` is asked as of 2026-08-01 and Part 5
+    // now reconciles. See golden.test.ts.
     // s. 63 was here. Both (1) and (2) now compute: the s. 63(2) cap needed
     // only the number of qualifying weeks, which is asked as of 2026-08-01.
     ["ca.federal.net_capital_losses", PENSIONER, /capital losses/i],
@@ -157,11 +154,14 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
   it("each yields nil rather than refusing when the provision does NOT apply", () => {
     // The refusals are conditional by design: a filer who claims none of these
     // must still get an answer, or the corpus would be useless.
-    for (const target of [
-      "ca.federal.cpp_both_employment_and_self_employment",
-    ]) {
-      expect((run(PENSIONER, target).value as { cents: bigint }).cents).toBe(0n);
-    }
+    // The shared-ceiling guard now reconciles rather than refusing, and yields
+    // nil. It is retained as the marker for that class of error — if a future
+    // change reintroduces per-source CPP ceilings, the guard goes back here.
+    expect(
+      (run(PENSIONER, "ca.federal.cpp_both_employment_and_self_employment").value as {
+        cents: bigint;
+      }).cents,
+    ).toBe(0n);
   });
 });
 

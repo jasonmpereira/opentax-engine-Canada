@@ -6003,6 +6003,41 @@ var fact5 = (factId) => ({ kind: "fact", factId });
 var rule4 = (ruleId) => ({ kind: "rule", ruleId });
 var money3 = (cents2) => ({ kind: "money", cents: cents2 });
 var c2 = (dollars) => String(BigInt(dollars) * 100n);
+var SECTION_63_1 = {
+  kind: "min",
+  args: [
+    // The amount actually paid.
+    fact5("childcareExpenses"),
+    // s. 63(1)(e)(i) — two thirds of earned income.
+    {
+      kind: "mulRate",
+      base: { kind: "add", args: [fact5("employmentIncome"), fact5("selfEmploymentIncome")] },
+      rate: { num: "2", den: "3" },
+      round: "half-up"
+    },
+    // s. 63(1)(e)(ii) — the total of the annual amounts.
+    {
+      kind: "add",
+      args: [
+        { kind: "mulInt", base: { kind: "param", name: "disabledChild" }, count: fact5("numChildrenWithDisabilityCert") },
+        { kind: "mulInt", base: { kind: "param", name: "childUnder7" }, count: fact5("numChildrenUnder7") },
+        { kind: "mulInt", base: { kind: "param", name: "otherChild" }, count: fact5("numOtherEligibleChildren") }
+      ]
+    }
+  ]
+};
+var SECTION_63_2_CAP = {
+  kind: "mulInt",
+  base: {
+    kind: "add",
+    args: [
+      { kind: "mulInt", base: { kind: "param", name: "periodicDisabledChild" }, count: fact5("numChildrenWithDisabilityCert") },
+      { kind: "mulInt", base: { kind: "param", name: "periodicChildUnder7" }, count: fact5("numChildrenUnder7") },
+      { kind: "mulInt", base: { kind: "param", name: "periodicOtherChild" }, count: fact5("numOtherEligibleChildren") }
+    ]
+  },
+  count: fact5("supportingPersonQualifyingWeeks")
+};
 var deductionRules = [
   {
     id: "ca.federal.rrsp_deduction",
@@ -6104,8 +6139,14 @@ var deductionRules = [
       // para. (a)
       childUnder7: { value: c2(8e3), type: "money" },
       //    para. (b)(i)
-      otherChild: { value: c2(5e3), type: "money" }
+      otherChild: { value: c2(5e3), type: "money" },
       //     para. (b)(ii)
+      // s. 63(3) "periodic child care expense amount" — "1/40 of the annual
+      // child care expense amount in respect of the child for the year".
+      // Exact: 11000/40 = 275, 8000/40 = 200, 5000/40 = 125.
+      periodicDisabledChild: { value: c2(275), type: "money" },
+      periodicChildUnder7: { value: c2(200), type: "money" },
+      periodicOtherChild: { value: c2(125), type: "money" }
     },
     // s. 63(1): the amount claimed, capped by para. (e) at the LESSER of
     // two thirds of earned income and the total of the per-child annual
@@ -6123,15 +6164,18 @@ var deductionRules = [
     // definition also reaches research grants, certain training allowances and
     // disability pensions, none of which the catalogue expresses.
     //
-    // NOT MODELLED, and refused rather than approximated: the s. 63(2)
-    // supporting-person rule. Where the taxpayer's income EXCEEDS a supporting
-    // person's, s. 63(2) caps the deduction by a weekly formula (A x C) that
-    // depends on the number of weeks the supporting person was at school,
-    // infirm or confined — none of which any fact expresses. In the ordinary
-    // two-parent case this is what forces the claim onto the lower-income
-    // spouse, so guessing it would move real money. The refusal is conditional
-    // on there being a spouse AND the taxpayer having the higher income; a
-    // single parent, or the lower-earning spouse, computes normally.
+    // s. 63(2) NOW COMPUTES (2026-08-01). It REFUSED for want of C — the
+    // number of qualifying weeks — which is now asked. The cap is A x C, and
+    // A is built from the PERIODIC amounts, each "1/40 of the annual child
+    // care expense amount" per s. 63(3).
+    //
+    // REMAINING APPROXIMATION, stated rather than hidden: "supporting person"
+    // is defined in s. 63(3) as a parent of the child, the taxpayer's spouse
+    // or common-law partner, OR anyone who deducted an amount under s. 118 for
+    // the child and resided with the taxpayer. This rule keys on the spouse
+    // limb only, because that is what the catalogue sees. A filer sharing a
+    // home with, say, a grandparent who claimed the child has a supporting
+    // person the corpus cannot detect, and s. 63(2) would not be applied.
     //
     // Also not modelled: the periodic (weekly) limits for boarding schools and
     // overnight camps in the s. 63(3) "periodic child care expense amount".
@@ -6143,8 +6187,9 @@ var deductionRules = [
       then: money3("0"),
       else: {
         kind: "if",
-        // s. 63(2) applies only where there is a supporting person whose
-        // income the taxpayer's exceeds.
+        // s. 63(2) applies only where a supporting person exists AND the
+        // taxpayer has the higher income. It is what requires the LOWER
+        // earner to make the claim in the ordinary two-parent case.
         cond: {
           kind: "and",
           args: [
@@ -6163,53 +6208,9 @@ var deductionRules = [
             }
           ]
         },
-        then: {
-          kind: "unsupported",
-          authority: {
-            url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-63.html",
-            cite: "ITA s. 63(2); CRA Form T778",
-            needed: "The s. 63(2) cap is a weekly formula (A x C) over the number of weeks the supporting person was enrolled full-time, confined to a bed or wheelchair, in prison, or living apart owing to marital breakdown. No fact expresses any of those weeks; Form T778 is where a filer reports them."
-          },
-          reason: "ITA s. 63(2) applies: the taxpayer has a supporting person (spouse or common-law partner) whose income is lower than the taxpayer's. In that case the child care deduction is capped at the lesser of the s. 63(1) amount and a formula (A x C) built from the 'periodic child care expense amount' and the number of weeks the supporting person was enrolled in an educational programme, confined to a bed or wheelchair, in a prison, or living apart owing to marital breakdown. No fact expresses any of those weeks, and in the ordinary two-parent case this rule is what requires the LOWER-income spouse to make the claim. Computing s. 63(1) alone here would produce a plausible wrong deduction. Claim the child care on the lower-income spouse's return, or provide childcareExpenses = 0."
-        },
-        else: {
-          kind: "min",
-          args: [
-            // The amount actually paid.
-            fact5("childcareExpenses"),
-            // s. 63(1)(e)(i) — two thirds of earned income.
-            {
-              kind: "mulRate",
-              base: {
-                kind: "add",
-                args: [fact5("employmentIncome"), fact5("selfEmploymentIncome")]
-              },
-              rate: { num: "2", den: "3" },
-              round: "half-up"
-            },
-            // s. 63(1)(e)(ii) — the total of the annual amounts.
-            {
-              kind: "add",
-              args: [
-                {
-                  kind: "mulInt",
-                  base: { kind: "param", name: "disabledChild" },
-                  count: fact5("numChildrenWithDisabilityCert")
-                },
-                {
-                  kind: "mulInt",
-                  base: { kind: "param", name: "childUnder7" },
-                  count: fact5("numChildrenUnder7")
-                },
-                {
-                  kind: "mulInt",
-                  base: { kind: "param", name: "otherChild" },
-                  count: fact5("numOtherEligibleChildren")
-                }
-              ]
-            }
-          ]
-        }
+        // Capped at the LESSER of the s. 63(1) amount and A x C.
+        then: { kind: "min", args: [SECTION_63_1, SECTION_63_2_CAP] },
+        else: SECTION_63_1
       }
     }
   },

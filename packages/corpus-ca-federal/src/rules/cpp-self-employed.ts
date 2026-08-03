@@ -77,16 +77,51 @@ export const cppSelfEmployedRules: Rule[] = [
       ympe: { value: c(71300), type: "money" },
       basicExemption: { value: c(3500), type: "money" },
     },
-    // min(earnings, YMPE) − basic exemption, floored at nil. Caps at $67,800.
+    // THE CEILING IS SHARED, and this is Schedule 8 Part 5. The YMPE and the
+    // $3,500 basic exemption apply ONCE across all pensionable earnings, not
+    // once per source. So the self-employment portion is what remains of the
+    // ceiling after employment has used its part:
+    //
+    //   combined contributory   = max0( min(employment + self, YMPE) − 3,500 )
+    //   employment contributory = max0( min(employment,        YMPE) − 3,500 )
+    //   self-employment         = the difference
+    //
+    // With no pensionable employment earnings both subtrahends are nil and
+    // this reduces exactly to the previous formula, min(self, YMPE) − 3,500 —
+    // so the employment-only and self-employment-only cases are unchanged.
+    //
+    // This is what the shared-ceiling guard REFUSED over until 2026-08-01.
+    // Computing the self-employment path in isolation double-counted the
+    // ceiling and over-contributed.
     formula: {
-      kind: "max0",
-      arg: {
-        kind: "sub",
-        left: {
-          kind: "min",
-          args: [fact("selfEmploymentIncome"), { kind: "param", name: "ympe" }],
+      kind: "sub",
+      left: {
+        kind: "max0",
+        arg: {
+          kind: "sub",
+          left: {
+            kind: "min",
+            args: [
+              {
+                kind: "add",
+                args: [fact("pensionableEmploymentEarnings"), fact("selfEmploymentIncome")],
+              },
+              { kind: "param", name: "ympe" },
+            ],
+          },
+          right: { kind: "param", name: "basicExemption" },
         },
-        right: { kind: "param", name: "basicExemption" },
+      },
+      right: {
+        kind: "max0",
+        arg: {
+          kind: "sub",
+          left: {
+            kind: "min",
+            args: [fact("pensionableEmploymentEarnings"), { kind: "param", name: "ympe" }],
+          },
+          right: { kind: "param", name: "basicExemption" },
+        },
       },
     },
   },
@@ -107,16 +142,40 @@ export const cppSelfEmployedRules: Rule[] = [
       ympe: { value: c(71300), type: "money" },
       yampe: { value: c(81200), type: "money" },
     },
-    // Earnings between YMPE and YAMPE — the $9,900 second-additional band.
+    // Earnings between YMPE and YAMPE — the $9,900 second-additional band —
+    // and the SAME shared-ceiling treatment as the base band above. Employment
+    // earnings consume the band first; self-employment gets what is left.
+    // Reduces to min(self, YAMPE) − YMPE when there are no pensionable
+    // employment earnings.
     formula: {
-      kind: "max0",
-      arg: {
-        kind: "sub",
-        left: {
-          kind: "min",
-          args: [fact("selfEmploymentIncome"), { kind: "param", name: "yampe" }],
+      kind: "sub",
+      left: {
+        kind: "max0",
+        arg: {
+          kind: "sub",
+          left: {
+            kind: "min",
+            args: [
+              {
+                kind: "add",
+                args: [fact("pensionableEmploymentEarnings"), fact("selfEmploymentIncome")],
+              },
+              { kind: "param", name: "yampe" },
+            ],
+          },
+          right: { kind: "param", name: "ympe" },
         },
-        right: { kind: "param", name: "ympe" },
+      },
+      right: {
+        kind: "max0",
+        arg: {
+          kind: "sub",
+          left: {
+            kind: "min",
+            args: [fact("pensionableEmploymentEarnings"), { kind: "param", name: "yampe" }],
+          },
+          right: { kind: "param", name: "ympe" },
+        },
       },
     },
   },
@@ -234,9 +293,9 @@ export const cppSelfEmployedRules: Rule[] = [
   },
   {
     id: "ca.federal.cpp_both_employment_and_self_employment",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Combined employment and self-employment CPP — NOT MODELLED",
+    title: "Combined employment and self-employment CPP — reconciled (Schedule 8 Part 5)",
     citation: {
       ...CPP_CITE,
       excerpt:
@@ -244,32 +303,20 @@ export const cppSelfEmployedRules: Rule[] = [
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
-    // The YMPE/YAMPE ceilings apply ONCE across all pensionable earnings, so a
-    // filer with both employment and self-employment income must reconcile
-    // contributions already withheld against the shared ceiling (Schedule 8
-    // Part 5). Computing the self-employment path in isolation would
-    // over-contribute. Refuse rather than over-state.
-    formula: {
-      kind: "if",
-      cond: {
-        kind: "and",
-        args: [
-          { kind: "cmp", op: "gt", left: fact("selfEmploymentIncome"), right: money("0") },
-          { kind: "cmp", op: "gt", left: fact("cppContributionsPaid"), right: money("0") },
-        ],
-      },
-      then: {
-        kind: "unsupported",
-        authority: {
-          url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/5000-s8.html",
-          cite: "CRA Schedule 8 (5000-S8), Part 5; Canada Pension Plan, R.S.C. 1985, c. C-8",
-          needed:
-            "Schedule 8 Part 5 apportions ONE set of CPP ceilings across employment and self-employment earnings. Modelling it needs the pensionable-employment-earnings figure the corpus does not hold, and C-8 is not yet committed to docs/sources/.",
-        },
-        reason:
-          "This return has BOTH self-employment income and CPP already contributed through employment. The YMPE and YAMPE ceilings apply once across all pensionable earnings, so the two paths must be reconciled against a shared ceiling (Schedule 8 Part 5). Computing the self-employment contribution in isolation would over-state it. Provide one or the other, or wait for the Part 5 reconciliation rule.",
-      },
-      else: money("0"),
-    },
+    // This REFUSED until 2026-08-01, and it was right to: computing the
+    // self-employment CPP path in isolation double-counted the ceiling for a
+    // filer with both income types and over-contributed.
+    //
+    // What it needed was one fact — how much of the ceiling employment already
+    // used. `pensionableEmploymentEarnings` (T4 box 26) is now asked, and the
+    // reconciliation lives where it belongs: inside the two contributory
+    // earnings rules above, which now subtract the employment portion. There
+    // is nothing left for this rule to add, so it is nil.
+    //
+    // It is retained rather than deleted, and stays wired into
+    // `total_deductions`, because it is the marker for this class of error. If
+    // a future change reintroduces per-source ceilings, this is where the
+    // guard goes back.
+    formula: money("0"),
   },
 ];
