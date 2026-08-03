@@ -627,6 +627,90 @@ export const facts: FactSpec[] = [
 
   // ---- Canada Child Benefit (s. 122.6, 122.61) ----
   {
+    id: "spouseIsDependentDueToInfirmity",
+    type: "bool",
+    description:
+      "Spouse or common-law partner was dependent on the taxpayer by reason of MENTAL OR PHYSICAL INFIRMITY at any time in the year — element C of ITA para. 118(1)(a), worth an extra $2,687 in the line 30300 claim and opening the line 30425 Canada caregiver amount. Distinct from spouseHasDisabilityTaxCert: the caregiver test is dependency due to infirmity, which CRA may support with a medical practitioner's statement, not an approved Form T2201.",
+    default: { value: false, rationale: "Assumed spouse not dependent by reason of infirmity absent contrary input" },
+  },
+  {
+    id: "eligibleDependantIsInfirm",
+    type: "bool",
+    description:
+      "The eligible dependant claimed at line 30400 was dependent on the taxpayer by reason of mental or physical infirmity — element D of ITA para. 118(1)(b), worth an extra $2,687 in the line 30400 claim.",
+    default: { value: false, rationale: "Assumed eligible dependant not infirm absent contrary input" },
+  },
+  {
+    id: "eligibleDependantIsAge18OrOlder",
+    type: "bool",
+    description:
+      "The eligible dependant claimed at line 30400 was 18 or older at the end of the year. Gates the line 30425 Canada caregiver amount, which Schedule 5 allows for an eligible dependant only where they are 18 or older; a dependant under 18 gets $2,687 either in the line 30400 claim OR at line 30500, never both.",
+    default: { value: false, rationale: "Assumed eligible dependant under 18 absent contrary input" },
+  },
+  {
+    id: "numInfirmChildrenUnder18",
+    type: "int",
+    min: "0",
+    description:
+      "Number of the taxpayer's (or their spouse's) children UNDER 18 at the end of the year who, by reason of mental or physical infirmity, are likely to be dependent on others for significantly more assistance than children of the same age, for a long and continuous period of indefinite duration (ITA para. 118(1)(b.1)). T1 line 30500 claims $2,687 for each. Do NOT count a child already claimed at line 30400.",
+    default: { value: "0", rationale: "Assumed no infirm children under 18 absent contrary input" },
+  },
+  {
+    id: "canadaCaregiverAmountOtherDependants",
+    type: "money",
+    min: "0",
+    description:
+      "Total allowable Canada caregiver amount for infirm dependants 18 or older OTHER than a spouse or the eligible dependant claimed at line 30400 — T1 line 30450 via Schedule 5, in dollars. ATTESTED as a total rather than derived, because Schedule 5 computes it per dependant as the lesser of $8,601 and $28,798 minus THAT dependant's net income, and a per-dependant income list is not expressible in this fact catalogue. The single-dependant case is $8,601 where their net income is $20,197 or less.",
+    default: { value: "0", rationale: "Assumed no other infirm dependants absent contrary input" },
+  },
+  {
+    id: "disabilityAmountTransferredFromDependant",
+    type: "money",
+    min: "0",
+    description:
+      "Disability amount transferred from a dependant (ITA s. 118.3(2)), T1 line 31800, in dollars. ATTESTED: the Federal Worksheet computes it per dependant from a $10,138 base plus a $5,914 supplement for a dependant under 18, reduced by child care and attendant care expenses above $3,464 and by the dependant's own use of the credit, none of which is expressible here.",
+    default: { value: "0", rationale: "Assumed no disability amount transferred absent contrary input" },
+  },
+  {
+    id: "tuitionAmountTransferredFromChild",
+    type: "money",
+    min: "0",
+    description:
+      "Tuition amount transferred from a child or grandchild (ITA s. 118.9), T1 line 32400, in dollars. ATTESTED: it depends on the student's own return — the transfer is limited to $5,000 less the amount the student needs to reduce their own tax to nil.",
+    default: { value: "0", rationale: "Assumed no tuition transferred from a child absent contrary input" },
+  },
+  {
+    id: "amountsTransferredFromSpouse",
+    type: "money",
+    min: "0",
+    description:
+      "Amounts transferred from a spouse or common-law partner (ITA s. 118.8), T1 line 32600 via Schedule 2, in dollars. ATTESTED: Schedule 2 works from the spouse's own return — their unused age, pension, disability and tuition amounts after reducing their own tax to nil.",
+    default: { value: "0", rationale: "Assumed no amounts transferred from a spouse absent contrary input" },
+  },
+  {
+    id: "claimsHomeBuyersAmount",
+    type: "bool",
+    description:
+      "Qualifies for the home buyers' amount (ITA s. 118.05) — acquired a qualifying home and neither the taxpayer nor their spouse lived in another owned home in the year or the four preceding years, OR the taxpayer is eligible for the disability tax credit and the home better suits their needs. T1 line 31270, a flat $10,000 claim.",
+    default: { value: false, rationale: "Assumed no qualifying home purchase absent contrary input" },
+  },
+  {
+    id: "homeAccessibilityExpenses",
+    type: "money",
+    min: "0",
+    description:
+      "Qualifying renovation expenditures for the home accessibility tax credit (ITA s. 118.041), T1 line 31285, in dollars. The claim is capped at $20,000 per eligible dwelling. Whether the individual and the renovation qualify is ATTESTED.",
+    default: { value: "0", rationale: "Assumed no home accessibility expenses absent contrary input" },
+  },
+  {
+    id: "adoptionExpenses",
+    type: "money",
+    min: "0",
+    description:
+      "Eligible adoption expenses net of reimbursements (ITA s. 118.01), T1 line 31300, in dollars. NOTE: claiming this currently REFUSES — s. 118.01(2) caps the claim at an indexed amount whose TY2025 figure is not in any pinned source in this repo (the statute carries the 2017-base $15,000, the T1 line states no maximum and CRA's indexation page does not list it). Encoding either the base figure or a remembered one would be a guess.",
+    default: { value: "0", rationale: "Assumed no adoption expenses absent contrary input" },
+  },
+  {
     id: "isVolunteerFirefighter",
     type: "bool",
     description:

@@ -117,7 +117,7 @@ export const nonRefundableCreditRules: Rule[] = [
   },
   {
     id: "ca.federal.spouse_amount",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
     title: "Spouse or common-law partner amount (line 30300)",
     citation: {
@@ -132,6 +132,14 @@ export const nonRefundableCreditRules: Rule[] = [
     output: { type: "money" },
     // Available only to a married / common-law individual; the amount is the
     // BPA reduced dollar-for-dollar by the spouse's income, floored at nil.
+    //
+    // ELEMENT C WAS MISSING until 2026-08-03. The para. 118(1)(a) formula is
+    // C + C.01 − C.1, and C adds $2,150 — indexed to $2,687 for TY2025, as
+    // Schedule 5 line 2 states — where the spouse is dependent on the
+    // individual by reason of mental or physical infirmity. Omitting it
+    // understated the claim by $2,687 of amount, $389.62 of credit at the
+    // 14.5% appropriate percentage, for every filer supporting an infirm
+    // spouse.
     formula: {
       kind: "if",
       cond: {
@@ -145,7 +153,18 @@ export const nonRefundableCreditRules: Rule[] = [
         kind: "max0",
         arg: {
           kind: "sub",
-          left: rule("ca.federal.basic_personal_amount"),
+          left: {
+            kind: "add",
+            args: [
+              rule("ca.federal.basic_personal_amount"),
+              {
+                kind: "if",
+                cond: fact("spouseIsDependentDueToInfirmity"),
+                then: money(c(2687)),
+                else: money("0"),
+              },
+            ],
+          },
           right: fact("spouseNetIncome"),
         },
       },
@@ -417,16 +436,32 @@ export const nonRefundableCreditRules: Rule[] = [
     formula: atAppropriatePercentage({
       kind: "add",
       args: [
-        rule("ca.federal.basic_personal_amount"),
-        rule("ca.federal.spouse_amount"),
-        rule("ca.federal.age_amount"),
-        rule("ca.federal.pension_income_amount"),
-        rule("ca.federal.disability_amount"),
-        rule("ca.federal.tuition_amount"),
-        rule("ca.federal.student_loan_interest_amount"),
-        rule("ca.federal.cpp_ei_premium_amount"),
-        rule("ca.federal.canada_employment_amount"),
-        rule("ca.federal.medical_expense_amount"),
+        // Step 5 Part B in return order. Lines 30400 to 32600 all landed on
+        // 2026-08-03; before that every one of them was simply absent, which
+        // understated the credit and so OVERSTATED tax. The eligible dependant
+        // amount was the worst of them — modelled in all twelve provinces and
+        // in no federal rule.
+        rule("ca.federal.basic_personal_amount"), //                     30000
+        rule("ca.federal.age_amount"), //                                30100
+        rule("ca.federal.spouse_amount"), //                             30300
+        rule("ca.federal.eligible_dependant_amount"), //                 30400
+        rule("ca.federal.canada_caregiver_amount_spouse_or_dependant"), //30425
+        rule("ca.federal.canada_caregiver_amount_other_dependants"), //  30450
+        rule("ca.federal.canada_caregiver_amount_infirm_children"), //   30500
+        rule("ca.federal.cpp_ei_premium_amount"), //              30800-31217
+        rule("ca.federal.volunteer_service_amount"), //           31220/31240
+        rule("ca.federal.canada_employment_amount"), //                  31260
+        rule("ca.federal.home_buyers_amount"), //                        31270
+        rule("ca.federal.home_accessibility_amount"), //                 31285
+        rule("ca.federal.adoption_expenses_amount"), //                  31300
+        rule("ca.federal.pension_income_amount"), //                     31400
+        rule("ca.federal.disability_amount"), //                         31600
+        rule("ca.federal.disability_transferred_amount"), //             31800
+        rule("ca.federal.student_loan_interest_amount"), //              31900
+        rule("ca.federal.tuition_amount"), //                            32300
+        rule("ca.federal.tuition_transferred_amount"), //                32400
+        rule("ca.federal.amounts_transferred_from_spouse"), //           32600
+        rule("ca.federal.medical_expense_amount"), //             33099-33200
       ],
     }),
   },
