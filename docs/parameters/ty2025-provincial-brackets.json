@@ -1,0 +1,994 @@
+{
+  "description": "Provincial and territorial income tax bracket tables for TY2025, read from the read-only AcroForm fields of CRA's Form 428 (the '-c-' form) for each jurisdiction. Values only \u2014 the forms are not reproduced. See docs/reference-local/README.md.",
+  "taxYear": "2025",
+  "authority": "Each province's own income tax act, as administered by CRA under a tax collection agreement. CRA's Form 428 is the operative published table.",
+  "quebecNote": "Quebec has NO Form 428 and is absent by design, not by omission. Quebec levies and collects its own personal income tax on a separate return (TP-1), which is why ITA s. 120(2) and FPFAA ss. 26-27 give Quebec residents the 16.5% federal abatement. Provincial tax for Quebec is out of scope for this corpus.",
+  "selfValidation": {
+    "method": "Each Form 428 prints three redundant columns per band \u2014 the lower threshold, the rate, and the CUMULATIVE tax at that threshold. The cumulative is derivable from the other two, so it checks them.",
+    "result": "All 12 jurisdictions reconcile, across 59 bands, with ZERO exceptions.",
+    "criticalFinding": "They reconcile ONLY under EXACT accumulation \u2014 carrying an unrounded running total and rounding once at the end. Rounding each band to the cent before carrying it forward is off by a cent in several jurisdictions (Ontario's third band prints $7,510.09; per-band rounding yields $7,510.08). This is the same defect the federal table exposed, and it means every provincial `brackets` node needs accumulate: \"exact\", exactly as ca.federal.tax_before_credits does."
+  },
+  "jurisdictions": {
+    "AB": {
+      "form": "5009-C",
+      "sourceFile": "5009-c-fill-25e.pdf",
+      "sourceSha256": "52125bed85e7ccdda6c1f7003e72a85f15de1e5a23a2f03fd1b942ab37215070",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "2",
+            "den": "25",
+            "display": "8%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "6000000",
+          "lowerBoundDisplay": "$60,000",
+          "rate": {
+            "num": "1",
+            "den": "10",
+            "display": "10%"
+          },
+          "printedCumulativeTax": "4,800.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "15123400",
+          "lowerBoundDisplay": "$151,234",
+          "rate": {
+            "num": "3",
+            "den": "25",
+            "display": "12%"
+          },
+          "printedCumulativeTax": "13,923.40",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "18148100",
+          "lowerBoundDisplay": "$181,481",
+          "rate": {
+            "num": "13",
+            "den": "100",
+            "display": "13%"
+          },
+          "printedCumulativeTax": "17,553.04",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "24197400",
+          "lowerBoundDisplay": "$241,974",
+          "rate": {
+            "num": "7",
+            "den": "50",
+            "display": "14%"
+          },
+          "printedCumulativeTax": "25,417.13",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "36296100",
+          "lowerBoundDisplay": "$362,961",
+          "rate": {
+            "num": "3",
+            "den": "20",
+            "display": "15%"
+          },
+          "printedCumulativeTax": "42,355.31",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "22,323.00",
+          "label": "Line 18. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "22,323.00",
+          "label": "Line 21. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 46. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "8%",
+          "label": "Line 53. Alberta non-refundable tax credit rate."
+        }
+      ]
+    },
+    "BC": {
+      "form": "5010-C",
+      "sourceFile": "5010-c-fill-25e.pdf",
+      "sourceSha256": "2c3307d6958484ce1defb31ee714b8c8ef72e616b5739cc33540dceaed95158b",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "253",
+            "den": "5000",
+            "display": "5.06%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "4927900",
+          "lowerBoundDisplay": "$49,279",
+          "rate": {
+            "num": "77",
+            "den": "1000",
+            "display": "7.7%"
+          },
+          "printedCumulativeTax": "2,493.52",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "9856000",
+          "lowerBoundDisplay": "$98,560",
+          "rate": {
+            "num": "21",
+            "den": "200",
+            "display": "10.5%"
+          },
+          "printedCumulativeTax": "6,288.15",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "11315800",
+          "lowerBoundDisplay": "$113,158",
+          "rate": {
+            "num": "1229",
+            "den": "10000",
+            "display": "12.29%"
+          },
+          "printedCumulativeTax": "7,820.94",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "13740700",
+          "lowerBoundDisplay": "$137,407",
+          "rate": {
+            "num": "147",
+            "den": "1000",
+            "display": "14.7%"
+          },
+          "printedCumulativeTax": "10,801.15",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "18630600",
+          "lowerBoundDisplay": "$186,306",
+          "rate": {
+            "num": "21",
+            "den": "125",
+            "display": "16.8%"
+          },
+          "printedCumulativeTax": "17,989.30",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "25982900",
+          "lowerBoundDisplay": "$259,829",
+          "rate": {
+            "num": "41",
+            "den": "200",
+            "display": "20.5%"
+          },
+          "printedCumulativeTax": "30,341.16",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "12,181.00",
+          "label": "Line 18. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "12,181.00",
+          "label": "Line 21. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 48. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "5.06%",
+          "label": "Line 55. British Columbia non-refundable tax credit rate."
+        },
+        {
+          "raw": "25,020.00",
+          "label": "Line 75. Base amount."
+        },
+        {
+          "raw": "3.56%",
+          "label": "Line 77. Applicable rate."
+        }
+      ]
+    },
+    "MB": {
+      "form": "5007-C",
+      "sourceFile": "5007-c-fill-25e.pdf",
+      "sourceSha256": "8c124c80d5dda3fa6ef4100a4dd83cee071150224f99917105c6ce6569a4040c",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "27",
+            "den": "250",
+            "display": "10.8%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "4700000",
+          "lowerBoundDisplay": "$47,000",
+          "rate": {
+            "num": "51",
+            "den": "400",
+            "display": "12.75%"
+          },
+          "printedCumulativeTax": "5,076.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "10000000",
+          "lowerBoundDisplay": "$100,000",
+          "rate": {
+            "num": "87",
+            "den": "500",
+            "display": "17.4%"
+          },
+          "printedCumulativeTax": "11,833.50",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "9,134.00",
+          "label": "Line 11. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "9,134.00",
+          "label": "Line 14. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 45. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "10.8%",
+          "label": "Line 52. Manitoba non-refundable tax credits rate."
+        }
+      ]
+    },
+    "NB": {
+      "form": "5004-C",
+      "sourceFile": "5004-c-fill-25e.pdf",
+      "sourceSha256": "72fe52059de80316b9e8bcc448187f0ea6b4b88de0b344378c2a2c24367a33e3",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "47",
+            "den": "500",
+            "display": "9.4%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "5130600",
+          "lowerBoundDisplay": "$51,306",
+          "rate": {
+            "num": "7",
+            "den": "50",
+            "display": "14%"
+          },
+          "printedCumulativeTax": "4,822.76",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "10261400",
+          "lowerBoundDisplay": "$102,614",
+          "rate": {
+            "num": "4",
+            "den": "25",
+            "display": "16%"
+          },
+          "printedCumulativeTax": "12,005.88",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "19006000",
+          "lowerBoundDisplay": "$190,060",
+          "rate": {
+            "num": "39",
+            "den": "200",
+            "display": "19.5%"
+          },
+          "printedCumulativeTax": "25,997.24",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "11,550.00",
+          "label": "Line 11. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "11,550.00",
+          "label": "Line 14. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 41. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "9.4%",
+          "label": "Line 48. New Brunswick non-refundable tax credit rate."
+        },
+        {
+          "raw": "21,920.00",
+          "label": "Line 82. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 84. Applicable rate."
+        }
+      ]
+    },
+    "NL": {
+      "form": "5001-C",
+      "sourceFile": "5001-c-fill-25e.pdf",
+      "sourceSha256": "d518f77f9130da820e7c49b54175828ae02e655e59e577b007d856208359af29",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "87",
+            "den": "1000",
+            "display": "8.7%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "4419200",
+          "lowerBoundDisplay": "$44,192",
+          "rate": {
+            "num": "29",
+            "den": "200",
+            "display": "14.5%"
+          },
+          "printedCumulativeTax": "3,844.70",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "8838200",
+          "lowerBoundDisplay": "$88,382",
+          "rate": {
+            "num": "79",
+            "den": "500",
+            "display": "15.8%"
+          },
+          "printedCumulativeTax": "10,252.25",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "15779200",
+          "lowerBoundDisplay": "$157,792",
+          "rate": {
+            "num": "89",
+            "den": "500",
+            "display": "17.8%"
+          },
+          "printedCumulativeTax": "21,219.03",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "22091000",
+          "lowerBoundDisplay": "$220,910",
+          "rate": {
+            "num": "99",
+            "den": "500",
+            "display": "19.8%"
+          },
+          "printedCumulativeTax": "32,454.04",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "28221400",
+          "lowerBoundDisplay": "$282,214",
+          "rate": {
+            "num": "26",
+            "den": "125",
+            "display": "20.8%"
+          },
+          "printedCumulativeTax": "44,592.23",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "56442900",
+          "lowerBoundDisplay": "$564,429",
+          "rate": {
+            "num": "213",
+            "den": "1000",
+            "display": "21.3%"
+          },
+          "printedCumulativeTax": "103,292.95",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "112885800",
+          "lowerBoundDisplay": "$1,128,858",
+          "rate": {
+            "num": "109",
+            "den": "500",
+            "display": "21.8%"
+          },
+          "printedCumulativeTax": "223,516.33",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "9,948.00",
+          "label": "Line 18. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "9,948.00",
+          "label": "Line 21. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 50. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "8.7%",
+          "label": "Line 57. Newfoundland and Labrador non-refundable tax credit rate."
+        },
+        {
+          "raw": "16%",
+          "label": "Line 102. Applicable rate."
+        }
+      ]
+    },
+    "NT": {
+      "form": "5012-C",
+      "sourceFile": "5012-c-fill-25e.pdf",
+      "sourceSha256": "b96f4abdc45a31e848bb36d5ebe7acaffe2d2bc924dfd2ade0a2391c09a5ce89",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "59",
+            "den": "1000",
+            "display": "5.9%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "5196400",
+          "lowerBoundDisplay": "$51,964",
+          "rate": {
+            "num": "43",
+            "den": "500",
+            "display": "8.6%"
+          },
+          "printedCumulativeTax": "3,065.88",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "10393000",
+          "lowerBoundDisplay": "$103,930",
+          "rate": {
+            "num": "61",
+            "den": "500",
+            "display": "12.2%"
+          },
+          "printedCumulativeTax": "7,534.95",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "16896700",
+          "lowerBoundDisplay": "$168,967",
+          "rate": {
+            "num": "281",
+            "den": "2000",
+            "display": "14.05%"
+          },
+          "printedCumulativeTax": "15,469.47",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "17,842.00",
+          "label": "Line 11. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "17,842.00",
+          "label": "Line 14. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 39. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "5.9%",
+          "label": "Line 46. Northwest Territories non-refundable tax credit rate."
+        }
+      ]
+    },
+    "NS": {
+      "form": "5003-C",
+      "sourceFile": "5003-c-fill-25e.pdf",
+      "sourceSha256": "25298518a77329c7a96f53660db54343b72c27ba4e115fca0b65b5179ef01615",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "879",
+            "den": "10000",
+            "display": "8.79%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "3050700",
+          "lowerBoundDisplay": "$30,507",
+          "rate": {
+            "num": "299",
+            "den": "2000",
+            "display": "14.95%"
+          },
+          "printedCumulativeTax": "2,681.57",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "6101500",
+          "lowerBoundDisplay": "$61,015",
+          "rate": {
+            "num": "1667",
+            "den": "10000",
+            "display": "16.67%"
+          },
+          "printedCumulativeTax": "7,242.51",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "9588300",
+          "lowerBoundDisplay": "$95,883",
+          "rate": {
+            "num": "7",
+            "den": "40",
+            "display": "17.5%"
+          },
+          "printedCumulativeTax": "13,055.01",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "15465000",
+          "lowerBoundDisplay": "$154,650",
+          "rate": {
+            "num": "21",
+            "den": "100",
+            "display": "21%"
+          },
+          "printedCumulativeTax": "23,339.23",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "12,618.00",
+          "label": "Line 11. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "12,618.00",
+          "label": "Line 14. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 40. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "8.79%",
+          "label": "Line 47. Nova Scotia non-refundable tax credit rate."
+        },
+        {
+          "raw": "15,000.00",
+          "label": "Line 80. Base amount."
+        },
+        {
+          "raw": "5%",
+          "label": "Line 82. Applicable rate."
+        }
+      ]
+    },
+    "NU": {
+      "form": "5014-C",
+      "sourceFile": "5014-c-fill-25e.pdf",
+      "sourceSha256": "c0cece4b014cab11989d21bc7b8d25618e59245647c482f14b1e5d672a9397d0",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "1",
+            "den": "25",
+            "display": "4%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "5470700",
+          "lowerBoundDisplay": "$54,707",
+          "rate": {
+            "num": "7",
+            "den": "100",
+            "display": "7%"
+          },
+          "printedCumulativeTax": "2,188.28",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "10941300",
+          "lowerBoundDisplay": "$109,413",
+          "rate": {
+            "num": "9",
+            "den": "100",
+            "display": "9%"
+          },
+          "printedCumulativeTax": "6,017.70",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "17788100",
+          "lowerBoundDisplay": "$177,881",
+          "rate": {
+            "num": "23",
+            "den": "200",
+            "display": "11.5%"
+          },
+          "printedCumulativeTax": "12,179.82",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "19,274.00",
+          "label": "Line 11. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "19,274.00",
+          "label": "Line 14. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 40. Medical expenses. Applicable rate"
+        },
+        {
+          "raw": "4%",
+          "label": "Line 47. Nunavut non-refundable tax credit rate."
+        }
+      ]
+    },
+    "ON": {
+      "form": "5006-C",
+      "sourceFile": "5006-c-fill-25e.pdf",
+      "sourceSha256": "13902084cf55966ca3cccb103190e49991d1f44d50991e29613f82b06dbd551e",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "101",
+            "den": "2000",
+            "display": "5.05%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "5288600",
+          "lowerBoundDisplay": "$52,886",
+          "rate": {
+            "num": "183",
+            "den": "2000",
+            "display": "9.15%"
+          },
+          "printedCumulativeTax": "2,670.74",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "10577500",
+          "lowerBoundDisplay": "$105,775",
+          "rate": {
+            "num": "279",
+            "den": "2500",
+            "display": "11.16%"
+          },
+          "printedCumulativeTax": "7,510.09",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "15000000",
+          "lowerBoundDisplay": "$150,000",
+          "rate": {
+            "num": "76",
+            "den": "625",
+            "display": "12.16%"
+          },
+          "printedCumulativeTax": "12,445.60",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "22000000",
+          "lowerBoundDisplay": "$220,000",
+          "rate": {
+            "num": "329",
+            "den": "2500",
+            "display": "13.16%"
+          },
+          "printedCumulativeTax": "20,957.60",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "11,905.00",
+          "label": "Line 11. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "11,905.00",
+          "label": "Line 14. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 38. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "5.05%",
+          "label": "Line 45. Ontario non-refundable tax credit rate."
+        },
+        {
+          "raw": "294.00",
+          "label": "Line 74. Basic reduction."
+        }
+      ]
+    },
+    "PE": {
+      "form": "5002-C",
+      "sourceFile": "5002-c-fill-25e.pdf",
+      "sourceSha256": "c5b0f98b738ab7dff75164bcb86a86124344bd3c075ddb5a4a5e81a47ab1ce64",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "19",
+            "den": "200",
+            "display": "9.5%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "3332800",
+          "lowerBoundDisplay": "$33,328",
+          "rate": {
+            "num": "1347",
+            "den": "10000",
+            "display": "13.47%"
+          },
+          "printedCumulativeTax": "3,166.16",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "6465600",
+          "lowerBoundDisplay": "$64,656",
+          "rate": {
+            "num": "83",
+            "den": "500",
+            "display": "16.6%"
+          },
+          "printedCumulativeTax": "7,386.04",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "10500000",
+          "lowerBoundDisplay": "$105,000",
+          "rate": {
+            "num": "881",
+            "den": "5000",
+            "display": "17.62%"
+          },
+          "printedCumulativeTax": "14,083.15",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "14000000",
+          "lowerBoundDisplay": "$140,000",
+          "rate": {
+            "num": "19",
+            "den": "100",
+            "display": "19%"
+          },
+          "printedCumulativeTax": "20,250.15",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "13,687.00",
+          "label": "Line 11. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "13,687.00",
+          "label": "Line 14. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 42. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "9.5%",
+          "label": "Line 49. Prince Edward Island non-refundable tax credit rate."
+        },
+        {
+          "raw": "22,650.00",
+          "label": "Line 83. Base amount."
+        },
+        {
+          "raw": "5%",
+          "label": "Line 85. Applicable rate."
+        }
+      ]
+    },
+    "SK": {
+      "form": "5008-C",
+      "sourceFile": "5008-c-fill-25e.pdf",
+      "sourceSha256": "238ff745fe6e7e83169f5d0de9ca50f83f76ad8861cd20a94ddea59b89c3c679",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "21",
+            "den": "200",
+            "display": "10.5%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "5346300",
+          "lowerBoundDisplay": "$53,463",
+          "rate": {
+            "num": "1",
+            "den": "8",
+            "display": "12.5%"
+          },
+          "printedCumulativeTax": "5,613.62",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "15275000",
+          "lowerBoundDisplay": "$152,750",
+          "rate": {
+            "num": "29",
+            "den": "200",
+            "display": "14.5%"
+          },
+          "printedCumulativeTax": "18,024.49",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "21,440.00",
+          "label": "Line 11. Spouse or common-law partner amount. Base amount."
+        },
+        {
+          "raw": "21,440.00",
+          "label": "Line 14. Amount for an eligible dependant. Base amount."
+        },
+        {
+          "raw": "3%",
+          "label": "Line 45. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "10.5%",
+          "label": "Line 52. Saskatchewan non-refundable tax credit rate."
+        }
+      ]
+    },
+    "YT": {
+      "form": "5011-C",
+      "sourceFile": "5011-c-fill-25e.pdf",
+      "sourceSha256": "b5e7172819e2d4aac2bdacab7042b9cd4065fa9b43d3cf2dfb695ad0b7bba6d0",
+      "bands": [
+        {
+          "lowerBoundCents": "0",
+          "lowerBoundDisplay": "$0",
+          "rate": {
+            "num": "8",
+            "den": "125",
+            "display": "6.4%"
+          },
+          "printedCumulativeTax": "0.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "5737500",
+          "lowerBoundDisplay": "$57,375",
+          "rate": {
+            "num": "9",
+            "den": "100",
+            "display": "9%"
+          },
+          "printedCumulativeTax": "3,672.00",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "11475000",
+          "lowerBoundDisplay": "$114,750",
+          "rate": {
+            "num": "109",
+            "den": "1000",
+            "display": "10.9%"
+          },
+          "printedCumulativeTax": "8,835.75",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "17788200",
+          "lowerBoundDisplay": "$177,882",
+          "rate": {
+            "num": "16",
+            "den": "125",
+            "display": "12.8%"
+          },
+          "printedCumulativeTax": "15,717.14",
+          "cumulativeReconciles": true
+        },
+        {
+          "lowerBoundCents": "50000000",
+          "lowerBoundDisplay": "$500,000",
+          "rate": {
+            "num": "3",
+            "den": "20",
+            "display": "15%"
+          },
+          "printedCumulativeTax": "56,948.24",
+          "cumulativeReconciles": true
+        }
+      ],
+      "otherPreFilledConstants": [
+        {
+          "raw": "3%",
+          "label": "Line 37. Medical expenses. Applicable rate."
+        },
+        {
+          "raw": "6.4%",
+          "label": "Line 44. Yukon non-refundable tax credit rate."
+        }
+      ]
+    }
+  }
+}
