@@ -109,11 +109,18 @@ export const taxableIncomeRules: Rule[] = [
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
-    // Zero, not a refusal: no fact in the catalogue can produce a Division C
-    // amount, so there is nothing a taxpayer could enter that this silently
-    // drops. When a Division C fact is added, this becomes a real computation
-    // and the omission stops being safe.
-    formula: { kind: "money", cents: "0" },
+    // No longer zero. Net capital losses of other years (s. 111(1)(b)) landed
+    // 2026-08-01 and are a Division C deduction — they reduce TAXABLE income,
+    // not net income, which is why they belong here and not in
+    // `total_deductions`.
+    //
+    // Still absent from this total, and each still needing its own fact: the
+    // lifetime capital gains exemption (s. 110.6), the s. 110(1)(d) security
+    // options deduction, and the northern residents deduction (s. 110.7).
+    formula: {
+      kind: "add",
+      args: [rule("ca.federal.net_capital_losses")],
+    },
   },
   {
     id: "ca.federal.taxable_income",

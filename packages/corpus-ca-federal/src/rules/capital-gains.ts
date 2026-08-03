@@ -7,26 +7,33 @@
  * consolidation this corpus pins (current to 2026-06-14). CRA's Schedule 3
  * (5000-S3, line 23) independently prints the rate as 50%.
  *
- * SCOPE — v1 models GAINS ONLY, from the `capitalGains` fact, which holds the
- * Schedule 3 total before the inclusion rate. Everything on the loss side is
- * deliberately NOT modelled and fails loud rather than being treated as zero:
+ * LOSSES LANDED 2026-08-01. The file modelled gains only until then, and
+ * refused on the loss side rather than treat it as zero. Now modelled:
  *
- *   - allowable capital losses and the s. 3(b) netting of gains against losses
- *   - net capital losses of other years (s. 111(1)(b))
- *   - allowable business investment losses (s. 38(c))
- *   - the lifetime capital gains exemption (s. 110.6)
- *   - listed personal property (s. 41) and its separate netting rule
+ *   - allowable capital losses, 1/2 of the loss (s. 38(b))
+ *   - the s. 3(b) netting of gains against losses, FLOORED AT NIL
+ *   - net capital losses of other years (s. 111(1)(b)), as a Division C
+ *     deduction capped by s. 111(1.1) at the year's net taxable capital gains
  *
- * A taxpayer with losses would get a WRONG answer from a gains-only model, so
- * `ca.federal.net_capital_losses` exists purely to refuse. It is not wired
- * into the income chain — a rule that always throws would make every return
- * unanswerable. It is reachable for anyone who asks for it directly, and it
- * documents the boundary. Wiring loss handling in is a later milestone.
+ * The floor is the property that matters. An excess of losses over gains does
+ * NOT reduce employment or business income — it becomes a net capital loss
+ * usable only against capital gains of other years. A "gains minus losses"
+ * model would silently shelter salary behind a stock loss.
+ *
+ * STILL REFUSING, conditionally: allowable business investment losses. An ABIL
+ * has two effects — s. 3(b)(ii) removes it from the netting, and s. 3(d) then
+ * allows it against income from any source — and this corpus can model only
+ * the first. Modelling half would remove the ABIL from the netting without
+ * deducting it anywhere, overstating income.
+ *
+ * Still out of scope: the lifetime capital gains exemption (s. 110.6) and
+ * listed personal property (s. 41), which has its own netting rule.
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
+const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 
 export const capitalGainsRules: Rule[] = [
   {
@@ -57,29 +64,151 @@ export const capitalGainsRules: Rule[] = [
     },
   },
   {
-    id: "ca.federal.net_capital_losses",
+    id: "ca.federal.allowable_capital_losses",
     version: 1,
     jurisdiction: "ca.federal",
-    title: "Capital losses — NOT MODELLED in v1 (refuses)",
+    title: "Allowable capital losses — one half of capital losses (s. 38(b))",
     citation: {
-      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 3(b), 38(b)–(c), 111(1)(b)",
-      section: "ss. 3(b), 38(b)",
-      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), para. 38(b)",
+      section: "para. 38(b)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html",
       excerpt:
-        "…(b) determine the amount, if any, by which (i) the total of (A) all of the taxpayer's taxable capital gains for the year … exceeds (ii) the amount, if any, by which the taxpayer's allowable capital losses for the year … exceed the taxpayer's allowable business investment losses for the year",
+        "a taxpayer's allowable capital loss for a taxation year from the disposition of any property is 1/2 of the taxpayer's capital loss for the year from the disposition of that property",
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
+    // The mirror of s. 38(a). The `capitalLosses` fact is entered POSITIVE and
+    // this rule keeps it positive — it is subtracted where the statute says to
+    // subtract it, never added as a negative.
     formula: {
-      kind: "unsupported",
-      authority: {
-        url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
-        cite: "ITA ss. 3(b), 38(b)-(c), 111(1)(b), 110.6, 41",
-        needed:
-          "Rules for the s. 3(b) netting of gains against allowable capital losses, net capital losses of other years, allowable business investment losses, the lifetime capital gains exemption and listed personal property. Statute in hand; code unwritten.",
+      kind: "mulRate",
+      base: fact("capitalLosses"),
+      rate: { num: "1", den: "2" },
+      round: "half-up",
+    },
+  },
+  {
+    id: "ca.federal.net_taxable_capital_gains",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Net taxable capital gains (s. 3(b), line 12700)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), para. 3(b)",
+      section: "para. 3(b)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
+      excerpt:
+        "determine the amount, if any, by which (i) the total of (A) all of the taxpayer's taxable capital gains for the year from dispositions of property other than listed personal property, and (B) the taxpayer's taxable net gain for the year from dispositions of listed personal property, exceeds (ii) the amount, if any, by which the taxpayer's allowable capital losses for the year from dispositions of property other than listed personal property exceed the taxpayer's allowable business investment losses for the year",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // THE STRUCTURE MATTERS, and it is easy to flatten into something wrong.
+    // s. 3(b) is "the amount, if any, by which (i) exceeds (ii)" — so the
+    // result FLOORS AT NIL. An excess of losses over gains does not reduce
+    // employment or business income; it becomes a net capital loss under
+    // s. 111(1)(b), usable only against capital gains of other years. That is
+    // the single most important property here, and it is why a naive
+    // "gains minus losses" would be wrong.
+    //
+    // Element (ii) is itself a difference: allowable capital losses LESS
+    // allowable business investment losses. ABILs come out of the netting
+    // because s. 3(d) allows them against income from ANY source — see the
+    // ABIL guard below, which refuses rather than modelling half of that.
+    //
+    // Listed personal property (s. 41) has its own separate netting rule and
+    // no fact expresses it, so limb (i)(B) is nil.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: rule("ca.federal.taxable_capital_gains"),
+        right: {
+          kind: "max0",
+          arg: {
+            kind: "sub",
+            left: rule("ca.federal.allowable_capital_losses"),
+            right: {
+              kind: "mulRate",
+              base: fact("businessInvestmentLosses"),
+              rate: { num: "1", den: "2" },
+              round: "half-up",
+            },
+          },
+        },
       },
-      reason:
-        "Capital losses are not modelled in v1. The corpus computes taxable capital gains from the `capitalGains` fact only (s. 38(a)); it does not implement the s. 3(b) netting of gains against allowable capital losses, net capital losses of other years (s. 111(1)(b)), allowable business investment losses (s. 38(c)), the lifetime capital gains exemption (s. 110.6), or listed personal property (s. 41). A return involving any of these cannot be computed by this corpus.",
+    },
+  },
+  {
+    id: "ca.federal.allowable_business_investment_loss",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Allowable business investment loss — REFUSES when claimed (s. 38(c), s. 3(d))",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), paras. 38(c), 39(1)(c), 3(d)",
+      section: "paras. 38(c), 3(d)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html",
+      excerpt:
+        "a taxpayer's allowable business investment loss for a taxation year from the disposition of any property is 1/2 of the taxpayer's business investment loss for the year from the disposition of that property",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // An ABIL has TWO effects and this corpus can only model one of them.
+    // s. 3(b)(ii) removes it from the capital-loss netting — which the rule
+    // above does — precisely BECAUSE s. 3(d) then allows it against income
+    // from any source. Modelling only the first half would remove the ABIL
+    // from the netting and never deduct it anywhere, overstating income.
+    //
+    // s. 3(d) needs a loss chain this corpus does not have, so a return
+    // claiming an ABIL refuses. Conditional: nil when none is claimed.
+    formula: {
+      kind: "if",
+      cond: {
+        kind: "cmp",
+        op: "gt",
+        left: fact("businessInvestmentLosses"),
+        right: { kind: "money", cents: "0" },
+      },
+      then: {
+        kind: "unsupported",
+        authority: {
+          url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
+          cite: "ITA paras. 3(d), 38(c), 39(1)(c); s. 111(1)(a)",
+          needed:
+            "An ABIL is deductible against income from ANY source under s. 3(d), not merely against capital gains. That needs the s. 3(d) loss chain — losses from an office, employment, business or property — which this corpus does not model. Until it does, an ABIL cannot be given its second effect and the return cannot be computed.",
+        },
+        reason:
+          "This return claims a business investment loss. An ABIL is half the loss (s. 38(c)) and has two distinct effects: s. 3(b)(ii) takes it OUT of the allowable capital losses netted against gains, and s. 3(d) then allows it against income from any source. This corpus models the first but not the second, so computing would remove the ABIL from the netting without ever deducting it — overstating income. Enter capital losses that are not business investment losses under `capitalLosses`, or wait for the s. 3(d) loss chain.",
+      },
+      else: { kind: "money", cents: "0" },
+    },
+  },
+  {
+    id: "ca.federal.net_capital_losses",
+    version: 2,
+    jurisdiction: "ca.federal",
+    title: "Net capital losses of other years (Division C, line 25300)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), paras. 111(1)(b), 111(1.1)(a)",
+      section: "paras. 111(1)(b), 111(1.1)(a)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-111.html",
+      excerpt:
+        "For the purpose of computing the taxable income of a taxpayer for a taxation year, there may be deducted such of the following amounts as are applicable … (b) net capital losses for taxation years preceding and the three taxation years immediately following the year",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // This REFUSED until 2026-08-01. It is a DIVISION C deduction — it reduces
+    // taxable income, not net income — and s. 111(1.1) caps it at the net
+    // taxable capital gains of the year, so a carried-forward loss can never
+    // create or deepen a loss against other income.
+    //
+    // The BALANCE is attested: the corpus holds one tax year and cannot verify
+    // that a claimed carryforward exists or that it has not been used already.
+    // The cap is enforced; the pool is taken on trust, and said so.
+    formula: {
+      kind: "min",
+      args: [
+        fact("netCapitalLossesOtherYears"),
+        rule("ca.federal.net_taxable_capital_gains"),
+      ],
     },
   },
 ];

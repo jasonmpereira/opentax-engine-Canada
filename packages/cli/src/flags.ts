@@ -223,6 +223,9 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   money("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion — sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  money("capitalLosses", "--capital-losses <dollars>", "capitalLosses", "capital losses before the 1/2 inclusion (Schedule 3), as a positive number"),
+  money("netCapitalLossesOtherYears", "--net-capital-losses-other-years <dollars>", "netCapitalLossesOtherYears", "net capital losses of other years claimed (line 25300)", G_DEDUCT),
+  money("businessInvestmentLosses", "--business-investment-losses <dollars>", "businessInvestmentLosses", "business investment losses before the 1/2 inclusion (s. 39(1)(c))"),
   {
     factId: "paidRegularEiBenefitsInPriorTenYears",
     option: "--no-prior-ei",

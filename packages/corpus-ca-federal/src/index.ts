@@ -16,10 +16,17 @@
  * Everything NOT modelled still FAILS LOUD, in one of two ways. A target with
  * no rule raises NoApplicableRule. A rule that exists but covers a provision
  * deliberately out of scope raises NotModeled from an `unsupported` node.
- * ONE refusal remains, down from four: CAPITAL LOSSES. s. 63(2), the EI
- * benefit repayment and the Schedule 8 shared ceiling were all rewired onto
- * asked facts on 2026-08-01. In every case the law was clear and the only
- * thing missing was an input.
+ * All four original refusals were closed on 2026-08-01 — s. 63(2), the EI
+ * benefit repayment, the Schedule 8 shared ceiling and capital losses. In
+ * every case the law was clear and the only thing missing was an input.
+ *
+ * ONE refusal remains, and it is a genuinely different kind: an ALLOWABLE
+ * BUSINESS INVESTMENT LOSS. That is not a missing fact but a missing CHAIN —
+ * s. 3(b)(ii) removes an ABIL from the capital-loss netting precisely because
+ * s. 3(d) allows it against income from any source, and this corpus does not
+ * model s. 3(d) losses. Adding a fact would not close it; modelling half
+ * would remove the ABIL from the netting and never deduct it, overstating
+ * income.
  *
  * EVERY refusal in this corpus carries a LINK to what would close it (Jason's
  * rule, 2026-08-01): a resolvable URL, what it points at, and what would have
@@ -72,7 +79,9 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  *                             (s. 56(1), s. 146(8)), s. 3(a)-(b) aggregation
  * rules/dividends.ts          gross-up — eligible 38% (s. 82(1)(b)(ii)(D)),
  *                             non-eligible 15% (s. 82(1)(b)(i)(B))
- * rules/capital-gains.ts      1/2 inclusion (s. 38(a)); losses REFUSE
+ * rules/capital-gains.ts      1/2 inclusion (s. 38(a)); s. 38(b) losses and
+ *                             the s. 3(b) netting, floored at nil; s. 111(1)(b)
+ *                             carryforward capped by s. 111(1.1). ABILs refuse.
  * rules/deductions.ts         RRSP (s. 146(5)), union dues (para. 8(1)(i));
  *                             child care (s. 63) refuses when claimed
  * rules/taxable-income.ts     net income (s. 3(c)), taxable income (s. 2(2))

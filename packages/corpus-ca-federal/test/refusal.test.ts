@@ -131,7 +131,16 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
     // now reconciles. See golden.test.ts.
     // s. 63 was here. Both (1) and (2) now compute: the s. 63(2) cap needed
     // only the number of qualifying weeks, which is asked as of 2026-08-01.
-    ["ca.federal.net_capital_losses", PENSIONER, /capital losses/i],
+    [
+      // Capital losses now compute. What still refuses is an ALLOWABLE
+      // BUSINESS INVESTMENT LOSS: s. 3(b)(ii) takes it out of the netting
+      // precisely because s. 3(d) allows it against income from any source,
+      // and this corpus has no s. 3(d) loss chain. Modelling half of that
+      // would remove the ABIL from the netting without deducting it anywhere.
+      "ca.federal.allowable_business_investment_loss",
+      { ...PENSIONER, businessInvestmentLosses: 5000 },
+      /business investment loss|s\. 3\(d\)/i,
+    ],
     // The Quebec abatement was here until 2026-08-01. It refused because FPFAA
     // (F-8) was not committed, so the 16.5% had no primary source behind it,
     // and because its s. 120(4) base needed the AMT minimum amount. Both are
@@ -157,11 +166,12 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
     // The shared-ceiling guard now reconciles rather than refusing, and yields
     // nil. It is retained as the marker for that class of error — if a future
     // change reintroduces per-source CPP ceilings, the guard goes back here.
-    expect(
-      (run(PENSIONER, "ca.federal.cpp_both_employment_and_self_employment").value as {
-        cents: bigint;
-      }).cents,
-    ).toBe(0n);
+    for (const target of [
+      "ca.federal.cpp_both_employment_and_self_employment",
+      "ca.federal.allowable_business_investment_loss",
+    ]) {
+      expect((run(PENSIONER, target).value as { cents: bigint }).cents).toBe(0n);
+    }
   });
 });
 

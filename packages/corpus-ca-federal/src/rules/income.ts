@@ -138,7 +138,9 @@ export const incomeRules: Rule[] = [
         rule("ca.federal.interest_income"),
         rule("ca.federal.taxable_dividends"),
         rule("ca.federal.pension_and_benefit_income"),
-        rule("ca.federal.taxable_capital_gains"),
+        // s. 3(b): taxable capital gains NET of allowable capital losses,
+        // floored at nil. Was the gross figure until 2026-08-01.
+        rule("ca.federal.net_taxable_capital_gains"),
       ],
     },
   },

@@ -170,10 +170,41 @@ describe("the boundaries of what is modelled", () => {
     expect(cents(facts, "ca.federal.taxable_income")).toBe(6000000n);
   });
 
-  it("refuses on capital losses rather than treating them as zero", () => {
-    const facts = { ...WHO, employmentIncome: 60000 };
-    expect(() => cents(facts, "ca.federal.net_capital_losses")).toThrow(
-      /capital losses|not modelled/i,
+  it("nets capital losses against gains, and FLOORS AT NIL — s. 3(b)", () => {
+    // The property that matters. An excess of losses over gains does NOT
+    // reduce employment income; it becomes a net capital loss usable only
+    // against capital gains of other years (s. 111(1)(b)).
+    const sheltered = { ...WHO, employmentIncome: 60000, capitalGains: 10000, capitalLosses: 40000 };
+    expect(cents(sheltered, "ca.federal.net_taxable_capital_gains")).toBe(0n);
+    // Salary is untouched: total income is the employment income alone.
+    expect(cents(sheltered, "ca.federal.total_income")).toBe(6000000n);
+
+    // Partial offset: 1/2 of 10,000 = 5,000 of gains less 1/2 of 4,000 = 2,000
+    // of losses leaves 3,000.
+    const partial = { ...WHO, employmentIncome: 60000, capitalGains: 10000, capitalLosses: 4000 };
+    expect(cents(partial, "ca.federal.net_taxable_capital_gains")).toBe(300000n);
+    expect(cents(partial, "ca.federal.total_income")).toBe(6300000n);
+  });
+
+  it("caps net capital losses of other years at the year's net taxable gains — s. 111(1.1)", () => {
+    // A carryforward cannot create or deepen a loss against other income.
+    const facts = {
+      ...WHO,
+      employmentIncome: 60000,
+      capitalGains: 10000,
+      netCapitalLossesOtherYears: 20000,
+    };
+    // net taxable gains = 5,000, so only 5,000 of the 20,000 claim is allowed
+    expect(cents(facts, "ca.federal.net_capital_losses")).toBe(500000n);
+    expect(cents(facts, "ca.federal.division_c_deductions")).toBe(500000n);
+    // taxable income = 65,000 net income − 5,000 Division C
+    expect(cents(facts, "ca.federal.taxable_income")).toBe(6000000n);
+  });
+
+  it("refuses on a business investment loss — s. 3(d) is not modelled", () => {
+    const abil = { ...WHO, employmentIncome: 60000, businessInvestmentLosses: 5000 };
+    expect(() => cents(abil, "ca.federal.allowable_business_investment_loss")).toThrow(
+      /business investment loss|s\. 3\(d\)/i,
     );
   });
 

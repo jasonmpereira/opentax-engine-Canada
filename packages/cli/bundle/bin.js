@@ -3776,8 +3776,8 @@ function sha256Hex(input) {
 function hashOf(value) {
   return `sha256:${sha256Hex(canonical(value))}`;
 }
-function ruleHash(rule15) {
-  return hashOf(rule15);
+function ruleHash(rule16) {
+  return hashOf(rule16);
 }
 function merkleRoot(rules2, facts2 = []) {
   const ordered = [...rules2].sort((a, b) => a.id.localeCompare(b.id) || a.version - b.version);
@@ -3926,36 +3926,36 @@ function loadCorpus(input) {
     }
   }
   const seenVersions = /* @__PURE__ */ new Set();
-  for (const rule15 of input.rules) {
-    const key = `${rule15.id}@${rule15.version}`;
+  for (const rule16 of input.rules) {
+    const key = `${rule16.id}@${rule16.version}`;
     if (seenVersions.has(key))
       issues.push(`duplicate rule version "${key}"`);
     seenVersions.add(key);
-    if (!ISO_DATE.test(rule15.effectiveFrom)) {
-      issues.push(`rule "${key}": invalid effectiveFrom "${rule15.effectiveFrom}"`);
+    if (!ISO_DATE.test(rule16.effectiveFrom)) {
+      issues.push(`rule "${key}": invalid effectiveFrom "${rule16.effectiveFrom}"`);
     }
-    if (rule15.effectiveTo !== void 0) {
-      if (!ISO_DATE.test(rule15.effectiveTo)) {
-        issues.push(`rule "${key}": invalid effectiveTo "${rule15.effectiveTo}"`);
-      } else if (rule15.effectiveTo <= rule15.effectiveFrom) {
+    if (rule16.effectiveTo !== void 0) {
+      if (!ISO_DATE.test(rule16.effectiveTo)) {
+        issues.push(`rule "${key}": invalid effectiveTo "${rule16.effectiveTo}"`);
+      } else if (rule16.effectiveTo <= rule16.effectiveFrom) {
         issues.push(`rule "${key}": empty validity window`);
       }
     }
-    const list = byId.get(rule15.id) ?? [];
-    list.push(rule15);
-    byId.set(rule15.id, list);
-    if (rule15.overrides) {
-      const list2 = overriders.get(rule15.overrides.ruleId) ?? [];
-      list2.push(rule15);
-      overriders.set(rule15.overrides.ruleId, list2);
-      if (rule15.overrides.priority <= 0) {
+    const list = byId.get(rule16.id) ?? [];
+    list.push(rule16);
+    byId.set(rule16.id, list);
+    if (rule16.overrides) {
+      const list2 = overriders.get(rule16.overrides.ruleId) ?? [];
+      list2.push(rule16);
+      overriders.set(rule16.overrides.ruleId, list2);
+      if (rule16.overrides.priority <= 0) {
         issues.push(`rule "${key}": override priority must be > 0 (base rule has implicit priority 0)`);
       }
-      if (!rule15.applicability) {
+      if (!rule16.applicability) {
         issues.push(`rule "${key}": an override must declare an applicability guard`);
       }
     }
-    validateExpressions(rule15, byIdRefChecker(input), factById, issues);
+    validateExpressions(rule16, byIdRefChecker(input), factById, issues);
   }
   for (const [id, versions] of byId) {
     const sorted = [...versions].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
@@ -3975,23 +3975,23 @@ function loadCorpus(input) {
     }
     const targetType = targets[0].output.type;
     const prios = /* @__PURE__ */ new Map();
-    for (const rule15 of list) {
-      if (rule15.output.type !== targetType) {
-        issues.push(`rule "${rule15.id}" overrides "${targetId}" but output type ${rule15.output.type} != ${targetType}`);
+    for (const rule16 of list) {
+      if (rule16.output.type !== targetType) {
+        issues.push(`rule "${rule16.id}" overrides "${targetId}" but output type ${rule16.output.type} != ${targetType}`);
       }
-      const p = rule15.overrides.priority;
+      const p = rule16.overrides.priority;
       const existing = prios.get(p);
-      if (existing !== void 0 && existing !== rule15.id) {
-        issues.push(`rules "${existing}" and "${rule15.id}" both override "${targetId}" at priority ${p}`);
+      if (existing !== void 0 && existing !== rule16.id) {
+        issues.push(`rules "${existing}" and "${rule16.id}" both override "${targetId}" at priority ${p}`);
       }
-      prios.set(p, rule15.id);
+      prios.set(p, rule16.id);
     }
   }
   if (issues.length > 0)
     throw new CorpusValidationError(issues);
   const ruleHashes = /* @__PURE__ */ new Map();
-  for (const rule15 of input.rules) {
-    ruleHashes.set(`${rule15.id}@${rule15.version}`, ruleHash(rule15));
+  for (const rule16 of input.rules) {
+    ruleHashes.set(`${rule16.id}@${rule16.version}`, ruleHash(rule16));
   }
   return {
     name: input.name,
@@ -4008,11 +4008,11 @@ function loadCorpus(input) {
 function byIdRefChecker(input) {
   return new Set(input.rules.map((r) => r.id));
 }
-function validateExpressions(rule15, knownRuleIds, factById, issues) {
-  const key = `${rule15.id}@${rule15.version}`;
-  const exprs = [rule15.formula];
-  if (rule15.applicability)
-    exprs.push(rule15.applicability);
+function validateExpressions(rule16, knownRuleIds, factById, issues) {
+  const key = `${rule16.id}@${rule16.version}`;
+  const exprs = [rule16.formula];
+  if (rule16.applicability)
+    exprs.push(rule16.applicability);
   for (const root of exprs) {
     walkExpr(root, (e) => {
       switch (e.kind) {
@@ -4036,7 +4036,7 @@ function validateExpressions(rule15, knownRuleIds, factById, issues) {
           }
           break;
         case "param":
-          if (!rule15.parameters || !(e.name in rule15.parameters)) {
+          if (!rule16.parameters || !(e.name in rule16.parameters)) {
             issues.push(`rule "${key}" references unknown parameter "${e.name}"`);
           }
           break;
@@ -4261,15 +4261,15 @@ function evalRule(ruleId, ctx) {
     ctx.visiting.pop();
   }
 }
-function candidateEntry(rule15, applicable) {
+function candidateEntry(rule16, applicable) {
   return {
-    ruleId: rule15.id,
-    version: rule15.version,
-    priority: rule15.overrides?.priority ?? 0,
+    ruleId: rule16.id,
+    version: rule16.version,
+    priority: rule16.overrides?.priority ?? 0,
     applicable
   };
 }
-function evalExpr(expr, rule15, ctx, children) {
+function evalExpr(expr, rule16, ctx, children) {
   switch (expr.kind) {
     case "money":
       return { type: "money", cents: parseCents(expr.cents) };
@@ -4288,29 +4288,29 @@ function evalExpr(expr, rule15, ctx, children) {
       return value;
     }
     case "param": {
-      const param = rule15.parameters?.[expr.name];
+      const param = rule16.parameters?.[expr.name];
       if (!param) {
-        throw new EngineError(`rule "${rule15.id}" has no parameter "${expr.name}"`);
+        throw new EngineError(`rule "${rule16.id}" has no parameter "${expr.name}"`);
       }
       return valueFromJSON({ type: param.type, value: param.value });
     }
     case "add": {
-      const vals = evalAll(expr.args, rule15, ctx, children);
+      const vals = evalAll(expr.args, rule16, ctx, children);
       if (vals === POISON)
         return POISON;
-      return numericFold(vals, rule15, "add", (acc, v) => acc + v);
+      return numericFold(vals, rule16, "add", (acc, v) => acc + v);
     }
     case "sub": {
-      const vals = evalAll([expr.left, expr.right], rule15, ctx, children);
+      const vals = evalAll([expr.left, expr.right], rule16, ctx, children);
       if (vals === POISON)
         return POISON;
-      return numericFold(vals, rule15, "sub", (acc, v) => acc - v);
+      return numericFold(vals, rule16, "sub", (acc, v) => acc - v);
     }
     case "mulRate": {
-      const base = evalExpr(expr.base, rule15, ctx, children);
+      const base = evalExpr(expr.base, rule16, ctx, children);
       if (base === POISON)
         return POISON;
-      expectType(base, "money", rule15, "mulRate.base");
+      expectType(base, "money", rule16, "mulRate.base");
       const rate = {
         num: parseInt_(expr.rate.num),
         den: parseInt_(expr.rate.den)
@@ -4321,12 +4321,12 @@ function evalExpr(expr, rule15, ctx, children) {
       };
     }
     case "mulInt": {
-      const vals = evalAll([expr.base, expr.count], rule15, ctx, children);
+      const vals = evalAll([expr.base, expr.count], rule16, ctx, children);
       if (vals === POISON)
         return POISON;
       const [base, count] = vals;
-      expectType(base, "money", rule15, "mulInt.base");
-      expectType(count, "int", rule15, "mulInt.count");
+      expectType(base, "money", rule16, "mulInt.base");
+      expectType(count, "int", rule16, "mulInt.count");
       return {
         type: "money",
         cents: base.cents * count.value
@@ -4334,79 +4334,79 @@ function evalExpr(expr, rule15, ctx, children) {
     }
     case "min":
     case "max": {
-      const vals = evalAll(expr.args, rule15, ctx, children);
+      const vals = evalAll(expr.args, rule16, ctx, children);
       if (vals === POISON)
         return POISON;
       const pick2 = expr.kind === "min" ? (a, b) => b < a ? b : a : (a, b) => b > a ? b : a;
-      return numericFold(vals, rule15, expr.kind, pick2);
+      return numericFold(vals, rule16, expr.kind, pick2);
     }
     case "max0": {
-      const v = evalExpr(expr.arg, rule15, ctx, children);
+      const v = evalExpr(expr.arg, rule16, ctx, children);
       if (v === POISON)
         return POISON;
-      expectType(v, "money", rule15, "max0");
+      expectType(v, "money", rule16, "max0");
       return { type: "money", cents: max0(v.cents) };
     }
     case "clamp": {
-      const vals = evalAll([expr.value, expr.lo, expr.hi], rule15, ctx, children);
+      const vals = evalAll([expr.value, expr.lo, expr.hi], rule16, ctx, children);
       if (vals === POISON)
         return POISON;
       const [v, lo, hi] = vals.map((x) => {
-        expectType(x, "money", rule15, "clamp");
+        expectType(x, "money", rule16, "clamp");
         return x.cents;
       });
       const clamped = v < lo ? lo : v > hi ? hi : v;
       return { type: "money", cents: clamped };
     }
     case "roundToDollar": {
-      const v = evalExpr(expr.value, rule15, ctx, children);
+      const v = evalExpr(expr.value, rule16, ctx, children);
       if (v === POISON)
         return POISON;
-      expectType(v, "money", rule15, "roundToDollar");
+      expectType(v, "money", rule16, "roundToDollar");
       return {
         type: "money",
         cents: roundToDollar(v.cents, expr.mode)
       };
     }
     case "mulDiv": {
-      const vals = evalAll([expr.a, expr.b, expr.c], rule15, ctx, children);
+      const vals = evalAll([expr.a, expr.b, expr.c], rule16, ctx, children);
       if (vals === POISON)
         return POISON;
       const [a, b, c7] = vals.map((x) => {
-        expectType(x, "money", rule15, "mulDiv");
+        expectType(x, "money", rule16, "mulDiv");
         return x.cents;
       });
       if (c7 === 0n) {
-        throw new EngineError(`rule "${rule15.id}": mulDiv division by zero`);
+        throw new EngineError(`rule "${rule16.id}": mulDiv division by zero`);
       }
       return { type: "money", cents: divRound(a * b, c7, expr.round) };
     }
     case "unsupported":
-      throw new NotModeledError(rule15.id, expr.reason, expr.authority);
+      throw new NotModeledError(rule16.id, expr.reason, expr.authority);
     case "stepUnits": {
-      const v = evalExpr(expr.value, rule15, ctx, children);
+      const v = evalExpr(expr.value, rule16, ctx, children);
       if (v === POISON)
         return POISON;
-      expectType(v, "money", rule15, "stepUnits");
+      expectType(v, "money", rule16, "stepUnits");
       return {
         type: "int",
         value: stepUnits(v.cents, parseCents(expr.unitCents), expr.mode)
       };
     }
     case "cmp": {
-      const vals = evalAll([expr.left, expr.right], rule15, ctx, children);
+      const vals = evalAll([expr.left, expr.right], rule16, ctx, children);
       if (vals === POISON)
         return POISON;
       const [l, r] = vals;
       if (l.type !== r.type) {
-        throw new EngineError(`rule "${rule15.id}": cmp between ${l.type} and ${r.type}`);
+        throw new EngineError(`rule "${rule16.id}": cmp between ${l.type} and ${r.type}`);
       }
       if (expr.op === "eq" || expr.op === "ne") {
         const eq = canonicalScalar(l) === canonicalScalar(r);
         return { type: "bool", value: expr.op === "eq" ? eq : !eq };
       }
-      const ln = numericOf(l, rule15, "cmp");
-      const rn = numericOf(r, rule15, "cmp");
+      const ln = numericOf(l, rule16, "cmp");
+      const rn = numericOf(r, rule16, "cmp");
       const result = expr.op === "lt" ? ln < rn : expr.op === "le" ? ln <= rn : expr.op === "gt" ? ln > rn : ln >= rn;
       return { type: "bool", value: result };
     }
@@ -4415,12 +4415,12 @@ function evalExpr(expr, rule15, ctx, children) {
       const decider = expr.kind === "and" ? false : true;
       let sawPoison = false;
       for (const arg of expr.args) {
-        const v = evalExpr(arg, rule15, ctx, children);
+        const v = evalExpr(arg, rule16, ctx, children);
         if (v === POISON) {
           sawPoison = true;
           continue;
         }
-        expectType(v, "bool", rule15, expr.kind);
+        expectType(v, "bool", rule16, expr.kind);
         if (v.value === decider) {
           return { type: "bool", value: decider };
         }
@@ -4430,24 +4430,24 @@ function evalExpr(expr, rule15, ctx, children) {
       return { type: "bool", value: !decider };
     }
     case "not": {
-      const v = evalExpr(expr.arg, rule15, ctx, children);
+      const v = evalExpr(expr.arg, rule16, ctx, children);
       if (v === POISON)
         return POISON;
-      expectType(v, "bool", rule15, "not");
+      expectType(v, "bool", rule16, "not");
       return { type: "bool", value: !v.value };
     }
     case "if": {
-      const cond = evalExpr(expr.cond, rule15, ctx, children);
+      const cond = evalExpr(expr.cond, rule16, ctx, children);
       if (cond === POISON)
         return POISON;
-      expectType(cond, "bool", rule15, "if.cond");
-      return evalExpr(cond.value ? expr.then : expr.else, rule15, ctx, children);
+      expectType(cond, "bool", rule16, "if.cond");
+      return evalExpr(cond.value ? expr.then : expr.else, rule16, ctx, children);
     }
     case "brackets": {
-      const base = evalExpr(expr.base, rule15, ctx, children);
+      const base = evalExpr(expr.base, rule16, ctx, children);
       if (base === POISON)
         return POISON;
-      expectType(base, "money", rule15, "brackets.base");
+      expectType(base, "money", rule16, "brackets.base");
       const amount = base.cents;
       const exact = expr.accumulate === "exact";
       let tax = 0n;
@@ -4478,17 +4478,17 @@ function evalExpr(expr, rule15, ctx, children) {
       return { type: "money", cents: tax };
     }
     case "match": {
-      const on = evalExpr(expr.on, rule15, ctx, children);
+      const on = evalExpr(expr.on, rule16, ctx, children);
       if (on === POISON)
         return POISON;
-      expectType(on, "enum", rule15, "match.on");
+      expectType(on, "enum", rule16, "match.on");
       const tag = on.value;
       const found = expr.cases.find((c7) => c7.when === tag);
       if (found)
-        return evalExpr(found.value, rule15, ctx, children);
+        return evalExpr(found.value, rule16, ctx, children);
       if (expr.else)
-        return evalExpr(expr.else, rule15, ctx, children);
-      throw new UnhandledEnumCaseError(rule15.id, tag);
+        return evalExpr(expr.else, rule16, ctx, children);
+      throw new UnhandledEnumCaseError(rule16.id, tag);
     }
   }
 }
@@ -4529,11 +4529,11 @@ function resolveFact(factId, ctx, children) {
     children.push(node);
   return ctx.facts.get(factId);
 }
-function evalAll(exprs, rule15, ctx, children) {
+function evalAll(exprs, rule16, ctx, children) {
   const out = [];
   let poisoned = false;
   for (const e of exprs) {
-    const v = evalExpr(e, rule15, ctx, children);
+    const v = evalExpr(e, rule16, ctx, children);
     if (v === POISON)
       poisoned = true;
     else
@@ -4541,28 +4541,28 @@ function evalAll(exprs, rule15, ctx, children) {
   }
   return poisoned ? POISON : out;
 }
-function numericFold(vals, rule15, op, fold) {
+function numericFold(vals, rule16, op, fold) {
   if (vals.length === 0)
-    throw new EngineError(`rule "${rule15.id}": empty ${op}`);
+    throw new EngineError(`rule "${rule16.id}": empty ${op}`);
   const type = vals[0].type;
   if (type !== "money" && type !== "int") {
-    throw new EngineError(`rule "${rule15.id}": ${op} over ${type}`);
+    throw new EngineError(`rule "${rule16.id}": ${op} over ${type}`);
   }
-  let acc = numericOf(vals[0], rule15, op);
+  let acc = numericOf(vals[0], rule16, op);
   for (const v of vals.slice(1)) {
     if (v.type !== type) {
-      throw new EngineError(`rule "${rule15.id}": ${op} mixes ${type} and ${v.type}`);
+      throw new EngineError(`rule "${rule16.id}": ${op} mixes ${type} and ${v.type}`);
     }
-    acc = fold(acc, numericOf(v, rule15, op));
+    acc = fold(acc, numericOf(v, rule16, op));
   }
   return type === "money" ? { type: "money", cents: acc } : { type: "int", value: acc };
 }
-function numericOf(v, rule15, op) {
+function numericOf(v, rule16, op) {
   if (v.type === "money")
     return v.cents;
   if (v.type === "int")
     return v.value;
-  throw new EngineError(`rule "${rule15.id}": ${op} expects money|int, got ${v.type}`);
+  throw new EngineError(`rule "${rule16.id}": ${op} expects money|int, got ${v.type}`);
 }
 function canonicalScalar(v) {
   switch (v.type) {
@@ -4576,9 +4576,9 @@ function canonicalScalar(v) {
       return `e:${v.value}`;
   }
 }
-function expectType(v, type, rule15, where) {
+function expectType(v, type, rule16, where) {
   if (v.type !== type) {
-    throw new EngineError(`rule "${rule15.id}": ${where} expects ${type}, got ${v.type}`);
+    throw new EngineError(`rule "${rule16.id}": ${where} expects ${type}, got ${v.type}`);
   }
 }
 function coerceFacts(corpus, plain) {
@@ -5117,6 +5117,37 @@ var facts = [
       rationale: "Assumed no special benefits absent contrary input \u2014 the conservative direction, since special benefits REDUCE the repayment base"
     }
   },
+  // ---- capital losses (s. 38(b)-(c), s. 3(b), s. 111(1)(b)) ----
+  {
+    id: "capitalLosses",
+    type: "money",
+    min: "0",
+    description: "Capital losses realized in the year BEFORE the inclusion rate (Schedule 3), in dollars, entered as a POSITIVE number. ITA s. 38(b) makes the allowable capital loss 1/2 of the capital loss, mirroring s. 38(a) on the gain side. Under s. 3(b) allowable capital losses are netted against taxable capital gains of the SAME year and against nothing else \u2014 they do not reduce employment or business income. Any excess becomes a net capital loss under s. 111(1)(b), deductible only against capital gains of other years.",
+    default: {
+      value: "0",
+      rationale: "Assumed no capital losses absent contrary input"
+    }
+  },
+  {
+    id: "netCapitalLossesOtherYears",
+    type: "money",
+    min: "0",
+    description: "Net capital losses of OTHER years claimed this year (T1 line 25300), in dollars, entered as a positive number. ITA s. 111(1)(b) allows net capital losses of any preceding year and the three following years to be deducted in computing taxable income, and s. 111(1.1) limits the deduction to the net taxable capital gains of the year \u2014 a net capital loss cannot create or increase a loss against other income. The corpus does not track a loss balance across years, so the amount claimed is ATTESTED; the s. 111(1.1) cap is enforced.",
+    default: {
+      value: "0",
+      rationale: "Assumed no net capital losses carried from other years absent contrary input"
+    }
+  },
+  {
+    id: "businessInvestmentLosses",
+    type: "money",
+    min: "0",
+    description: "Business investment losses for the year BEFORE the inclusion rate (ITA s. 39(1)(c)), in dollars, entered as a positive number. s. 38(c) makes the allowable business investment loss 1/2 of it. An ABIL is treated differently from an ordinary capital loss and that difference is the reason this fact exists separately: s. 3(b)(ii) REMOVES ABILs from the allowable capital losses netted against gains, because s. 3(d) allows them against income from ANY source. Modelling that second limb needs the s. 3(d) loss chain, which this corpus does not have \u2014 so a return claiming an ABIL refuses rather than being netted as if it were an ordinary capital loss.",
+    default: {
+      value: "0",
+      rationale: "Assumed no business investment losses absent contrary input"
+    }
+  },
   {
     id: "paidRegularEiBenefitsInPriorTenYears",
     type: "bool",
@@ -5169,7 +5200,7 @@ var facts = [
 
 // ../corpus-ca-federal/dist/rules/amt.js
 var fact = (factId) => ({ kind: "fact", factId });
-var rule = (ruleId) => ({ kind: "rule", ruleId });
+var rule2 = (ruleId) => ({ kind: "rule", ruleId });
 var ITA = "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-127.5.html";
 var half = (arg) => ({
   kind: "mulRate",
@@ -5212,14 +5243,14 @@ var amtRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule("ca.federal.tax_before_credits"),
+        left: rule2("ca.federal.tax_before_credits"),
         right: {
           kind: "add",
           args: [
-            rule("ca.federal.non_refundable_credits"),
-            rule("ca.federal.donations_credit"),
-            rule("ca.federal.topup_tax_credit"),
-            rule("ca.federal.dividend_tax_credit")
+            rule2("ca.federal.non_refundable_credits"),
+            rule2("ca.federal.donations_credit"),
+            rule2("ca.federal.topup_tax_credit"),
+            rule2("ca.federal.dividend_tax_credit")
           ]
         }
       }
@@ -5242,20 +5273,20 @@ var amtRules = [
     formula: {
       kind: "add",
       args: [
-        rule("ca.federal.taxable_income"),
+        rule2("ca.federal.taxable_income"),
         // s. 127.52(1)(d)(i) — s. 38(a)'s "½" is read as "1/1". Expressed as
         // the difference between the whole gain and the half already in
         // taxable income, so it stays exact whatever rounding s. 38(a) applied.
         {
           kind: "sub",
           left: fact("capitalGains"),
-          right: rule("ca.federal.taxable_capital_gains")
+          right: rule2("ca.federal.taxable_capital_gains")
         },
         // s. 127.52(1)(j) — half of each restricted deduction comes back.
         // RRSP (s. 146(5)) is NOT in para. (j)'s list and stays fully deducted.
-        half(rule("ca.federal.union_and_professional_dues")),
-        half(rule("ca.federal.child_care_expenses")),
-        half(rule("ca.federal.cpp_self_employment_deduction")),
+        half(rule2("ca.federal.union_and_professional_dues")),
+        half(rule2("ca.federal.child_care_expenses")),
+        half(rule2("ca.federal.cpp_self_employment_deduction")),
         // s. 127.52(1)(f) — s. 82(1) read without para. (b) removes the
         // gross-up. Taking (grossed-up − actual) is the statute's own
         // subtraction and is EXACT; T691 lines 84-85 reach the same place with
@@ -5264,12 +5295,12 @@ var amtRules = [
         {
           kind: "sub",
           left: fact("eligibleDividends"),
-          right: rule("ca.federal.taxable_eligible_dividends")
+          right: rule2("ca.federal.taxable_eligible_dividends")
         },
         {
           kind: "sub",
           left: fact("nonEligibleDividends"),
-          right: rule("ca.federal.taxable_non_eligible_dividends")
+          right: rule2("ca.federal.taxable_non_eligible_dividends")
         }
       ]
     }
@@ -5304,10 +5335,10 @@ var amtRules = [
     formula: {
       kind: "add",
       args: [
-        half(rule("ca.federal.non_refundable_credits")),
+        half(rule2("ca.federal.non_refundable_credits")),
         {
           kind: "mulRate",
-          base: rule("ca.federal.donations_credit"),
+          base: rule2("ca.federal.donations_credit"),
           rate: { num: "4", den: "5" },
           round: "half-up"
         }
@@ -5350,14 +5381,14 @@ var amtRules = [
             kind: "max0",
             arg: {
               kind: "sub",
-              left: rule("ca.federal.amt_adjusted_taxable_income"),
+              left: rule2("ca.federal.amt_adjusted_taxable_income"),
               right: { kind: "param", name: "exemption" }
             }
           },
           rate: { num: "41", den: "200" },
           round: "half-up"
         },
-        right: rule("ca.federal.amt_basic_minimum_tax_credit")
+        right: rule2("ca.federal.amt_basic_minimum_tax_credit")
       }
     }
   },
@@ -5392,8 +5423,8 @@ var amtRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule("ca.federal.amt_minimum_amount"),
-        right: rule("ca.federal.basic_federal_tax")
+        left: rule2("ca.federal.amt_minimum_amount"),
+        right: rule2("ca.federal.basic_federal_tax")
       }
     }
   },
@@ -5430,7 +5461,7 @@ var amtRules = [
     // already satisfies "read without reference to" them.
     formula: {
       kind: "max",
-      args: [rule("ca.federal.basic_federal_tax"), rule("ca.federal.amt_minimum_amount")]
+      args: [rule2("ca.federal.basic_federal_tax"), rule2("ca.federal.amt_minimum_amount")]
     }
   }
 ];
@@ -5465,33 +5496,152 @@ var capitalGainsRules = [
     }
   },
   {
-    id: "ca.federal.net_capital_losses",
+    id: "ca.federal.allowable_capital_losses",
     version: 1,
     jurisdiction: "ca.federal",
-    title: "Capital losses \u2014 NOT MODELLED in v1 (refuses)",
+    title: "Allowable capital losses \u2014 one half of capital losses (s. 38(b))",
     citation: {
-      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 3(b), 38(b)\u2013(c), 111(1)(b)",
-      section: "ss. 3(b), 38(b)",
-      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
-      excerpt: "\u2026(b) determine the amount, if any, by which (i) the total of (A) all of the taxpayer's taxable capital gains for the year \u2026 exceeds (ii) the amount, if any, by which the taxpayer's allowable capital losses for the year \u2026 exceed the taxpayer's allowable business investment losses for the year"
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), para. 38(b)",
+      section: "para. 38(b)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html",
+      excerpt: "a taxpayer's allowable capital loss for a taxation year from the disposition of any property is 1/2 of the taxpayer's capital loss for the year from the disposition of that property"
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
+    // The mirror of s. 38(a). The `capitalLosses` fact is entered POSITIVE and
+    // this rule keeps it positive — it is subtracted where the statute says to
+    // subtract it, never added as a negative.
     formula: {
-      kind: "unsupported",
-      authority: {
-        url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
-        cite: "ITA ss. 3(b), 38(b)-(c), 111(1)(b), 110.6, 41",
-        needed: "Rules for the s. 3(b) netting of gains against allowable capital losses, net capital losses of other years, allowable business investment losses, the lifetime capital gains exemption and listed personal property. Statute in hand; code unwritten."
+      kind: "mulRate",
+      base: fact2("capitalLosses"),
+      rate: { num: "1", den: "2" },
+      round: "half-up"
+    }
+  },
+  {
+    id: "ca.federal.net_taxable_capital_gains",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Net taxable capital gains (s. 3(b), line 12700)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), para. 3(b)",
+      section: "para. 3(b)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
+      excerpt: "determine the amount, if any, by which (i) the total of (A) all of the taxpayer's taxable capital gains for the year from dispositions of property other than listed personal property, and (B) the taxpayer's taxable net gain for the year from dispositions of listed personal property, exceeds (ii) the amount, if any, by which the taxpayer's allowable capital losses for the year from dispositions of property other than listed personal property exceed the taxpayer's allowable business investment losses for the year"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // THE STRUCTURE MATTERS, and it is easy to flatten into something wrong.
+    // s. 3(b) is "the amount, if any, by which (i) exceeds (ii)" — so the
+    // result FLOORS AT NIL. An excess of losses over gains does not reduce
+    // employment or business income; it becomes a net capital loss under
+    // s. 111(1)(b), usable only against capital gains of other years. That is
+    // the single most important property here, and it is why a naive
+    // "gains minus losses" would be wrong.
+    //
+    // Element (ii) is itself a difference: allowable capital losses LESS
+    // allowable business investment losses. ABILs come out of the netting
+    // because s. 3(d) allows them against income from ANY source — see the
+    // ABIL guard below, which refuses rather than modelling half of that.
+    //
+    // Listed personal property (s. 41) has its own separate netting rule and
+    // no fact expresses it, so limb (i)(B) is nil.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: rule("ca.federal.taxable_capital_gains"),
+        right: {
+          kind: "max0",
+          arg: {
+            kind: "sub",
+            left: rule("ca.federal.allowable_capital_losses"),
+            right: {
+              kind: "mulRate",
+              base: fact2("businessInvestmentLosses"),
+              rate: { num: "1", den: "2" },
+              round: "half-up"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    id: "ca.federal.allowable_business_investment_loss",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Allowable business investment loss \u2014 REFUSES when claimed (s. 38(c), s. 3(d))",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), paras. 38(c), 39(1)(c), 3(d)",
+      section: "paras. 38(c), 3(d)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html",
+      excerpt: "a taxpayer's allowable business investment loss for a taxation year from the disposition of any property is 1/2 of the taxpayer's business investment loss for the year from the disposition of that property"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // An ABIL has TWO effects and this corpus can only model one of them.
+    // s. 3(b)(ii) removes it from the capital-loss netting — which the rule
+    // above does — precisely BECAUSE s. 3(d) then allows it against income
+    // from any source. Modelling only the first half would remove the ABIL
+    // from the netting and never deduct it anywhere, overstating income.
+    //
+    // s. 3(d) needs a loss chain this corpus does not have, so a return
+    // claiming an ABIL refuses. Conditional: nil when none is claimed.
+    formula: {
+      kind: "if",
+      cond: {
+        kind: "cmp",
+        op: "gt",
+        left: fact2("businessInvestmentLosses"),
+        right: { kind: "money", cents: "0" }
       },
-      reason: "Capital losses are not modelled in v1. The corpus computes taxable capital gains from the `capitalGains` fact only (s. 38(a)); it does not implement the s. 3(b) netting of gains against allowable capital losses, net capital losses of other years (s. 111(1)(b)), allowable business investment losses (s. 38(c)), the lifetime capital gains exemption (s. 110.6), or listed personal property (s. 41). A return involving any of these cannot be computed by this corpus."
+      then: {
+        kind: "unsupported",
+        authority: {
+          url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
+          cite: "ITA paras. 3(d), 38(c), 39(1)(c); s. 111(1)(a)",
+          needed: "An ABIL is deductible against income from ANY source under s. 3(d), not merely against capital gains. That needs the s. 3(d) loss chain \u2014 losses from an office, employment, business or property \u2014 which this corpus does not model. Until it does, an ABIL cannot be given its second effect and the return cannot be computed."
+        },
+        reason: "This return claims a business investment loss. An ABIL is half the loss (s. 38(c)) and has two distinct effects: s. 3(b)(ii) takes it OUT of the allowable capital losses netted against gains, and s. 3(d) then allows it against income from any source. This corpus models the first but not the second, so computing would remove the ABIL from the netting without ever deducting it \u2014 overstating income. Enter capital losses that are not business investment losses under `capitalLosses`, or wait for the s. 3(d) loss chain."
+      },
+      else: { kind: "money", cents: "0" }
+    }
+  },
+  {
+    id: "ca.federal.net_capital_losses",
+    version: 2,
+    jurisdiction: "ca.federal",
+    title: "Net capital losses of other years (Division C, line 25300)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), paras. 111(1)(b), 111(1.1)(a)",
+      section: "paras. 111(1)(b), 111(1.1)(a)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-111.html",
+      excerpt: "For the purpose of computing the taxable income of a taxpayer for a taxation year, there may be deducted such of the following amounts as are applicable \u2026 (b) net capital losses for taxation years preceding and the three taxation years immediately following the year"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // This REFUSED until 2026-08-01. It is a DIVISION C deduction — it reduces
+    // taxable income, not net income — and s. 111(1.1) caps it at the net
+    // taxable capital gains of the year, so a carried-forward loss can never
+    // create or deepen a loss against other income.
+    //
+    // The BALANCE is attested: the corpus holds one tax year and cannot verify
+    // that a claimed carryforward exists or that it has not been used already.
+    // The cap is enforced; the pool is taken on trust, and said so.
+    formula: {
+      kind: "min",
+      args: [
+        fact2("netCapitalLossesOtherYears"),
+        rule("ca.federal.net_taxable_capital_gains")
+      ]
     }
   }
 ];
 
 // ../corpus-ca-federal/dist/rules/cwb.js
 var fact3 = (factId) => ({ kind: "fact", factId });
-var rule2 = (ruleId) => ({ kind: "rule", ruleId });
+var rule3 = (ruleId) => ({ kind: "rule", ruleId });
 var money = (cents2) => ({ kind: "money", cents: cents2 });
 var CITE = {
   source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.7",
@@ -5547,7 +5697,7 @@ function schedule6Step(opts) {
 }
 function twoCatFormula(cfg, workingIncome) {
   const maximum = typeof cfg.maximum === "string" ? money(cfg.maximum) : pick(HAS_FAMILY, money(cfg.maximum.family), money(cfg.maximum.single));
-  const reductionExcess = excess(rule2("ca.federal.net_income"), pick(HAS_FAMILY, money(cfg.reductionBase.family), money(cfg.reductionBase.single)));
+  const reductionExcess = excess(rule3("ca.federal.net_income"), pick(HAS_FAMILY, money(cfg.reductionBase.family), money(cfg.reductionBase.single)));
   const reduction = "num" in cfg.reductionRate ? at(reductionExcess, cfg.reductionRate) : pick(HAS_FAMILY, at(reductionExcess, cfg.reductionRate.family), at(reductionExcess, cfg.reductionRate.single));
   return schedule6Step({
     incomeBase: money(cfg.incomeBase),
@@ -5665,7 +5815,7 @@ function qcBasicFormula(workingIncome) {
     incomeBase: qcPick(QC_BASIC.incomeBase, money),
     rate: rateTerm,
     maximum: qcPick(QC_BASIC.maximum, money),
-    reduction: at(excess(rule2("ca.federal.net_income"), qcPick(QC_BASIC.reductionBase, money)), QC_BASIC.reductionRate)
+    reduction: at(excess(rule3("ca.federal.net_income"), qcPick(QC_BASIC.reductionBase, money)), QC_BASIC.reductionRate)
   });
 }
 function qcDisabilityFormula(workingIncome) {
@@ -5675,10 +5825,10 @@ function qcDisabilityFormula(workingIncome) {
     // Line 32: 20% with an eligible spouse, 40% without.
     rate: pick(HAS_SPOUSE, at(gained, QC_DISABILITY.rateWithSpouse), at(gained, QC_DISABILITY.rateWithoutSpouse)),
     maximum: money(QC_DISABILITY.maximum),
-    reduction: at(excess(rule2("ca.federal.net_income"), qcPick(QC_DISABILITY.reductionBase, money)), QC_DISABILITY.reductionRate)
+    reduction: at(excess(rule3("ca.federal.net_income"), qcPick(QC_DISABILITY.reductionBase, money)), QC_DISABILITY.reductionRate)
   });
 }
-var WORKING_INCOME = rule2("ca.federal.cwb_working_income");
+var WORKING_INCOME = rule3("ca.federal.cwb_working_income");
 function jurisdictionRules(step, title, step2Excerpt, table, qcFormula) {
   const mk = (code, form, formula) => ({
     id: `ca.federal.cwb_${step}_${code.toLowerCase()}`,
@@ -5702,11 +5852,11 @@ var byProvince = (step) => ({
   kind: "match",
   on: fact3("province"),
   cases: [
-    { when: "AB", value: rule2(`ca.federal.cwb_${step}_ab`) },
-    { when: "NU", value: rule2(`ca.federal.cwb_${step}_nu`) },
-    { when: "QC", value: rule2(`ca.federal.cwb_${step}_qc`) }
+    { when: "AB", value: rule3(`ca.federal.cwb_${step}_ab`) },
+    { when: "NU", value: rule3(`ca.federal.cwb_${step}_nu`) },
+    { when: "QC", value: rule3(`ca.federal.cwb_${step}_qc`) }
   ],
-  else: rule2(`ca.federal.cwb_${step}_standard`)
+  else: rule3(`ca.federal.cwb_${step}_standard`)
 });
 var cwbRules = [
   {
@@ -5779,14 +5929,14 @@ var cwbRules = [
     output: { type: "money" },
     formula: {
       kind: "add",
-      args: [rule2("ca.federal.cwb_basic"), rule2("ca.federal.cwb_disability_supplement")]
+      args: [rule3("ca.federal.cwb_basic"), rule3("ca.federal.cwb_disability_supplement")]
     }
   }
 ];
 
 // ../corpus-ca-federal/dist/rules/cpp-self-employed.js
 var fact4 = (factId) => ({ kind: "fact", factId });
-var rule3 = (ruleId) => ({ kind: "rule", ruleId });
+var rule4 = (ruleId) => ({ kind: "rule", ruleId });
 var money2 = (cents2) => ({ kind: "money", cents: cents2 });
 var c = (dollars) => String(BigInt(dollars) * 100n);
 var CPP_CITE = {
@@ -5811,16 +5961,51 @@ var cppSelfEmployedRules = [
       ympe: { value: c(71300), type: "money" },
       basicExemption: { value: c(3500), type: "money" }
     },
-    // min(earnings, YMPE) − basic exemption, floored at nil. Caps at $67,800.
+    // THE CEILING IS SHARED, and this is Schedule 8 Part 5. The YMPE and the
+    // $3,500 basic exemption apply ONCE across all pensionable earnings, not
+    // once per source. So the self-employment portion is what remains of the
+    // ceiling after employment has used its part:
+    //
+    //   combined contributory   = max0( min(employment + self, YMPE) − 3,500 )
+    //   employment contributory = max0( min(employment,        YMPE) − 3,500 )
+    //   self-employment         = the difference
+    //
+    // With no pensionable employment earnings both subtrahends are nil and
+    // this reduces exactly to the previous formula, min(self, YMPE) − 3,500 —
+    // so the employment-only and self-employment-only cases are unchanged.
+    //
+    // This is what the shared-ceiling guard REFUSED over until 2026-08-01.
+    // Computing the self-employment path in isolation double-counted the
+    // ceiling and over-contributed.
     formula: {
-      kind: "max0",
-      arg: {
-        kind: "sub",
-        left: {
-          kind: "min",
-          args: [fact4("selfEmploymentIncome"), { kind: "param", name: "ympe" }]
-        },
-        right: { kind: "param", name: "basicExemption" }
+      kind: "sub",
+      left: {
+        kind: "max0",
+        arg: {
+          kind: "sub",
+          left: {
+            kind: "min",
+            args: [
+              {
+                kind: "add",
+                args: [fact4("pensionableEmploymentEarnings"), fact4("selfEmploymentIncome")]
+              },
+              { kind: "param", name: "ympe" }
+            ]
+          },
+          right: { kind: "param", name: "basicExemption" }
+        }
+      },
+      right: {
+        kind: "max0",
+        arg: {
+          kind: "sub",
+          left: {
+            kind: "min",
+            args: [fact4("pensionableEmploymentEarnings"), { kind: "param", name: "ympe" }]
+          },
+          right: { kind: "param", name: "basicExemption" }
+        }
       }
     }
   },
@@ -5840,16 +6025,40 @@ var cppSelfEmployedRules = [
       ympe: { value: c(71300), type: "money" },
       yampe: { value: c(81200), type: "money" }
     },
-    // Earnings between YMPE and YAMPE — the $9,900 second-additional band.
+    // Earnings between YMPE and YAMPE — the $9,900 second-additional band —
+    // and the SAME shared-ceiling treatment as the base band above. Employment
+    // earnings consume the band first; self-employment gets what is left.
+    // Reduces to min(self, YAMPE) − YMPE when there are no pensionable
+    // employment earnings.
     formula: {
-      kind: "max0",
-      arg: {
-        kind: "sub",
-        left: {
-          kind: "min",
-          args: [fact4("selfEmploymentIncome"), { kind: "param", name: "yampe" }]
-        },
-        right: { kind: "param", name: "ympe" }
+      kind: "sub",
+      left: {
+        kind: "max0",
+        arg: {
+          kind: "sub",
+          left: {
+            kind: "min",
+            args: [
+              {
+                kind: "add",
+                args: [fact4("pensionableEmploymentEarnings"), fact4("selfEmploymentIncome")]
+              },
+              { kind: "param", name: "yampe" }
+            ]
+          },
+          right: { kind: "param", name: "ympe" }
+        }
+      },
+      right: {
+        kind: "max0",
+        arg: {
+          kind: "sub",
+          left: {
+            kind: "min",
+            args: [fact4("pensionableEmploymentEarnings"), { kind: "param", name: "yampe" }]
+          },
+          right: { kind: "param", name: "ympe" }
+        }
       }
     }
   },
@@ -5868,7 +6077,7 @@ var cppSelfEmployedRules = [
     // 9.9% = both halves of the 4.95% employee/employer base rate.
     formula: {
       kind: "mulRate",
-      base: rule3("ca.federal.cpp_contributory_self_employment_earnings"),
+      base: rule4("ca.federal.cpp_contributory_self_employment_earnings"),
       rate: { num: "99", den: "1000" },
       round: "half-up"
     }
@@ -5891,14 +6100,14 @@ var cppSelfEmployedRules = [
         // CPP1: 2% of the base contributory band
         {
           kind: "mulRate",
-          base: rule3("ca.federal.cpp_contributory_self_employment_earnings"),
+          base: rule4("ca.federal.cpp_contributory_self_employment_earnings"),
           rate: { num: "2", den: "100" },
           round: "half-up"
         },
         // CPP2: 8% of the YMPE-to-YAMPE band
         {
           kind: "mulRate",
-          base: rule3("ca.federal.cpp2_self_employment_earnings"),
+          base: rule4("ca.federal.cpp2_self_employment_earnings"),
           rate: { num: "8", den: "100" },
           round: "half-up"
         }
@@ -5928,11 +6137,11 @@ var cppSelfEmployedRules = [
       args: [
         {
           kind: "mulRate",
-          base: rule3("ca.federal.cpp_base_self_employment"),
+          base: rule4("ca.federal.cpp_base_self_employment"),
           rate: { num: "1", den: "2" },
           round: "half-up"
         },
-        rule3("ca.federal.cpp_enhanced_self_employment")
+        rule4("ca.federal.cpp_enhanced_self_employment")
       ]
     }
   },
@@ -5954,53 +6163,43 @@ var cppSelfEmployedRules = [
     // portion, which is deducted rather than credited.
     formula: {
       kind: "mulRate",
-      base: rule3("ca.federal.cpp_base_self_employment"),
+      base: rule4("ca.federal.cpp_base_self_employment"),
       rate: { num: "1", den: "2" },
       round: "half-up"
     }
   },
   {
     id: "ca.federal.cpp_both_employment_and_self_employment",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Combined employment and self-employment CPP \u2014 NOT MODELLED",
+    title: "Combined employment and self-employment CPP \u2014 reconciled (Schedule 8 Part 5)",
     citation: {
       ...CPP_CITE,
       excerpt: "Your maximum pensionable earnings for 2025 (maximum $71,300) [CRA Schedule 8 (2025) line B \u2014 a single ceiling shared across all pensionable earnings]"
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
-    // The YMPE/YAMPE ceilings apply ONCE across all pensionable earnings, so a
-    // filer with both employment and self-employment income must reconcile
-    // contributions already withheld against the shared ceiling (Schedule 8
-    // Part 5). Computing the self-employment path in isolation would
-    // over-contribute. Refuse rather than over-state.
-    formula: {
-      kind: "if",
-      cond: {
-        kind: "and",
-        args: [
-          { kind: "cmp", op: "gt", left: fact4("selfEmploymentIncome"), right: money2("0") },
-          { kind: "cmp", op: "gt", left: fact4("cppContributionsPaid"), right: money2("0") }
-        ]
-      },
-      then: {
-        kind: "unsupported",
-        authority: {
-          url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/5000-s8.html",
-          cite: "CRA Schedule 8 (5000-S8), Part 5; Canada Pension Plan, R.S.C. 1985, c. C-8",
-          needed: "Schedule 8 Part 5 apportions ONE set of CPP ceilings across employment and self-employment earnings. Modelling it needs the pensionable-employment-earnings figure the corpus does not hold, and C-8 is not yet committed to docs/sources/."
-        },
-        reason: "This return has BOTH self-employment income and CPP already contributed through employment. The YMPE and YAMPE ceilings apply once across all pensionable earnings, so the two paths must be reconciled against a shared ceiling (Schedule 8 Part 5). Computing the self-employment contribution in isolation would over-state it. Provide one or the other, or wait for the Part 5 reconciliation rule."
-      },
-      else: money2("0")
-    }
+    // This REFUSED until 2026-08-01, and it was right to: computing the
+    // self-employment CPP path in isolation double-counted the ceiling for a
+    // filer with both income types and over-contributed.
+    //
+    // What it needed was one fact — how much of the ceiling employment already
+    // used. `pensionableEmploymentEarnings` (T4 box 26) is now asked, and the
+    // reconciliation lives where it belongs: inside the two contributory
+    // earnings rules above, which now subtract the employment portion. There
+    // is nothing left for this rule to add, so it is nil.
+    //
+    // It is retained rather than deleted, and stays wired into
+    // `total_deductions`, because it is the marker for this class of error. If
+    // a future change reintroduces per-source ceilings, this is where the
+    // guard goes back.
+    formula: money2("0")
   }
 ];
 
 // ../corpus-ca-federal/dist/rules/deductions.js
 var fact5 = (factId) => ({ kind: "fact", factId });
-var rule4 = (ruleId) => ({ kind: "rule", ruleId });
+var rule5 = (ruleId) => ({ kind: "rule", ruleId });
 var money3 = (cents2) => ({ kind: "money", cents: cents2 });
 var c2 = (dollars) => String(BigInt(dollars) * 100n);
 var SECTION_63_1 = {
@@ -6106,14 +6305,14 @@ var deductionRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule4("ca.federal.total_income"),
+        left: rule5("ca.federal.total_income"),
         right: {
           kind: "add",
           args: [
-            rule4("ca.federal.rrsp_deduction"),
-            rule4("ca.federal.union_and_professional_dues"),
-            rule4("ca.federal.cpp_self_employment_deduction"),
-            rule4("ca.federal.cpp_both_employment_and_self_employment")
+            rule5("ca.federal.rrsp_deduction"),
+            rule5("ca.federal.union_and_professional_dues"),
+            rule5("ca.federal.cpp_self_employment_deduction"),
+            rule5("ca.federal.cpp_both_employment_and_self_employment")
           ]
         }
       }
@@ -6203,7 +6402,7 @@ var deductionRules = [
             {
               kind: "cmp",
               op: "gt",
-              left: rule4("ca.federal.income_without_child_care"),
+              left: rule5("ca.federal.income_without_child_care"),
               right: fact5("spouseNetIncome")
             }
           ]
@@ -6230,15 +6429,15 @@ var deductionRules = [
     formula: {
       kind: "add",
       args: [
-        rule4("ca.federal.rrsp_deduction"),
-        rule4("ca.federal.union_and_professional_dues"),
-        rule4("ca.federal.child_care_expenses"),
+        rule5("ca.federal.rrsp_deduction"),
+        rule5("ca.federal.union_and_professional_dues"),
+        rule5("ca.federal.child_care_expenses"),
         // Schedule 8: the employer half of base CPP plus the enhanced
         // portion, deductible under paras. 60(e) and 60(e.1).
-        rule4("ca.federal.cpp_self_employment_deduction"),
+        rule5("ca.federal.cpp_self_employment_deduction"),
         // Guard: refuses if employment and self-employment CPP would both
         // draw on the single shared YMPE ceiling.
-        rule4("ca.federal.cpp_both_employment_and_self_employment")
+        rule5("ca.federal.cpp_both_employment_and_self_employment")
       ]
     }
   }
@@ -6300,7 +6499,7 @@ var dividendTaxCreditRules = [
 
 // ../corpus-ca-federal/dist/rules/dividends.js
 var fact7 = (factId) => ({ kind: "fact", factId });
-var rule5 = (ruleId) => ({ kind: "rule", ruleId });
+var rule6 = (ruleId) => ({ kind: "rule", ruleId });
 var CITE3 = {
   source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 82(1)(b)",
   section: "s. 82(1)(b)",
@@ -6360,8 +6559,8 @@ var dividendRules = [
     formula: {
       kind: "add",
       args: [
-        rule5("ca.federal.taxable_eligible_dividends"),
-        rule5("ca.federal.taxable_non_eligible_dividends")
+        rule6("ca.federal.taxable_eligible_dividends"),
+        rule6("ca.federal.taxable_non_eligible_dividends")
       ]
     }
   }
@@ -6369,7 +6568,7 @@ var dividendRules = [
 
 // ../corpus-ca-federal/dist/rules/donations.js
 var fact8 = (factId) => ({ kind: "fact", factId });
-var rule6 = (ruleId) => ({ kind: "rule", ruleId });
+var rule7 = (ruleId) => ({ kind: "rule", ruleId });
 var c3 = (dollars) => String(BigInt(dollars) * 100n);
 var FIRST_TIER = c3(200);
 var TOP_BRACKET = c3(253414);
@@ -6401,7 +6600,7 @@ var donationRules = [
           kind: "mulRate",
           base: {
             kind: "min",
-            args: [{ kind: "param", name: "firstTier" }, rule6("ca.federal.total_gifts")]
+            args: [{ kind: "param", name: "firstTier" }, rule7("ca.federal.total_gifts")]
           },
           rate: { num: "145", den: "1000" },
           round: "half-up"
@@ -6416,7 +6615,7 @@ var donationRules = [
                 kind: "max0",
                 arg: {
                   kind: "sub",
-                  left: rule6("ca.federal.total_gifts"),
+                  left: rule7("ca.federal.total_gifts"),
                   right: { kind: "param", name: "firstTier" }
                 }
               },
@@ -6424,7 +6623,7 @@ var donationRules = [
                 kind: "max0",
                 arg: {
                   kind: "sub",
-                  left: rule6("ca.federal.taxable_income"),
+                  left: rule7("ca.federal.taxable_income"),
                   right: { kind: "param", name: "topBracket" }
                 }
               }
@@ -6444,7 +6643,7 @@ var donationRules = [
                 kind: "max0",
                 arg: {
                   kind: "sub",
-                  left: rule6("ca.federal.total_gifts"),
+                  left: rule7("ca.federal.total_gifts"),
                   right: { kind: "param", name: "firstTier" }
                 }
               },
@@ -6455,7 +6654,7 @@ var donationRules = [
                     kind: "max0",
                     arg: {
                       kind: "sub",
-                      left: rule6("ca.federal.total_gifts"),
+                      left: rule7("ca.federal.total_gifts"),
                       right: { kind: "param", name: "firstTier" }
                     }
                   },
@@ -6463,7 +6662,7 @@ var donationRules = [
                     kind: "max0",
                     arg: {
                       kind: "sub",
-                      left: rule6("ca.federal.taxable_income"),
+                      left: rule7("ca.federal.taxable_income"),
                       right: { kind: "param", name: "topBracket" }
                     }
                   }
@@ -6511,10 +6710,10 @@ var donationRules = [
     formula: {
       kind: "min",
       args: [
-        { kind: "max0", arg: rule6("ca.federal.net_income") },
+        { kind: "max0", arg: rule7("ca.federal.net_income") },
         {
           kind: "mulRate",
-          base: { kind: "max0", arg: rule6("ca.federal.net_income") },
+          base: { kind: "max0", arg: rule7("ca.federal.net_income") },
           rate: { num: "75", den: "100" },
           round: "half-up"
         }
@@ -6541,14 +6740,14 @@ var donationRules = [
     // forward five years, which remains unmodelled and is recorded as such.
     formula: {
       kind: "min",
-      args: [fact8("charitableDonations"), rule6("ca.federal.donations_annual_limit")]
+      args: [fact8("charitableDonations"), rule7("ca.federal.donations_annual_limit")]
     }
   }
 ];
 
 // ../corpus-ca-federal/dist/rules/income.js
 var fact9 = (factId) => ({ kind: "fact", factId });
-var rule7 = (ruleId) => ({ kind: "rule", ruleId });
+var rule8 = (ruleId) => ({ kind: "rule", ruleId });
 var incomeRules = [
   {
     id: "ca.federal.employment_income",
@@ -6643,19 +6842,21 @@ var incomeRules = [
     formula: {
       kind: "add",
       args: [
-        rule7("ca.federal.employment_income"),
-        rule7("ca.federal.business_income"),
-        rule7("ca.federal.interest_income"),
-        rule7("ca.federal.taxable_dividends"),
-        rule7("ca.federal.pension_and_benefit_income"),
-        rule7("ca.federal.taxable_capital_gains")
+        rule8("ca.federal.employment_income"),
+        rule8("ca.federal.business_income"),
+        rule8("ca.federal.interest_income"),
+        rule8("ca.federal.taxable_dividends"),
+        rule8("ca.federal.pension_and_benefit_income"),
+        // s. 3(b): taxable capital gains NET of allowable capital losses,
+        // floored at nil. Was the gross figure until 2026-08-01.
+        rule8("ca.federal.net_taxable_capital_gains")
       ]
     }
   }
 ];
 
 // ../corpus-ca-federal/dist/rules/net-tax.js
-var rule8 = (ruleId) => ({ kind: "rule", ruleId });
+var rule9 = (ruleId) => ({ kind: "rule", ruleId });
 var money4 = (cents2) => ({ kind: "money", cents: cents2 });
 var netTaxRules = [
   {
@@ -6692,11 +6893,11 @@ var netTaxRules = [
         // labour-sponsored credits that sit between them are all unmodelled
         // and nil. Line 42000 = 41700 + 41500 (ACWB) + 41800 (special taxes),
         // and both of those are nil too.
-        rule8("ca.federal.basic_federal_tax"),
+        rule9("ca.federal.basic_federal_tax"),
         // s. 127.5 replaces the ordinary computation when the minimum amount
         // exceeds it; the excess is what line 42000 gains. Nil whenever AMT
         // does not bite, which is the ordinary case.
-        rule8("ca.federal.amt_additional_tax")
+        rule9("ca.federal.amt_additional_tax")
       ]
     }
   },
@@ -6730,7 +6931,7 @@ var netTaxRules = [
 
 // ../corpus-ca-federal/dist/rules/non-refundable-credits.js
 var fact10 = (factId) => ({ kind: "fact", factId });
-var rule9 = (ruleId) => ({ kind: "rule", ruleId });
+var rule10 = (ruleId) => ({ kind: "rule", ruleId });
 var money5 = (cents2) => ({ kind: "money", cents: cents2 });
 var c4 = (dollars) => String(BigInt(dollars) * 100n);
 var APPROPRIATE_PERCENTAGE = { num: "145", den: "1000" };
@@ -6785,7 +6986,7 @@ var nonRefundableCreditRules = [
               kind: "max0",
               arg: {
                 kind: "sub",
-                left: rule9("ca.federal.net_income"),
+                left: rule10("ca.federal.net_income"),
                 right: { kind: "param", name: "phaseStart" }
               }
             },
@@ -6825,7 +7026,7 @@ var nonRefundableCreditRules = [
         kind: "max0",
         arg: {
           kind: "sub",
-          left: rule9("ca.federal.basic_personal_amount"),
+          left: rule10("ca.federal.basic_personal_amount"),
           right: fact10("spouseNetIncome")
         }
       },
@@ -6867,7 +7068,7 @@ var nonRefundableCreditRules = [
               kind: "max0",
               arg: {
                 kind: "sub",
-                left: rule9("ca.federal.net_income"),
+                left: rule10("ca.federal.net_income"),
                 right: { kind: "param", name: "threshold" }
               }
             },
@@ -6985,7 +7186,7 @@ var nonRefundableCreditRules = [
         fact10("cppContributionsPaid"),
         fact10("eiPremiumsPaid"),
         // Schedule 8: the employee half of base CPP on self-employment.
-        rule9("ca.federal.cpp_self_employment_credit_amount")
+        rule10("ca.federal.cpp_self_employment_credit_amount")
       ]
     }
   },
@@ -7055,7 +7256,7 @@ var nonRefundableCreditRules = [
             { kind: "param", name: "cap" },
             {
               kind: "mulRate",
-              base: rule9("ca.federal.net_income"),
+              base: rule10("ca.federal.net_income"),
               rate: { num: "3", den: "100" },
               round: "half-up"
             }
@@ -7086,16 +7287,16 @@ var nonRefundableCreditRules = [
     formula: atAppropriatePercentage({
       kind: "add",
       args: [
-        rule9("ca.federal.basic_personal_amount"),
-        rule9("ca.federal.spouse_amount"),
-        rule9("ca.federal.age_amount"),
-        rule9("ca.federal.pension_income_amount"),
-        rule9("ca.federal.disability_amount"),
-        rule9("ca.federal.tuition_amount"),
-        rule9("ca.federal.student_loan_interest_amount"),
-        rule9("ca.federal.cpp_ei_premium_amount"),
-        rule9("ca.federal.canada_employment_amount"),
-        rule9("ca.federal.medical_expense_amount")
+        rule10("ca.federal.basic_personal_amount"),
+        rule10("ca.federal.spouse_amount"),
+        rule10("ca.federal.age_amount"),
+        rule10("ca.federal.pension_income_amount"),
+        rule10("ca.federal.disability_amount"),
+        rule10("ca.federal.tuition_amount"),
+        rule10("ca.federal.student_loan_interest_amount"),
+        rule10("ca.federal.cpp_ei_premium_amount"),
+        rule10("ca.federal.canada_employment_amount"),
+        rule10("ca.federal.medical_expense_amount")
       ]
     })
   }
@@ -7103,7 +7304,7 @@ var nonRefundableCreditRules = [
 
 // ../corpus-ca-federal/dist/rules/quebec-abatement.js
 var fact11 = (factId) => ({ kind: "fact", factId });
-var rule10 = (ruleId) => ({ kind: "rule", ruleId });
+var rule11 = (ruleId) => ({ kind: "rule", ruleId });
 var money6 = (cents2) => ({ kind: "money", cents: cents2 });
 var quebecAbatementRules = [
   {
@@ -7144,17 +7345,17 @@ var quebecAbatementRules = [
           kind: "mulDiv",
           a: {
             kind: "mulRate",
-            base: rule10("ca.federal.tax_otherwise_payable"),
+            base: rule11("ca.federal.tax_otherwise_payable"),
             rate: { num: "33", den: "200" },
             round: "half-up"
           },
           b: fact11("incomeEarnedInProvinceOfResidence"),
-          c: rule10("ca.federal.total_income"),
+          c: rule11("ca.federal.total_income"),
           round: "half-up"
         },
         else: {
           kind: "mulRate",
-          base: rule10("ca.federal.tax_otherwise_payable"),
+          base: rule11("ca.federal.tax_otherwise_payable"),
           rate: { num: "33", den: "200" },
           round: "half-up"
         }
@@ -7166,7 +7367,7 @@ var quebecAbatementRules = [
 
 // ../corpus-ca-federal/dist/rules/social-benefits-repayment.js
 var fact12 = (factId) => ({ kind: "fact", factId });
-var rule11 = (ruleId) => ({ kind: "rule", ruleId });
+var rule12 = (ruleId) => ({ kind: "rule", ruleId });
 var c5 = (dollars) => String(BigInt(dollars) * 100n);
 var socialBenefitsRepaymentRules = [
   {
@@ -7207,7 +7408,7 @@ var socialBenefitsRepaymentRules = [
               // CRA's return says the same thing operationally — the line
               // 23500 chart is triggered when "the amount on line 23400 is
               // more than $93,454".
-              left: rule11("ca.federal.net_income_before_adjustments"),
+              left: rule12("ca.federal.net_income_before_adjustments"),
               right: { kind: "param", name: "baseAmount" }
             }
           },
@@ -7284,7 +7485,7 @@ var socialBenefitsRepaymentRules = [
               kind: "max0",
               arg: {
                 kind: "sub",
-                left: rule11("ca.federal.net_income_before_adjustments"),
+                left: rule12("ca.federal.net_income_before_adjustments"),
                 right: { kind: "param", name: "threshold" }
               }
             }
@@ -7331,7 +7532,7 @@ var socialBenefitsRepaymentRules = [
             right: { kind: "money", cents: "0" }
           },
           then: { kind: "money", cents: "0" },
-          else: rule11("ca.federal.oas_recovery_tax")
+          else: rule12("ca.federal.oas_recovery_tax")
         },
         {
           kind: "if",
@@ -7342,7 +7543,7 @@ var socialBenefitsRepaymentRules = [
             right: { kind: "money", cents: "0" }
           },
           then: { kind: "money", cents: "0" },
-          else: rule11("ca.federal.ei_benefit_repayment")
+          else: rule12("ca.federal.ei_benefit_repayment")
         }
       ]
     }
@@ -7350,7 +7551,7 @@ var socialBenefitsRepaymentRules = [
 ];
 
 // ../corpus-ca-federal/dist/rules/tax-brackets.js
-var rule12 = (ruleId) => ({ kind: "rule", ruleId });
+var rule13 = (ruleId) => ({ kind: "rule", ruleId });
 var c6 = (dollars) => String(BigInt(dollars) * 100n);
 var TY2025_TABLE = [
   { threshold: c6(0), rate: { num: "145", den: "1000" } },
@@ -7382,7 +7583,7 @@ var taxBracketRules = [
     output: { type: "money" },
     formula: {
       kind: "brackets",
-      base: rule12("ca.federal.taxable_income"),
+      base: rule13("ca.federal.taxable_income"),
       table: TY2025_TABLE,
       // EXACT accumulation, not the engine default. CRA's Step 5 Part A
       // prints a cumulative tax figure at each threshold, and those figures
@@ -7397,7 +7598,7 @@ var taxBracketRules = [
 ];
 
 // ../corpus-ca-federal/dist/rules/topup-credit.js
-var rule13 = (ruleId) => ({ kind: "rule", ruleId });
+var rule14 = (ruleId) => ({ kind: "rule", ruleId });
 var topupCreditRules = [
   {
     id: "ca.federal.topup_tax_credit",
@@ -7427,8 +7628,8 @@ var topupCreditRules = [
           left: {
             kind: "add",
             args: [
-              rule13("ca.federal.non_refundable_credits"),
-              rule13("ca.federal.donations_credit")
+              rule14("ca.federal.non_refundable_credits"),
+              rule14("ca.federal.donations_credit")
             ]
           },
           right: { kind: "param", name: "thresholdCredit" }
@@ -7442,7 +7643,7 @@ var topupCreditRules = [
 ];
 
 // ../corpus-ca-federal/dist/rules/taxable-income.js
-var rule14 = (ruleId) => ({ kind: "rule", ruleId });
+var rule15 = (ruleId) => ({ kind: "rule", ruleId });
 var taxableIncomeRules = [
   {
     id: "ca.federal.net_income_before_adjustments",
@@ -7472,8 +7673,8 @@ var taxableIncomeRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule14("ca.federal.total_income"),
-        right: rule14("ca.federal.total_deductions")
+        left: rule15("ca.federal.total_income"),
+        right: rule15("ca.federal.total_deductions")
       }
     }
   },
@@ -7505,8 +7706,8 @@ var taxableIncomeRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule14("ca.federal.net_income_before_adjustments"),
-        right: rule14("ca.federal.social_benefits_repayment")
+        left: rule15("ca.federal.net_income_before_adjustments"),
+        right: rule15("ca.federal.social_benefits_repayment")
       }
     }
   },
@@ -7523,11 +7724,18 @@ var taxableIncomeRules = [
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
-    // Zero, not a refusal: no fact in the catalogue can produce a Division C
-    // amount, so there is nothing a taxpayer could enter that this silently
-    // drops. When a Division C fact is added, this becomes a real computation
-    // and the omission stops being safe.
-    formula: { kind: "money", cents: "0" }
+    // No longer zero. Net capital losses of other years (s. 111(1)(b)) landed
+    // 2026-08-01 and are a Division C deduction — they reduce TAXABLE income,
+    // not net income, which is why they belong here and not in
+    // `total_deductions`.
+    //
+    // Still absent from this total, and each still needing its own fact: the
+    // lifetime capital gains exemption (s. 110.6), the s. 110(1)(d) security
+    // options deduction, and the northern residents deduction (s. 110.7).
+    formula: {
+      kind: "add",
+      args: [rule15("ca.federal.net_capital_losses")]
+    }
   },
   {
     id: "ca.federal.taxable_income",
@@ -7546,8 +7754,8 @@ var taxableIncomeRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule14("ca.federal.net_income"),
-        right: rule14("ca.federal.division_c_deductions")
+        left: rule15("ca.federal.net_income"),
+        right: rule15("ca.federal.division_c_deductions")
       }
     }
   }
@@ -7755,6 +7963,9 @@ var FACT_FLAGS = [
     group: G_FAMILY
   },
   money7("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion \u2014 sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  money7("capitalLosses", "--capital-losses <dollars>", "capitalLosses", "capital losses before the 1/2 inclusion (Schedule 3), as a positive number"),
+  money7("netCapitalLossesOtherYears", "--net-capital-losses-other-years <dollars>", "netCapitalLossesOtherYears", "net capital losses of other years claimed (line 25300)", G_DEDUCT),
+  money7("businessInvestmentLosses", "--business-investment-losses <dollars>", "businessInvestmentLosses", "business investment losses before the 1/2 inclusion (s. 39(1)(c))"),
   {
     factId: "paidRegularEiBenefitsInPriorTenYears",
     option: "--no-prior-ei",
@@ -8310,37 +8521,37 @@ function runExplain(ruleId, flags) {
   if (flags.json) {
     print({
       ok: true,
-      versions: shown.map((rule15) => ({
-        ...rule15,
-        hash: corpus.ruleHashes.get(`${rule15.id}@${rule15.version}`),
-        dependencies: dependencies(rule15)
+      versions: shown.map((rule16) => ({
+        ...rule16,
+        hash: corpus.ruleHashes.get(`${rule16.id}@${rule16.version}`),
+        dependencies: dependencies(rule16)
       }))
     });
     return EXIT.OK;
   }
-  for (const rule15 of shown) {
+  for (const rule16 of shown) {
     console.log();
-    console.log(`${import_picocolors7.default.bold(rule15.id)} ${import_picocolors7.default.dim(`v${rule15.version}`)}`);
-    console.log(`  ${rule15.title}`);
-    console.log(`  ${import_picocolors7.default.dim("citation")}   ${rule15.citation.source} ${rule15.citation.section}`);
-    if (rule15.citation.url)
-      console.log(`  ${import_picocolors7.default.dim("url")}        ${rule15.citation.url}`);
-    if (rule15.citation.excerpt) {
-      console.log(`  ${import_picocolors7.default.dim("excerpt")}    ${import_picocolors7.default.italic(`"${rule15.citation.excerpt}"`)}`);
+    console.log(`${import_picocolors7.default.bold(rule16.id)} ${import_picocolors7.default.dim(`v${rule16.version}`)}`);
+    console.log(`  ${rule16.title}`);
+    console.log(`  ${import_picocolors7.default.dim("citation")}   ${rule16.citation.source} ${rule16.citation.section}`);
+    if (rule16.citation.url)
+      console.log(`  ${import_picocolors7.default.dim("url")}        ${rule16.citation.url}`);
+    if (rule16.citation.excerpt) {
+      console.log(`  ${import_picocolors7.default.dim("excerpt")}    ${import_picocolors7.default.italic(`"${rule16.citation.excerpt}"`)}`);
     }
-    console.log(`  ${import_picocolors7.default.dim("effective")}  [${rule15.effectiveFrom}, ${rule15.effectiveTo ?? "open"})`);
-    console.log(`  ${import_picocolors7.default.dim("hash")}       ${corpus.ruleHashes.get(`${rule15.id}@${rule15.version}`)}`);
-    if (rule15.overrides) {
-      console.log(`  ${import_picocolors7.default.dim("overrides")}  ${rule15.overrides.ruleId} ${import_picocolors7.default.dim(`(priority ${rule15.overrides.priority})`)}`);
+    console.log(`  ${import_picocolors7.default.dim("effective")}  [${rule16.effectiveFrom}, ${rule16.effectiveTo ?? "open"})`);
+    console.log(`  ${import_picocolors7.default.dim("hash")}       ${corpus.ruleHashes.get(`${rule16.id}@${rule16.version}`)}`);
+    if (rule16.overrides) {
+      console.log(`  ${import_picocolors7.default.dim("overrides")}  ${rule16.overrides.ruleId} ${import_picocolors7.default.dim(`(priority ${rule16.overrides.priority})`)}`);
     }
-    if (rule15.parameters) {
+    if (rule16.parameters) {
       console.log(`  ${import_picocolors7.default.dim("parameters")}`);
-      for (const [name, p] of Object.entries(rule15.parameters)) {
+      for (const [name, p] of Object.entries(rule16.parameters)) {
         const shownValue = p.type === "money" ? formatMoney(String(p.value)) : String(p.value);
         console.log(`    ${name} = ${shownValue}`);
       }
     }
-    const { ruleRefs, factRefs } = dependencies(rule15);
+    const { ruleRefs, factRefs } = dependencies(rule16);
     if (ruleRefs.length) {
       console.log(`  ${import_picocolors7.default.dim("depends on")} ${ruleRefs.join(", ")}`);
     }
@@ -8351,12 +8562,12 @@ function runExplain(ruleId, flags) {
   console.log();
   return EXIT.OK;
 }
-function dependencies(rule15) {
+function dependencies(rule16) {
   const ruleRefs = /* @__PURE__ */ new Set();
   const factRefs = /* @__PURE__ */ new Set();
-  const roots = [rule15.formula];
-  if (rule15.applicability)
-    roots.push(rule15.applicability);
+  const roots = [rule16.formula];
+  if (rule16.applicability)
+    roots.push(rule16.applicability);
   for (const root of roots) {
     walkExpr(root, (e) => {
       if (e.kind === "rule")
@@ -8592,9 +8803,9 @@ function compareAcross(corpus, baseFacts, options) {
 
 // ../solve/dist/lookup.js
 var tokenize = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((t) => t.length > 2);
-function extractByStatus(rule15) {
+function extractByStatus(rule16) {
   const out = {};
-  walkExpr(rule15.formula, (e) => {
+  walkExpr(rule16.formula, (e) => {
     if (e.kind === "match" && e.on.kind === "fact" && e.on.factId === "filingStatus") {
       for (const c7 of e.cases) {
         if (c7.value.kind === "money")
@@ -8615,13 +8826,13 @@ function lookupParameters(corpus, query, asOf) {
   if (tokens.length === 0)
     return [];
   const hits = [];
-  for (const rule15 of corpus.rules) {
-    if (asOf && !(rule15.effectiveFrom <= asOf && (rule15.effectiveTo === void 0 || asOf < rule15.effectiveTo))) {
+  for (const rule16 of corpus.rules) {
+    if (asOf && !(rule16.effectiveFrom <= asOf && (rule16.effectiveTo === void 0 || asOf < rule16.effectiveTo))) {
       continue;
     }
-    const paramWords = Object.keys(rule15.parameters ?? {}).map((n) => n.replace(/([A-Z])/g, " $1").toLowerCase()).join(" ");
-    const haystackStrong = `${rule15.id} ${rule15.title} ${paramWords} ${JURISDICTION_NAMES[rule15.jurisdiction] ?? ""}`.toLowerCase();
-    const haystackWeak = `${rule15.citation.source} ${rule15.citation.section} ${rule15.citation.excerpt}`.toLowerCase();
+    const paramWords = Object.keys(rule16.parameters ?? {}).map((n) => n.replace(/([A-Z])/g, " $1").toLowerCase()).join(" ");
+    const haystackStrong = `${rule16.id} ${rule16.title} ${paramWords} ${JURISDICTION_NAMES[rule16.jurisdiction] ?? ""}`.toLowerCase();
+    const haystackWeak = `${rule16.citation.source} ${rule16.citation.section} ${rule16.citation.excerpt}`.toLowerCase();
     let score = 0;
     for (const t of tokens) {
       if (haystackStrong.includes(t))
@@ -8632,23 +8843,23 @@ function lookupParameters(corpus, query, asOf) {
     if (score === 0)
       continue;
     const parameters = {};
-    for (const [name, p] of Object.entries(rule15.parameters ?? {})) {
+    for (const [name, p] of Object.entries(rule16.parameters ?? {})) {
       if (p.type === "money")
         parameters[name] = String(p.value);
     }
-    const byFilingStatus = extractByStatus(rule15);
+    const byFilingStatus = extractByStatus(rule16);
     if (Object.keys(parameters).length === 0 && Object.keys(byFilingStatus).length === 0) {
       score -= 1;
       if (score <= 0)
         continue;
     }
     hits.push({
-      ruleId: rule15.id,
-      version: rule15.version,
-      title: rule15.title,
-      citation: rule15.citation,
-      effectiveFrom: rule15.effectiveFrom,
-      effectiveTo: rule15.effectiveTo,
+      ruleId: rule16.id,
+      version: rule16.version,
+      title: rule16.title,
+      citation: rule16.citation,
+      effectiveFrom: rule16.effectiveFrom,
+      effectiveTo: rule16.effectiveTo,
       parameters,
       byFilingStatus,
       score
@@ -8676,16 +8887,16 @@ function searchRules(corpus, query, asOf, limit = 8) {
   const allTokens = tokenize(query);
   if (allTokens.length === 0)
     return [];
-  const haystacks = corpus.rules.map((rule15) => {
-    const paramWords = Object.keys(rule15.parameters ?? {}).map((n) => n.replace(/([A-Z])/g, " $1").toLowerCase()).join(" ");
+  const haystacks = corpus.rules.map((rule16) => {
+    const paramWords = Object.keys(rule16.parameters ?? {}).map((n) => n.replace(/([A-Z])/g, " $1").toLowerCase()).join(" ");
     return {
-      rule: rule15,
+      rule: rule16,
       // "_" is a regex word character — split snake_case so \b-anchored
       // tokens ("tax") still reach id segments ("kiddie_tax").
-      id: rule15.id.toLowerCase().replace(/[._]/g, " "),
-      title: rule15.title.toLowerCase(),
-      meta: `${paramWords} ${JURISDICTION_NAMES[rule15.jurisdiction] ?? ""}`.toLowerCase(),
-      weak: `${rule15.citation.source} ${rule15.citation.section} ${rule15.citation.excerpt ?? ""}`.toLowerCase()
+      id: rule16.id.toLowerCase().replace(/[._]/g, " "),
+      title: rule16.title.toLowerCase(),
+      meta: `${paramWords} ${JURISDICTION_NAMES[rule16.jurisdiction] ?? ""}`.toLowerCase(),
+      weak: `${rule16.citation.source} ${rule16.citation.section} ${rule16.citation.excerpt ?? ""}`.toLowerCase()
     };
   });
   const matchers = new Map(allTokens.map((t) => [t, new RegExp(`\\b${t}`)]));
@@ -8696,8 +8907,8 @@ function searchRules(corpus, query, asOf, limit = 8) {
   const boost = new Map(tokens.map((t) => [t, df(t) <= haystacks.length * 0.05 ? 2 : 1]));
   const minScore = tokens.length >= 2 ? 2 : 1;
   const hits = [];
-  for (const { rule: rule15, id, title, meta, weak } of haystacks) {
-    if (asOf && !(rule15.effectiveFrom <= asOf && (rule15.effectiveTo === void 0 || asOf < rule15.effectiveTo))) {
+  for (const { rule: rule16, id, title, meta, weak } of haystacks) {
+    if (asOf && !(rule16.effectiveFrom <= asOf && (rule16.effectiveTo === void 0 || asOf < rule16.effectiveTo))) {
       continue;
     }
     let raw = 0;
@@ -8726,15 +8937,15 @@ function searchRules(corpus, query, asOf, limit = 8) {
     if (tokens.length >= 2 && !sawStrong)
       continue;
     hits.push({
-      ruleId: rule15.id,
-      version: rule15.version,
-      title: rule15.title,
-      jurisdiction: rule15.jurisdiction,
-      citation: rule15.citation,
-      effectiveFrom: rule15.effectiveFrom,
-      effectiveTo: rule15.effectiveTo,
-      snippet: makeSnippet(rule15.citation.excerpt ?? "", tokens),
-      hasParameters: Object.keys(rule15.parameters ?? {}).length > 0,
+      ruleId: rule16.id,
+      version: rule16.version,
+      title: rule16.title,
+      jurisdiction: rule16.jurisdiction,
+      citation: rule16.citation,
+      effectiveFrom: rule16.effectiveFrom,
+      effectiveTo: rule16.effectiveTo,
+      snippet: makeSnippet(rule16.citation.excerpt ?? "", tokens),
+      hasParameters: Object.keys(rule16.parameters ?? {}).length > 0,
       score
     });
   }

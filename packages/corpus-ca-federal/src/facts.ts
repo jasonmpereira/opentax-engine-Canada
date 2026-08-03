@@ -469,6 +469,40 @@ export const facts: FactSpec[] = [
         "Assumed no special benefits absent contrary input — the conservative direction, since special benefits REDUCE the repayment base",
     },
   },
+  // ---- capital losses (s. 38(b)-(c), s. 3(b), s. 111(1)(b)) ----
+  {
+    id: "capitalLosses",
+    type: "money",
+    min: "0",
+    description:
+      "Capital losses realized in the year BEFORE the inclusion rate (Schedule 3), in dollars, entered as a POSITIVE number. ITA s. 38(b) makes the allowable capital loss 1/2 of the capital loss, mirroring s. 38(a) on the gain side. Under s. 3(b) allowable capital losses are netted against taxable capital gains of the SAME year and against nothing else — they do not reduce employment or business income. Any excess becomes a net capital loss under s. 111(1)(b), deductible only against capital gains of other years.",
+    default: {
+      value: "0",
+      rationale: "Assumed no capital losses absent contrary input",
+    },
+  },
+  {
+    id: "netCapitalLossesOtherYears",
+    type: "money",
+    min: "0",
+    description:
+      "Net capital losses of OTHER years claimed this year (T1 line 25300), in dollars, entered as a positive number. ITA s. 111(1)(b) allows net capital losses of any preceding year and the three following years to be deducted in computing taxable income, and s. 111(1.1) limits the deduction to the net taxable capital gains of the year — a net capital loss cannot create or increase a loss against other income. The corpus does not track a loss balance across years, so the amount claimed is ATTESTED; the s. 111(1.1) cap is enforced.",
+    default: {
+      value: "0",
+      rationale: "Assumed no net capital losses carried from other years absent contrary input",
+    },
+  },
+  {
+    id: "businessInvestmentLosses",
+    type: "money",
+    min: "0",
+    description:
+      "Business investment losses for the year BEFORE the inclusion rate (ITA s. 39(1)(c)), in dollars, entered as a positive number. s. 38(c) makes the allowable business investment loss 1/2 of it. An ABIL is treated differently from an ordinary capital loss and that difference is the reason this fact exists separately: s. 3(b)(ii) REMOVES ABILs from the allowable capital losses netted against gains, because s. 3(d) allows them against income from ANY source. Modelling that second limb needs the s. 3(d) loss chain, which this corpus does not have — so a return claiming an ABIL refuses rather than being netted as if it were an ordinary capital loss.",
+    default: {
+      value: "0",
+      rationale: "Assumed no business investment losses absent contrary input",
+    },
+  },
   {
     id: "paidRegularEiBenefitsInPriorTenYears",
     type: "bool",
