@@ -34,61 +34,43 @@ missing fact, not to unclear law.
 
 ---
 
-## STATUS 2026-08-01 — step 1 DONE; step 3 (benefits) IN PROGRESS
+## STATUS 2026-08-01 — FEDERAL CALCULATION COMPLETE
 
-Facts 33 -> 50. Rules 55 -> 79. Tests 589 -> 678.
+Facts 33 -> 69. Rules 55 -> 96. Tests 589 -> 707.
 
-BENEFITS DONE: Canada Workers Benefit (all 4 jurisdictions), Quebec abatement,
-GST/HST credit (s. 122.5(3.005)), Canada Child Benefit + Child Disability
-Benefit (s. 122.61).
+Steps 1 to 4 are done. **Step 5, taxtips.ca validation of federal, is next and
+has not started.** Then step 6, the province-by-province loop.
 
-BENEFITS REMAINING — none is blocked on a document:
+DONE:
+- fact-catalogue expansion — all four original refusals and all three silent
+  assumptions closed. In every case the law was clear and the only thing
+  missing was an input.
+- every T1 Step 6 refundable credit
+- benefits: CWB (4 jurisdictions), GST/HST credit, CCB + CDB, Quebec abatement,
+  advanced CWB reconciliation
+- deferred federal features: pension splitting, moving expenses, minimum tax
+  carryover, non-capital loss carryforward, capital gains deduction, foreign
+  tax credit
 
-| Line | Credit | Authority | Note |
-|---|---|---|---|
-| 45200 | refundable medical expense supplement | s. 122.51(2) | A = lesser of the indexed max and (0.25/C) x D + 25% of s. 64; B = 5% of income over $33,294. Threshold, 25% and 5% ALREADY pinned in ty2025-cra-forms.json; the indexed maximum still needs reading off the indexation page. |
-| 45350 | Canada training credit | s. 122.91(1) | lesser of the training amount limit and 50% of eligible tuition. Needs a `trainingAmountLimit` fact — CRA tracks the balance, the filer reads it off their notice of assessment. |
-| 46900 | eligible educator school supply | s. 122.9 | supplies x 25%, maximum $1,000 of supplies. Needs an `eligibleEducatorSupplies` fact and an eligible-educator attestation. |
-| 45355 | multigenerational home renovation | s. 122.92 | |
-| 47555 | Canadian journalism labour | s. 125.6 | box 236 of T5013 — attested |
-| 47556 | return of fuel charge proceeds to farmers | s. 127.42 | Form T2043 |
-| 44800 / 45000 | CPP and EI overpayments | CPP s. 38; EI Act s. 96 | computable from contributions already modelled |
-| 45400 / 45600 / 45700 | ITC refund, Part XII.2, GST/HST rebate | ss. 127.1, 210.2; ETA s. 253 | all attested figures |
-| 47600 | tax paid by instalments | s. 156 | attested |
-| — | Advanced Canada workers benefit | s. 122.72; Sch 6 Step 4 | RC210 slip |
+TWO REFUSALS REMAIN, both principled rather than unfinished:
 
-CANADA CARBON REBATE (s. 122.8) — DO NOT ASSUME IT RUNS. The section is still
-in the pinned consolidation (last amended 2024-06-20) and was NOT repealed, but
-its payment amounts are set outside the Act and the federal fuel charge was
-removed during 2025. Whether a TY2025 base year generates any payment cannot be
-established from committed sources. Treat as a conditional REFUSAL with a link
-until primary evidence settles it; do not model it from recollection.
+- `allowable_business_investment_loss` — a missing CHAIN, not a missing fact.
+  s. 3(b)(ii) removes an ABIL from the capital-loss netting precisely because
+  s. 3(d) allows it against income from any source, and there is no s. 3(d)
+  loss chain here. Adding a fact would not close it.
+- `canada_carbon_rebate` — s. 122.8 is still in the consolidation and was NOT
+  repealed, but carries no payment amounts, and the fuel charge funding them
+  was removed during 2025. Neither nil nor a figure is supportable from
+  committed sources.
 
-Facts 33 -> 44. Rules 55 -> 70. Tests 589 -> 658.
-
-**All four original refusals are closed.** Reviewing each, NOT ONE was a legal
-problem — every one was a missing input:
-
-| was refusing | needed | state |
-|---|---|---|
-| EI benefit repayment | special-benefit portion; s. 145(2) first-claimant test | DONE |
-| s. 63(2) child care | qualifying weeks (Form T778) | DONE |
-| Schedule 8 shared ceiling | pensionable employment earnings (T4 box 26) | DONE |
-| capital losses | loss amounts + carryforward | DONE |
-
-Both silent ASSUMPTIONS are also closed: the CWB "eligible spouse" (s. 122.7(1)
-is conjunctive; marital status establishes only one limb) and the Quebec
-abatement apportionment (s. 120(2) prorates; residence decides WHO qualifies,
-never the RATIO).
-
-**ONE refusal remains, and it is a different kind.** An allowable business
-investment loss is a missing CHAIN, not a missing fact: s. 3(b)(ii) removes it
-from the netting precisely because s. 3(d) allows it against any income, and
-there is no s. 3(d) loss chain here. A fact would not close it.
-
-NEXT UP: step 3 (all benefits), starting with the GST/HST credit. It needs the
-`baseTaxationYear` and `benefitMonth` facts first — Jason approved the design
-(asOf stays the tax year) but they are NOT yet added.
+KNOWN GAPS, recorded not hidden:
+- claiming the Canada training credit should reduce the tuition available to
+  the s. 118.5 non-refundable credit; `tuitionFees` feeds s. 118.5 at full
+  value, so a filer claiming both is over-credited
+- s. 63 "supporting person" keys on the spouse limb only, so a co-resident who
+  claimed the child under s. 118 is not detected
+- the CWB secondary earner exemption needs the spouse's WORKING income
+- moving expense and s. 111 loss carryforwards are not tracked across years
 
 ## 1. Fact-catalogue expansion — DONE 2026-08-01
 
