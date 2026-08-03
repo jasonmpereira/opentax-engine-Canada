@@ -469,6 +469,79 @@ export const facts: FactSpec[] = [
         "Assumed no special benefits absent contrary input — the conservative direction, since special benefits REDUCE the repayment base",
     },
   },
+  // ---- deferred federal features ----
+  {
+    id: "electedSplitPensionAmount",
+    type: "money",
+    min: "0",
+    description:
+      "The split-pension amount jointly elected with a spouse or common-law partner on Form T1032 (ITA s. 60.03), in dollars. Enter it POSITIVE. It is DEDUCTED by the pensioner (T1 line 21000) and INCLUDED by the transferee (line 11600) — so the same figure moves in opposite directions on the two returns, and `isPensionSplitTransferee` says which side this return is. s. 60.03 caps the election at 0.5 x eligible pension income x months married / months in the year; the corpus cannot verify the election against the OTHER return, so the amount is ATTESTED and only the 50% ceiling is enforced.",
+    default: { value: "0", rationale: "Assumed no pension income split absent contrary input" },
+  },
+  {
+    id: "isPensionSplitTransferee",
+    type: "bool",
+    description:
+      "This return belongs to the pension TRANSFEREE — the spouse RECEIVING the split-pension amount, who includes it in income under ITA s. 56(1)(a.2) — rather than to the pensioner, who deducts it under s. 60(c). Without this the corpus cannot tell which side of the election it is looking at, and would move the money the wrong way.",
+    default: { value: false, rationale: "Assumed this return is the pensioner's, who DEDUCTS the amount" },
+  },
+  {
+    id: "movingExpenses",
+    type: "money",
+    min: "0",
+    description:
+      "Moving expenses paid for an eligible relocation (ITA s. 62), in dollars — T1 line 21900 via Form T1-M. s. 62(1)(c) caps the deduction at the income earned at the NEW work location, with the excess carried forward. Whether the relocation is 'eligible' — at least 40 km closer to the new work or school — is ATTESTED.",
+    default: { value: "0", rationale: "Assumed no moving expenses absent contrary input" },
+  },
+  {
+    id: "incomeAtNewWorkLocation",
+    type: "money",
+    min: "0",
+    description:
+      "Income from employment or business earned at the NEW work location after an eligible relocation, in dollars. ITA s. 62(1)(c)(i) limits the moving expense deduction to this amount; anything above it carries forward. Read only when movingExpenses is claimed.",
+    default: { value: "0", rationale: "Not read unless moving expenses are claimed" },
+  },
+  {
+    id: "minimumTaxCarryoverAvailable",
+    type: "money",
+    min: "0",
+    description:
+      "Unused additional tax from the alternative minimum tax of the SEVEN preceding taxation years, still available to deduct (ITA s. 120.2(1)(a)), in dollars — T1 line 40427. CRA tracks the balance; one tax year cannot reconstruct it, so it is ATTESTED. The s. 120.2(1)(b) cap — the excess of regular tax over this year's minimum amount — IS enforced, which is what stops a carryover being used to drop tax below the current year's floor.",
+    default: { value: "0", rationale: "Assumed no minimum tax carryover available absent contrary input" },
+  },
+  {
+    id: "nonCapitalLossesOtherYears",
+    type: "money",
+    min: "0",
+    description:
+      "Non-capital losses of other years claimed this year (ITA s. 111(1)(a)), in dollars, entered positive — T1 line 25200. Deductible in computing TAXABLE income against income from any source, unlike net capital losses. Carry-forward is 20 years and carry-back 3. The balance is ATTESTED; the corpus holds one year.",
+    default: { value: "0", rationale: "Assumed no non-capital losses from other years absent contrary input" },
+  },
+  {
+    id: "capitalGainsDeduction",
+    type: "money",
+    min: "0",
+    description:
+      "Capital gains deduction claimed under ITA s. 110.6 (the lifetime capital gains exemption), in dollars — T1 line 25400. Available on qualified small business corporation shares and qualified farm or fishing property. The LIFETIME limit is $1,250,000 of capital gains for 2025 dispositions, and the deduction is against the TAXABLE half. The lifetime balance is CRA-tracked and ATTESTED; the corpus enforces only that the claim cannot exceed the year's net taxable capital gains.",
+    default: { value: "0", rationale: "Assumed no capital gains deduction claimed absent contrary input" },
+  },
+  {
+    id: "foreignNonBusinessIncome",
+    type: "money",
+    min: "0",
+    description:
+      "Net foreign non-business income for the year, in dollars, on which non-business income tax was paid to a foreign country (ITA s. 126(1)). Included in total income as well — this fact identifies the PORTION that is foreign, for the credit's proportional limit.",
+    default: { value: "0", rationale: "Assumed no foreign income absent contrary input" },
+  },
+  {
+    id: "foreignNonBusinessTaxPaid",
+    type: "money",
+    min: "0",
+    description:
+      "Non-business income tax paid to a foreign country for the year, in dollars (ITA s. 126(1), (7)), net of any amount deductible under ss. 20(11) or 20(12) — T1 line 40500 via Form T2209.",
+    default: { value: "0", rationale: "Assumed no foreign tax paid absent contrary input" },
+  },
+
   {
     id: "advancedCwbReceived",
     type: "money",

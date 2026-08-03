@@ -59,12 +59,16 @@
  *
  * ── WHAT IS DELIBERATELY NIL ──
  * The special foreign tax credit (s. 127.54), the s. 119 former-resident
- * credit, the federal logging tax credit and the minimum tax carryover
- * (s. 120.2, line 40427) all have no fact and evaluate to nil. Each REDUCES
- * tax, so treating it as nil is conservative — it can overstate the minimum
- * amount, never understate it. The one that runs the other way, the carryover,
- * only ever reduces tax in a LATER year, so its absence cannot overstate this
- * year's liability either.
+ * credit and the federal logging tax credit have no fact and evaluate to nil.
+ * Each REDUCES tax, so treating it as nil is conservative — it can overstate
+ * the minimum amount, never understate it.
+ *
+ * The minimum tax CARRYOVER (s. 120.2) is no longer among them: it landed on
+ * 2026-08-01 in rules/deferred-features.ts. It forced `basic_federal_tax` to
+ * split in two, because s. 120.2(1)(b)(i) measures the carryover against tax
+ * computed "but for this section" — so the carryover reads
+ * `basic_federal_tax_before_carryover` and `basic_federal_tax` then subtracts
+ * it. Another statute breaking its own cycle, like s. 63(2) and s. 180.2(1).
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
@@ -84,10 +88,10 @@ const half = (arg: Expr): Expr => ({
 
 export const amtRules: Rule[] = [
   {
-    id: "ca.federal.basic_federal_tax",
+    id: "ca.federal.basic_federal_tax_before_carryover",
     version: 1,
     jurisdiction: "ca.federal",
-    title: "Basic federal tax (line 42900)",
+    title: "Basic federal tax before the minimum tax carryover (line 42900 less 40427)",
     citation: {
       source:
         "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), Division E; CRA form 5006-R (2025) Step 5 Part C; CRA form T691 (2025) Part 2",
@@ -113,8 +117,12 @@ export const amtRules: Rule[] = [
     // (41400). None has a fact, so all are nil. They will diverge as soon as
     // any one of them is modelled.
     //
-    // Line 40427, the minimum tax carryover, is nil: s. 120.2 carries FORWARD
-    // minimum tax paid in an earlier year, and no fact expresses a prior year.
+    // Line 40427, the minimum tax carryover, is NOT subtracted here — that is
+    // the point of this rule existing separately. s. 120.2(1)(b)(i) measures
+    // the carryover against "the amount that, but for this section, would be
+    // the individual\'s tax payable", so the carryover needs a figure computed
+    // WITHOUT it. The statute breaks its own cycle and this follows, exactly
+    // as s. 63(2) and s. 180.2(1) do elsewhere in this corpus.
     formula: {
       kind: "max0",
       arg: {
@@ -133,6 +141,32 @@ export const amtRules: Rule[] = [
     },
   },
 
+  {
+    id: "ca.federal.basic_federal_tax",
+    version: 2,
+    jurisdiction: "ca.federal",
+    title: "Basic federal tax (line 42900)",
+    citation: {
+      source:
+        "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), Division E, s. 120.2; CRA form 5006-R (2025) Step 5 Part C",
+      section: "Division E; s. 120.2",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-120.2.html",
+      excerpt:
+        "Basic federal tax: Line 121 minus line 125 [line 125 being the total of line 35000 non-refundable credits, line 40425 dividend tax credit and line 40427 minimum tax carryover] (if negative, enter \"0\") [5006-R (2025) p. 7, line 126]",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // Line 42900 proper: the pre-carryover figure less the s. 120.2 carryover
+    // applied at line 40427.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: rule("ca.federal.basic_federal_tax_before_carryover"),
+        right: rule("ca.federal.minimum_tax_carryover"),
+      },
+    },
+  },
   {
     id: "ca.federal.amt_adjusted_taxable_income",
     version: 1,

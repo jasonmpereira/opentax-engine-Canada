@@ -141,6 +141,9 @@ export const incomeRules: Rule[] = [
         // s. 3(b): taxable capital gains NET of allowable capital losses,
         // floored at nil. Was the gross figure until 2026-08-01.
         rule("ca.federal.net_taxable_capital_gains"),
+        // s. 56(1)(a.2): the transferee INCLUDES the elected split-pension
+        // amount the pensioner deducts under s. 60(c).
+        rule("ca.federal.split_pension_inclusion"),
       ],
     },
   },

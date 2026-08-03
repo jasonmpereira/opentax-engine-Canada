@@ -114,12 +114,17 @@ export const taxableIncomeRules: Rule[] = [
     // not net income, which is why they belong here and not in
     // `total_deductions`.
     //
-    // Still absent from this total, and each still needing its own fact: the
-    // lifetime capital gains exemption (s. 110.6), the s. 110(1)(d) security
-    // options deduction, and the northern residents deduction (s. 110.7).
+    // Now carries the s. 111(1)(b) net capital loss carryforward, the
+    // s. 111(1)(a) non-capital loss carryforward and the s. 110.6 capital
+    // gains deduction. Still absent: the s. 110(1)(d) security options
+    // deduction and the s. 110.7 northern residents deduction.
     formula: {
       kind: "add",
-      args: [rule("ca.federal.net_capital_losses")],
+      args: [
+        rule("ca.federal.net_capital_losses"),
+        rule("ca.federal.non_capital_losses_other_years"),
+        rule("ca.federal.capital_gains_deduction"),
+      ],
     },
   },
   {

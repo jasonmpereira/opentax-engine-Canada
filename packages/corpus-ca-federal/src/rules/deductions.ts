@@ -285,6 +285,9 @@ export const deductionRules: Rule[] = [
         // Guard: refuses if employment and self-employment CPP would both
         // draw on the single shared YMPE ceiling.
         rule("ca.federal.cpp_both_employment_and_self_employment"),
+        // Landed 2026-08-01 with the deferred federal features.
+        rule("ca.federal.split_pension_deduction"),
+        rule("ca.federal.moving_expenses"),
       ],
     },
   },

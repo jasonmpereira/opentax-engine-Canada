@@ -58,6 +58,7 @@ import { ccbRules } from "./rules/ccb.js";
 import { cwbRules } from "./rules/cwb.js";
 import { cppSelfEmployedRules } from "./rules/cpp-self-employed.js";
 import { deductionRules } from "./rules/deductions.js";
+import { deferredFeatureRules } from "./rules/deferred-features.js";
 import { dividendTaxCreditRules } from "./rules/dividend-tax-credit.js";
 import { dividendRules } from "./rules/dividends.js";
 import { donationRules } from "./rules/donations.js";
@@ -178,6 +179,7 @@ export const rules: Rule[] = [
   ...gstCreditRules,
   ...ccbRules,
   ...refundableCreditRules,
+  ...deferredFeatureRules,
   ...socialBenefitsRepaymentRules,
   ...netTaxRules,
 ];
