@@ -80,6 +80,9 @@ export const britishColumbiaRules: Rule[] = [
       medicalCeiling: 2689,
       creditRate: { num: "506", den: "10000" },
       donationTopRate: { num: "205", den: "1000" },
+      // BC folds the infirm-dependant amount into its single combined British
+      // Columbia caregiver amount at line 58175; there is no line 58200.
+      hasSeparateInfirmDependantLine: false,
     }),
   },
   {

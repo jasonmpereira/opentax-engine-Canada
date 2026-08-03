@@ -37,6 +37,8 @@ const AB_PART_B_AMOUNTS = {
   creditRate: { num: "8", den: "100" },
   donationFirstRate: { num: "60", den: "100" },
   donationTopRate: { num: "21", den: "100" },
+  // Alberta's Form 428 carries no tuition transfer from a child (no 58600).
+  hasTuitionTransferFromChild: false,
 } as const;
 
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });

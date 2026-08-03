@@ -94,3 +94,64 @@ describe("the pension amount is NOT age-gated", () => {
     expect(large - none).toBe(5060n); //  1,000 x 5.06% — BC's maximum
   });
 });
+
+describe("the provincial caregiver and transfer lines", () => {
+  const at = (province: string, target: string, extra: Record<string, unknown> = {}): bigint =>
+    cents({ ...SENIOR, isAge65OrOlder: false, birthYear: 1985, province, employmentIncome: 60000, ...extra }, target);
+
+  const JURISDICTIONS: [string, string, number][] = [
+    ["AB", "ca.ab.provincial_tax", 40000], //  8%     of $5,000
+    ["BC", "ca.bc.provincial_tax", 25300], //  5.06%
+    ["ON", "ca.on.provincial_tax", 25250], //  5.05%
+    ["SK", "ca.sk.provincial_tax", 52500], //  10.5%
+    ["NS", "ca.ns.provincial_tax", 43950], //  8.79%
+  ];
+
+  it.each(JURISDICTIONS)("%s credits the caregiver amount at its own rate", (province, target, worth) => {
+    const delta = at(province, target) - at(province, target, { provincialCaregiverAmount: 5000 });
+    expect(delta).toBe(BigInt(worth));
+  });
+
+  it.each(JURISDICTIONS)("%s credits the disability transferred from a dependant", (province, target, worth) => {
+    const delta = at(province, target) - at(province, target, { provincialDisabilityTransferredAmount: 5000 });
+    expect(delta).toBe(BigInt(worth));
+  });
+
+  it("gives NO line 58200 to Ontario or British Columbia", () => {
+    // Both fold the infirm-dependant amount into a single combined caregiver
+    // amount — Ontario at line 58185, BC at 58175 — so claiming 58200 there
+    // would be double-counting.
+    for (const [province, target] of [["ON", "ca.on.provincial_tax"], ["BC", "ca.bc.provincial_tax"]] as const) {
+      expect(at(province, target, { provincialInfirmDependantAmount: 5000 })).toBe(at(province, target));
+    }
+  });
+
+  it("gives NO line 58600 to Ontario, Alberta or Saskatchewan", () => {
+    // None of the three Forms 428 carries a tuition transfer from a child.
+    for (const [province, target] of [
+      ["ON", "ca.on.provincial_tax"],
+      ["AB", "ca.ab.provincial_tax"],
+      ["SK", "ca.sk.provincial_tax"],
+    ] as const) {
+      expect(at(province, target, { provincialTuitionTransferredAmount: 5000 })).toBe(at(province, target));
+    }
+    // But BC does have it.
+    expect(at("BC", "ca.bc.provincial_tax", { provincialTuitionTransferredAmount: 5000 })).toBeLessThan(
+      at("BC", "ca.bc.provincial_tax"),
+    );
+  });
+
+  it("routes Yukon to the FEDERAL caregiver amounts, not the provincial facts", () => {
+    // Yukon's lines 58170/58180/58189 read "amount from line 30425 / 30450 /
+    // 30500 of your return", so the attested provincial caregiver fact does
+    // nothing there while the federal one flows through at 6.4%.
+    const plain = at("YT", "ca.yt.provincial_tax");
+    expect(at("YT", "ca.yt.provincial_tax", { provincialCaregiverAmount: 5000 })).toBe(plain);
+    expect(plain - at("YT", "ca.yt.provincial_tax", { numInfirmChildrenUnder18: 2 })).toBe(34394n); // $5,374 x 6.4%
+  });
+
+  it("gives Yukon the federal eligible dependant amount at line 58160", () => {
+    const plain = at("YT", "ca.yt.provincial_tax");
+    expect(plain - at("YT", "ca.yt.provincial_tax", { hasEligibleDependant: true })).toBeGreaterThan(0n);
+  });
+});

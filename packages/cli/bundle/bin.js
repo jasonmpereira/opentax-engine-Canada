@@ -11453,6 +11453,46 @@ var FACT_FLAGS = [
     group: G_FAMILY
   },
   {
+    factId: "provincialCaregiverAmount",
+    option: "--prov-caregiver <dollars>",
+    key: "provCaregiver",
+    help: "provincial caregiver amount, Form 428 line 58185/58175/58400 (attested)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "provincialInfirmDependantAmount",
+    option: "--prov-infirm-dependants <dollars>",
+    key: "provInfirmDependants",
+    help: "provincial amount for infirm dependants 18+, line 58200 (attested; not ON/BC/YT)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "provincialDisabilityTransferredAmount",
+    option: "--prov-disability-transferred <dollars>",
+    key: "provDisabilityTransferred",
+    help: "provincial disability amount transferred from a dependant, line 58480 (attested)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "provincialTuitionTransferredAmount",
+    option: "--prov-tuition-transferred <dollars>",
+    key: "provTuitionTransferred",
+    help: "provincial tuition transferred from a child, line 58600 (attested; not ON/AB/SK)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "provincialAmountsTransferredFromSpouse",
+    option: "--prov-transferred-from-spouse <dollars>",
+    key: "provTransferredFromSpouse",
+    help: "provincial amounts transferred from a spouse, line 58640 (attested)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
     factId: "spouseIsDependentDueToInfirmity",
     option: "--spouse-infirm",
     key: "spouseInfirm",

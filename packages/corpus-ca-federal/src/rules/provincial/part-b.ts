@@ -87,6 +87,18 @@ export interface PartBAmounts {
    * at the province's rate along with everything else.
    */
   extraAmounts?: Expr[];
+  /**
+   * Ontario, Alberta and Saskatchewan have NO line 58600 — their Forms 428
+   * carry no tuition transfer from a child or grandchild at all. Set false
+   * for those three; every other jurisdiction has the line.
+   */
+  hasTuitionTransferFromChild?: boolean;
+  /**
+   * Ontario and British Columbia fold the infirm-dependant amount into a
+   * single combined caregiver amount and have no separate line 58200. Set
+   * false for those two.
+   */
+  hasSeparateInfirmDependantLine?: boolean;
 }
 
 /**
@@ -141,6 +153,21 @@ export function partBAmountsTotal(a: PartBAmounts): Expr {
       fact("eiPremiumsPaid"),
       fact("studentLoanInterest"),
       fact("tuitionFees"),
+      // The caregiver and transfer lines every Form 428 carries. All are
+      // ATTESTED: each province computes them per dependant against that
+      // dependant's income using its OWN base and maximum — Ontario's
+      // disability transfer works from $10,298, BC's from $9,699, Alberta's
+      // from $17,219 — so neither the federal figure nor another province's
+      // can be reused, and a per-dependant income list is not expressible
+      // here. Only one province's figures are ever needed, because a filer is
+      // resident in exactly one.
+      //
+      // Omitting them was an UNDERSTATEMENT of credit in every province.
+      fact("provincialCaregiverAmount"), //              58185 / 58175 / 58400
+      ...(a.hasSeparateInfirmDependantLine === false ? [] : [fact("provincialInfirmDependantAmount")]), // 58200
+      fact("provincialDisabilityTransferredAmount"), //                  58480
+      ...(a.hasTuitionTransferFromChild === false ? [] : [fact("provincialTuitionTransferredAmount")]), // 58600
+      fact("provincialAmountsTransferredFromSpouse"), //                 58640
       excess(fact("medicalExpenses"), {
         kind: "min",
         args: [

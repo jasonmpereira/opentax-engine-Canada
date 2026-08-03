@@ -627,6 +627,46 @@ export const facts: FactSpec[] = [
 
   // ---- Canada Child Benefit (s. 122.6, 122.61) ----
   {
+    id: "provincialCaregiverAmount",
+    type: "money",
+    min: "0",
+    description:
+      "The provincial or territorial caregiver amount from the filer's own Form 428 worksheet, in dollars — Ontario line 58185, British Columbia line 58175, and line 58400 elsewhere. ATTESTED: every province computes it per dependant against that dependant's net income using its OWN base and maximum, none of which match the federal figures, and a per-dependant income list is not expressible here. Only one province's figure is ever needed, because a filer is resident in exactly one. Yukon takes the FEDERAL amounts instead and ignores this fact.",
+    default: { value: "0", rationale: "Assumed no provincial caregiver amount absent contrary input" },
+  },
+  {
+    id: "provincialInfirmDependantAmount",
+    type: "money",
+    min: "0",
+    description:
+      "Provincial or territorial amount for infirm dependants age 18 or older — Form 428 line 58200, in dollars. ATTESTED, per dependant, as for provincialCaregiverAmount. Ontario, British Columbia and Yukon have NO line 58200: Ontario and BC fold it into their single combined caregiver amount, and Yukon uses the federal lines, so the fact is ignored for those three.",
+    default: { value: "0", rationale: "Assumed no infirm dependants 18 or older absent contrary input" },
+  },
+  {
+    id: "provincialDisabilityTransferredAmount",
+    type: "money",
+    min: "0",
+    description:
+      "Disability amount transferred from a dependant on the provincial or territorial Form 428, line 58480, in dollars. ATTESTED: each province's worksheet uses its own base and supplement — Ontario $10,298 / $6,007, BC $9,699 / $5,659, Alberta $17,219 / $12,922 — so the federal figure cannot be reused. Every one of the twelve jurisdictions has this line.",
+    default: { value: "0", rationale: "Assumed no disability amount transferred absent contrary input" },
+  },
+  {
+    id: "provincialTuitionTransferredAmount",
+    type: "money",
+    min: "0",
+    description:
+      "Tuition amount transferred from a child or grandchild on the provincial or territorial Form 428, line 58600, in dollars. ATTESTED, as the federal equivalent is. NOTE: Ontario, Alberta and Saskatchewan have NO such line — their Forms 428 carry no tuition transfer from a child — so the fact is ignored for those three and claiming it there would be wrong.",
+    default: { value: "0", rationale: "Assumed no tuition transferred from a child absent contrary input" },
+  },
+  {
+    id: "provincialAmountsTransferredFromSpouse",
+    type: "money",
+    min: "0",
+    description:
+      "Amounts transferred from a spouse or common-law partner on the provincial or territorial Form 428, line 58640, via the province's Schedule (S2), in dollars. ATTESTED: the schedule works from the spouse's own return and uses provincial amounts throughout. Every one of the twelve jurisdictions has this line.",
+    default: { value: "0", rationale: "Assumed no amounts transferred from a spouse absent contrary input" },
+  },
+  {
     id: "spouseIsDependentDueToInfirmity",
     type: "bool",
     description:

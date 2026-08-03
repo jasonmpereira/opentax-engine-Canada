@@ -111,6 +111,11 @@ export const ontarioRules: Rule[] = [
       medicalCeiling: 2885,
       creditRate: { num: "505", den: "10000" },
       donationTopRate: { num: "1116", den: "10000" },
+      // Ontario has no line 58600 and no line 58200: its Form 428 carries no
+      // tuition transfer from a child, and folds the infirm-dependant amount
+      // into the single combined Ontario caregiver amount at line 58185.
+      hasTuitionTransferFromChild: false,
+      hasSeparateInfirmDependantLine: false,
     }),
   },
   {

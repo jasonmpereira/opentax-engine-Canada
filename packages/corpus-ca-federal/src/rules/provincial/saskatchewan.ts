@@ -72,6 +72,8 @@ export const saskatchewanRules: Rule[] = [
       medicalCeiling: 2681,
       creditRate: { num: "105", den: "1000" },
       donationTopRate: { num: "145", den: "1000" },
+      // Saskatchewan's Form 428 carries no tuition transfer from a child.
+      hasTuitionTransferFromChild: false,
       extraAmounts: [
         // Line 19. A flat claim, unlike the age amount above it, which
         // phases out. A senior therefore gets both.

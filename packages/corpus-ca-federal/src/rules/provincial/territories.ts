@@ -234,9 +234,26 @@ export const territoryRules: Rule[] = [
               { kind: "min", args: [money(c(16129)), rule("ca.federal.basic_personal_amount")] },
               { kind: "min", args: [money(c(9028)), rule("ca.federal.age_amount")] },
               { kind: "if", cond: hasSpouse, then: rule("ca.federal.spouse_amount"), else: money("0") },
+              // Line 58160 "amount from line 30400 of your return" — Yukon
+              // takes the federal eligible dependant amount too, which
+              // already carries its own no-spouse gate.
+              rule("ca.federal.eligible_dependant_amount"),
               { kind: "min", args: [money(c(2000)), rule("ca.federal.pension_income_amount")] },
               rule("ca.federal.disability_amount"),
               rule("ca.federal.cpp_ei_premium_amount"),
+              // Lines 58170, 58180 and 58189 read "amount from line 30425 /
+              // 30450 / 30500 of your return", so Yukon takes the FEDERAL
+              // caregiver amounts rather than computing its own — which is
+              // why it ignores the attested provincial caregiver facts the
+              // other eleven jurisdictions use.
+              rule("ca.federal.canada_caregiver_amount_spouse_or_dependant"),
+              rule("ca.federal.canada_caregiver_amount_other_dependants"),
+              rule("ca.federal.canada_caregiver_amount_infirm_children"),
+              // 58480, 58600, 58640 — these Yukon states in its own right,
+              // so they use the provincial attested facts like everywhere else.
+              fact("provincialDisabilityTransferredAmount"),
+              fact("provincialTuitionTransferredAmount"),
+              fact("provincialAmountsTransferredFromSpouse"),
               // Line 21. THE ONLY 428 IN CANADA THAT CARRIES THE CANADA
               // EMPLOYMENT AMOUNT. Every other province's Part B omits it,
               // which is exactly why it was missed here first: the shared
