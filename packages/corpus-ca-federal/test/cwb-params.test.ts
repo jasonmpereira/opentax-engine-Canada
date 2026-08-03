@@ -51,15 +51,27 @@ const DEPENDANT_ONLY = { maritalStatus: "single", hasEligibleDependant: true } a
 // corpus asks rather than inferring it from marital status — so these
 // fixtures must say so explicitly. A fixture that only said "married" is now
 // priced as SINGLE, which is correct and is what these four tests caught.
+//
+// The spouse's income is stated as nil so these fixtures keep reproducing
+// CRA's chart after adjusted family net income landed on 2026-08-03. The
+// chart is keyed to line 15 — the FAMILY figure — so putting all the income
+// on the taxpayer and none on the spouse leaves line 15 equal to the
+// taxpayer's own net income, exactly as before. It also makes the secondary
+// earner exemption nil: the spouse is the lower earner and exempts the lesser
+// of their working income and net income, both zero.
 const SPOUSE_ONLY = {
   maritalStatus: "married",
   spouseIsEligibleIndividualForCwb: true,
   hasEligibleDependant: false,
+  spouseNetIncome: 0,
+  spouseWorkingIncome: 0,
 } as const;
 const BOTH = {
   maritalStatus: "married",
   spouseIsEligibleIndividualForCwb: true,
   hasEligibleDependant: true,
+  spouseNetIncome: 0,
+  spouseWorkingIncome: 0,
 } as const;
 
 /**
@@ -240,7 +252,13 @@ describe("an eligible spouse is asked for, never inferred from marital status", 
   });
 
   it("and differs once the spouse does qualify", () => {
-    const income = { employmentIncome: 20000, province: "ON", maritalStatus: "married" };
+    const income = {
+      employmentIncome: 20000,
+      province: "ON",
+      maritalStatus: "married",
+      spouseNetIncome: 0,
+      spouseWorkingIncome: 0,
+    };
     const no = cents({ ...income, spouseIsEligibleIndividualForCwb: false }, "ca.federal.cwb_basic");
     const yes = cents({ ...income, spouseIsEligibleIndividualForCwb: true }, "ca.federal.cwb_basic");
     expect(yes).not.toBe(no);
@@ -249,7 +267,14 @@ describe("an eligible spouse is asked for, never inferred from marital status", 
   it("moves the Quebec RATE, not just the maximum", () => {
     // Quebec prices four family categories with three different rates, so the
     // error this fact prevents was never confined to a ceiling.
-    const base = { province: "QC", maritalStatus: "married", hasEligibleDependant: false, employmentIncome: 20000 };
+    const base = {
+      province: "QC",
+      maritalStatus: "married",
+      hasEligibleDependant: false,
+      employmentIncome: 20000,
+      spouseNetIncome: 0,
+      spouseWorkingIncome: 0,
+    };
     expect(cents({ ...base, spouseIsEligibleIndividualForCwb: true }, "ca.federal.cwb_basic")).not.toBe(
       cents({ ...base, spouseIsEligibleIndividualForCwb: false }, "ca.federal.cwb_basic"),
     );

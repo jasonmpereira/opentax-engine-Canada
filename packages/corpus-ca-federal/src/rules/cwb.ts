@@ -61,11 +61,23 @@
  * corpus asks (`spouseIsEligibleIndividualForCwb`) rather than inferring it
  * from marital status. See HAS_SPOUSE below.
  *
- * The secondary earner exemption (Schedule 6 line 14, $16,386 in every
- * jurisdiction) is NOT modelled: it needs the spouse's working income, and the
- * catalogue carries only `spouseNetIncome`. It can only INCREASE the benefit,
- * by reducing adjusted family net income, so omitting it understates rather
- * than overstates — the conservative direction for a refundable credit.
+ * ADJUSTED FAMILY NET INCOME LANDED 2026-08-03, and closing it fixed a real
+ * defect in the opposite direction from the one that was documented here.
+ *
+ * The phase-out used to measure on `ca.federal.net_income` — the TAXPAYER's
+ * income alone. Schedule 6 line 13 adds line 12 from BOTH columns, so for a
+ * filer with an eligible spouse the base was too low and the benefit was
+ * OVERSTATED. That is the dangerous direction for a refundable credit, and it
+ * had been hidden behind the note about the secondary earner exemption, which
+ * errs the other way.
+ *
+ * The exemption (line 14) is now modelled too. It takes the LOWER-EARNING
+ * spouse, chosen by comparing WORKING incomes, and exempts the lesser of that
+ * person's working income and their own adjusted net income, capped at
+ * $16,386. So the two corrections partly offset for a two-earner couple and
+ * do not offset at all for a one-earner couple, where the exemption is nil
+ * (the lower earner has no working income) but the spouse's net income still
+ * enters the base.
  */
 
 import type { Expr, RateLit, Rule } from "@invaro/opentax-core";
@@ -126,6 +138,34 @@ const HAS_DEPENDANT: Expr = fact("hasEligibleDependant");
 
 /** The two-category test the standard form, Alberta and Nunavut all use. */
 const HAS_FAMILY: Expr = { kind: "or", args: [HAS_SPOUSE, HAS_DEPENDANT] };
+
+/**
+ * Adjusted family net income — Schedule 6 line 15, the base every phase-out
+ * measures on.
+ *
+ *   line 13  your adjusted net income + your eligible spouse's
+ *   line 14  less the secondary earner exemption
+ *
+ * Stated approximation, unchanged from before: none of the four items s.
+ * 122.7(1) strips out of "adjusted net income" is modelled or expressible, so
+ * line 23600 stands in for line 12 in both columns.
+ */
+const SECONDARY_EARNER_MAX = "1638600"; // $16,386 — Schedule 6 line 14, all jurisdictions
+
+const CWB_ADJUSTED_FAMILY_NET_INCOME: Expr = {
+  kind: "max0",
+  arg: {
+    kind: "sub",
+    left: {
+      kind: "add",
+      args: [
+        { kind: "rule", ruleId: "ca.federal.net_income" },
+        { kind: "if", cond: HAS_SPOUSE, then: fact("spouseNetIncome"), else: { kind: "money", cents: "0" } },
+      ],
+    },
+    right: { kind: "rule", ruleId: "ca.federal.cwb_secondary_earner_exemption" },
+  },
+};
 
 /** Working income (Schedule 6 line 5) minus a base, floored at nil. */
 const excess = (left: Expr, right: Expr): Expr => ({
@@ -203,8 +243,10 @@ function twoCatFormula(cfg: TwoCatConfig, workingIncome: Expr): Expr {
       ? money(cfg.maximum)
       : pick(HAS_FAMILY, money(cfg.maximum.family), money(cfg.maximum.single));
 
+  // Schedule 6 line 15, NOT line 23600. Measuring on the taxpayer's own net
+  // income overstated the benefit for every filer with an eligible spouse.
   const reductionExcess = excess(
-    rule("ca.federal.net_income"),
+    rule("ca.federal.cwb_adjusted_family_net_income"),
     pick(HAS_FAMILY, money(cfg.reductionBase.family), money(cfg.reductionBase.single)),
   );
 
@@ -356,7 +398,7 @@ function qcBasicFormula(workingIncome: Expr): Expr {
     rate: rateTerm,
     maximum: qcPick(QC_BASIC.maximum, money),
     reduction: at(
-      excess(rule("ca.federal.net_income"), qcPick(QC_BASIC.reductionBase, money)),
+      excess(rule("ca.federal.cwb_adjusted_family_net_income"), qcPick(QC_BASIC.reductionBase, money)),
       QC_BASIC.reductionRate,
     ),
   });
@@ -374,7 +416,7 @@ function qcDisabilityFormula(workingIncome: Expr): Expr {
     ),
     maximum: money(QC_DISABILITY.maximum),
     reduction: at(
-      excess(rule("ca.federal.net_income"), qcPick(QC_DISABILITY.reductionBase, money)),
+      excess(rule("ca.federal.cwb_adjusted_family_net_income"), qcPick(QC_DISABILITY.reductionBase, money)),
       QC_DISABILITY.reductionRate,
     ),
   });
@@ -430,6 +472,70 @@ const byProvince = (step: string): Expr => ({
 });
 
 export const cwbRules: Rule[] = [
+  {
+    id: "ca.federal.cwb_secondary_earner_exemption",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Secondary earner exemption (Schedule 6 line 14)",
+    citation: {
+      ...CITE,
+      section: "s. 122.7(1)",
+      excerpt:
+        "Secondary earner exemption: If your working income (line 5) is less than your eligible spouse's working income, enter whichever is less from column 1: amount from line 5 or line 12. If your working income (line 5) is equal to or more than your eligible spouse's working income, enter whichever is less from column 2: amount from line 5 or line 12. (maximum $16,386) [CRA Schedule 6, line 14]",
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    // Takes the LOWER EARNER, chosen by comparing WORKING incomes, and exempts
+    // the lesser of that person's working income and their own adjusted net
+    // income — so a spouse with $20,000 of working income but only $12,000 of
+    // net income after deductions exempts $12,000, not $20,000.
+    //
+    // Nil without an eligible spouse: the form says "if you had an eligible
+    // spouse, continue at line 14; if not, continue at line 15".
+    //
+    // $16,386 is the same in every jurisdiction, including the three whose
+    // other amounts are set by federal-provincial agreement rather than
+    // legislation.
+    formula: {
+      kind: "if",
+      cond: HAS_SPOUSE,
+      then: {
+        kind: "min",
+        args: [
+          money(SECONDARY_EARNER_MAX),
+          {
+            kind: "if",
+            cond: {
+              kind: "cmp",
+              op: "lt",
+              left: rule("ca.federal.cwb_working_income"),
+              right: fact("spouseWorkingIncome"),
+            },
+            then: { kind: "min", args: [rule("ca.federal.cwb_working_income"), rule("ca.federal.net_income")] },
+            else: { kind: "min", args: [fact("spouseWorkingIncome"), fact("spouseNetIncome")] },
+          },
+        ],
+      },
+      else: money("0"),
+    },
+  },
+  {
+    id: "ca.federal.cwb_adjusted_family_net_income",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Adjusted family net income for the CWB (Schedule 6 line 15)",
+    citation: {
+      ...CITE,
+      section: "s. 122.7(1)",
+      excerpt:
+        "Add the amounts from line 12 in columns 1 and 2. If you had an eligible spouse, continue at line 14; if not, continue at line 15. … Adjusted family net income: Line 13 minus line 14 [CRA Schedule 6, lines 13 to 15]",
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    formula: CWB_ADJUSTED_FAMILY_NET_INCOME,
+  },
   {
     id: "ca.federal.cwb_working_income",
     version: 1,

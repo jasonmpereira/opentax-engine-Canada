@@ -627,6 +627,14 @@ export const facts: FactSpec[] = [
 
   // ---- Canada Child Benefit (s. 122.6, 122.61) ----
   {
+    id: "spouseWorkingIncome",
+    type: "money",
+    min: "0",
+    description:
+      "The eligible spouse's WORKING income for the Canada Workers Benefit (ITA s. 122.7(1)) — their employment and business income, Schedule 6 line 5 column 2 — in dollars. Distinct from spouseNetIncome, which is line 23600 and includes pensions, investment income and benefits. Both are needed: Schedule 6 line 14 picks the LOWER-earning spouse by comparing WORKING incomes, then exempts the lesser of that person's working income and their net income.",
+    default: { value: "0", rationale: "Assumed no spousal working income absent contrary input" },
+  },
+  {
     id: "provincialCaregiverAmount",
     type: "money",
     min: "0",

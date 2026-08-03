@@ -5253,6 +5253,41 @@ var facts = [
   },
   // ---- Canada Child Benefit (s. 122.6, 122.61) ----
   {
+    id: "provincialCaregiverAmount",
+    type: "money",
+    min: "0",
+    description: "The provincial or territorial caregiver amount from the filer's own Form 428 worksheet, in dollars \u2014 Ontario line 58185, British Columbia line 58175, and line 58400 elsewhere. ATTESTED: every province computes it per dependant against that dependant's net income using its OWN base and maximum, none of which match the federal figures, and a per-dependant income list is not expressible here. Only one province's figure is ever needed, because a filer is resident in exactly one. Yukon takes the FEDERAL amounts instead and ignores this fact.",
+    default: { value: "0", rationale: "Assumed no provincial caregiver amount absent contrary input" }
+  },
+  {
+    id: "provincialInfirmDependantAmount",
+    type: "money",
+    min: "0",
+    description: "Provincial or territorial amount for infirm dependants age 18 or older \u2014 Form 428 line 58200, in dollars. ATTESTED, per dependant, as for provincialCaregiverAmount. Ontario, British Columbia and Yukon have NO line 58200: Ontario and BC fold it into their single combined caregiver amount, and Yukon uses the federal lines, so the fact is ignored for those three.",
+    default: { value: "0", rationale: "Assumed no infirm dependants 18 or older absent contrary input" }
+  },
+  {
+    id: "provincialDisabilityTransferredAmount",
+    type: "money",
+    min: "0",
+    description: "Disability amount transferred from a dependant on the provincial or territorial Form 428, line 58480, in dollars. ATTESTED: each province's worksheet uses its own base and supplement \u2014 Ontario $10,298 / $6,007, BC $9,699 / $5,659, Alberta $17,219 / $12,922 \u2014 so the federal figure cannot be reused. Every one of the twelve jurisdictions has this line.",
+    default: { value: "0", rationale: "Assumed no disability amount transferred absent contrary input" }
+  },
+  {
+    id: "provincialTuitionTransferredAmount",
+    type: "money",
+    min: "0",
+    description: "Tuition amount transferred from a child or grandchild on the provincial or territorial Form 428, line 58600, in dollars. ATTESTED, as the federal equivalent is. NOTE: Ontario, Alberta and Saskatchewan have NO such line \u2014 their Forms 428 carry no tuition transfer from a child \u2014 so the fact is ignored for those three and claiming it there would be wrong.",
+    default: { value: "0", rationale: "Assumed no tuition transferred from a child absent contrary input" }
+  },
+  {
+    id: "provincialAmountsTransferredFromSpouse",
+    type: "money",
+    min: "0",
+    description: "Amounts transferred from a spouse or common-law partner on the provincial or territorial Form 428, line 58640, via the province's Schedule (S2), in dollars. ATTESTED: the schedule works from the spouse's own return and uses provincial amounts throughout. Every one of the twelve jurisdictions has this line.",
+    default: { value: "0", rationale: "Assumed no amounts transferred from a spouse absent contrary input" }
+  },
+  {
     id: "spouseIsDependentDueToInfirmity",
     type: "bool",
     description: "Spouse or common-law partner was dependent on the taxpayer by reason of MENTAL OR PHYSICAL INFIRMITY at any time in the year \u2014 element C of ITA para. 118(1)(a), worth an extra $2,687 in the line 30300 claim and opening the line 30425 Canada caregiver amount. Distinct from spouseHasDisabilityTaxCert: the caregiver test is dependency due to infirmity, which CRA may support with a medical practitioner's statement, not an approved Form T2201.",
@@ -8388,6 +8423,26 @@ function partBAmountsTotal(a) {
       fact14("eiPremiumsPaid"),
       fact14("studentLoanInterest"),
       fact14("tuitionFees"),
+      // The caregiver and transfer lines every Form 428 carries. All are
+      // ATTESTED: each province computes them per dependant against that
+      // dependant's income using its OWN base and maximum — Ontario's
+      // disability transfer works from $10,298, BC's from $9,699, Alberta's
+      // from $17,219 — so neither the federal figure nor another province's
+      // can be reused, and a per-dependant income list is not expressible
+      // here. Only one province's figures are ever needed, because a filer is
+      // resident in exactly one.
+      //
+      // Omitting them was an UNDERSTATEMENT of credit in every province.
+      fact14("provincialCaregiverAmount"),
+      //              58185 / 58175 / 58400
+      ...a.hasSeparateInfirmDependantLine === false ? [] : [fact14("provincialInfirmDependantAmount")],
+      // 58200
+      fact14("provincialDisabilityTransferredAmount"),
+      //                  58480
+      ...a.hasTuitionTransferFromChild === false ? [] : [fact14("provincialTuitionTransferredAmount")],
+      // 58600
+      fact14("provincialAmountsTransferredFromSpouse"),
+      //                 58640
       excess3(fact14("medicalExpenses"), {
         kind: "min",
         args: [
@@ -8453,7 +8508,9 @@ var AB_PART_B_AMOUNTS = {
   medicalCeiling: 2884,
   creditRate: { num: "8", den: "100" },
   donationFirstRate: { num: "60", den: "100" },
-  donationTopRate: { num: "21", den: "100" }
+  donationTopRate: { num: "21", den: "100" },
+  // Alberta's Form 428 carries no tuition transfer from a child (no 58600).
+  hasTuitionTransferFromChild: false
 };
 var rule15 = (ruleId) => ({ kind: "rule", ruleId });
 var AB428 = {
@@ -8619,7 +8676,10 @@ var britishColumbiaRules = [
       disability: 9699,
       medicalCeiling: 2689,
       creditRate: { num: "506", den: "10000" },
-      donationTopRate: { num: "205", den: "1000" }
+      donationTopRate: { num: "205", den: "1000" },
+      // BC folds the infirm-dependant amount into its single combined British
+      // Columbia caregiver amount at line 58175; there is no line 58200.
+      hasSeparateInfirmDependantLine: false
     })
   },
   {
@@ -8746,6 +8806,8 @@ var saskatchewanRules = [
       medicalCeiling: 2681,
       creditRate: { num: "105", den: "1000" },
       donationTopRate: { num: "145", den: "1000" },
+      // Saskatchewan's Form 428 carries no tuition transfer from a child.
+      hasTuitionTransferFromChild: false,
       extraAmounts: [
         // Line 19. A flat claim, unlike the age amount above it, which
         // phases out. A senior therefore gets both.
@@ -9413,9 +9475,26 @@ var territoryRules = [
               { kind: "min", args: [money14(c7(16129)), rule21("ca.federal.basic_personal_amount")] },
               { kind: "min", args: [money14(c7(9028)), rule21("ca.federal.age_amount")] },
               { kind: "if", cond: hasSpouse2, then: rule21("ca.federal.spouse_amount"), else: money14("0") },
+              // Line 58160 "amount from line 30400 of your return" — Yukon
+              // takes the federal eligible dependant amount too, which
+              // already carries its own no-spouse gate.
+              rule21("ca.federal.eligible_dependant_amount"),
               { kind: "min", args: [money14(c7(2e3)), rule21("ca.federal.pension_income_amount")] },
               rule21("ca.federal.disability_amount"),
               rule21("ca.federal.cpp_ei_premium_amount"),
+              // Lines 58170, 58180 and 58189 read "amount from line 30425 /
+              // 30450 / 30500 of your return", so Yukon takes the FEDERAL
+              // caregiver amounts rather than computing its own — which is
+              // why it ignores the attested provincial caregiver facts the
+              // other eleven jurisdictions use.
+              rule21("ca.federal.canada_caregiver_amount_spouse_or_dependant"),
+              rule21("ca.federal.canada_caregiver_amount_other_dependants"),
+              rule21("ca.federal.canada_caregiver_amount_infirm_children"),
+              // 58480, 58600, 58640 — these Yukon states in its own right,
+              // so they use the provincial attested facts like everywhere else.
+              fact19("provincialDisabilityTransferredAmount"),
+              fact19("provincialTuitionTransferredAmount"),
+              fact19("provincialAmountsTransferredFromSpouse"),
               // Line 21. THE ONLY 428 IN CANADA THAT CARRIES THE CANADA
               // EMPLOYMENT AMOUNT. Every other province's Part B omits it,
               // which is exactly why it was missed here first: the shared
@@ -9851,7 +9930,12 @@ var ontarioRules = [
       disability: 10298,
       medicalCeiling: 2885,
       creditRate: { num: "505", den: "10000" },
-      donationTopRate: { num: "1116", den: "10000" }
+      donationTopRate: { num: "1116", den: "10000" },
+      // Ontario has no line 58600 and no line 58200: its Form 428 carries no
+      // tuition transfer from a child, and folds the infirm-dependant amount
+      // into the single combined Ontario caregiver amount at line 58185.
+      hasTuitionTransferFromChild: false,
+      hasSeparateInfirmDependantLine: false
     })
   },
   {
@@ -11450,6 +11534,14 @@ var FACT_FLAGS = [
     key: "spouseAge65",
     help: "spouse is 65 or older at year end",
     boolean: true,
+    group: G_FAMILY
+  },
+  {
+    factId: "spouseWorkingIncome",
+    option: "--spouse-working-income <dollars>",
+    key: "spouseWorkingIncome",
+    help: "eligible spouse's employment and business income for the CWB (Schedule 6 line 5)",
+    boolean: false,
     group: G_FAMILY
   },
   {

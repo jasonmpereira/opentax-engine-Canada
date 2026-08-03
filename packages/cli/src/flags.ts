@@ -137,6 +137,14 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   {
+    factId: "spouseWorkingIncome",
+    option: "--spouse-working-income <dollars>",
+    key: "spouseWorkingIncome",
+    help: "eligible spouse's employment and business income for the CWB (Schedule 6 line 5)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
     factId: "provincialCaregiverAmount",
     option: "--prov-caregiver <dollars>",
     key: "provCaregiver",
