@@ -5200,7 +5200,7 @@ var facts = [
 
 // ../corpus-ca-federal/dist/rules/amt.js
 var fact = (factId) => ({ kind: "fact", factId });
-var rule2 = (ruleId) => ({ kind: "rule", ruleId });
+var rule = (ruleId) => ({ kind: "rule", ruleId });
 var ITA = "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-127.5.html";
 var half = (arg) => ({
   kind: "mulRate",
@@ -5243,14 +5243,14 @@ var amtRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule2("ca.federal.tax_before_credits"),
+        left: rule("ca.federal.tax_before_credits"),
         right: {
           kind: "add",
           args: [
-            rule2("ca.federal.non_refundable_credits"),
-            rule2("ca.federal.donations_credit"),
-            rule2("ca.federal.topup_tax_credit"),
-            rule2("ca.federal.dividend_tax_credit")
+            rule("ca.federal.non_refundable_credits"),
+            rule("ca.federal.donations_credit"),
+            rule("ca.federal.topup_tax_credit"),
+            rule("ca.federal.dividend_tax_credit")
           ]
         }
       }
@@ -5273,20 +5273,20 @@ var amtRules = [
     formula: {
       kind: "add",
       args: [
-        rule2("ca.federal.taxable_income"),
+        rule("ca.federal.taxable_income"),
         // s. 127.52(1)(d)(i) — s. 38(a)'s "½" is read as "1/1". Expressed as
         // the difference between the whole gain and the half already in
         // taxable income, so it stays exact whatever rounding s. 38(a) applied.
         {
           kind: "sub",
           left: fact("capitalGains"),
-          right: rule2("ca.federal.taxable_capital_gains")
+          right: rule("ca.federal.taxable_capital_gains")
         },
         // s. 127.52(1)(j) — half of each restricted deduction comes back.
         // RRSP (s. 146(5)) is NOT in para. (j)'s list and stays fully deducted.
-        half(rule2("ca.federal.union_and_professional_dues")),
-        half(rule2("ca.federal.child_care_expenses")),
-        half(rule2("ca.federal.cpp_self_employment_deduction")),
+        half(rule("ca.federal.union_and_professional_dues")),
+        half(rule("ca.federal.child_care_expenses")),
+        half(rule("ca.federal.cpp_self_employment_deduction")),
         // s. 127.52(1)(f) — s. 82(1) read without para. (b) removes the
         // gross-up. Taking (grossed-up − actual) is the statute's own
         // subtraction and is EXACT; T691 lines 84-85 reach the same place with
@@ -5295,12 +5295,12 @@ var amtRules = [
         {
           kind: "sub",
           left: fact("eligibleDividends"),
-          right: rule2("ca.federal.taxable_eligible_dividends")
+          right: rule("ca.federal.taxable_eligible_dividends")
         },
         {
           kind: "sub",
           left: fact("nonEligibleDividends"),
-          right: rule2("ca.federal.taxable_non_eligible_dividends")
+          right: rule("ca.federal.taxable_non_eligible_dividends")
         }
       ]
     }
@@ -5335,10 +5335,10 @@ var amtRules = [
     formula: {
       kind: "add",
       args: [
-        half(rule2("ca.federal.non_refundable_credits")),
+        half(rule("ca.federal.non_refundable_credits")),
         {
           kind: "mulRate",
-          base: rule2("ca.federal.donations_credit"),
+          base: rule("ca.federal.donations_credit"),
           rate: { num: "4", den: "5" },
           round: "half-up"
         }
@@ -5381,14 +5381,14 @@ var amtRules = [
             kind: "max0",
             arg: {
               kind: "sub",
-              left: rule2("ca.federal.amt_adjusted_taxable_income"),
+              left: rule("ca.federal.amt_adjusted_taxable_income"),
               right: { kind: "param", name: "exemption" }
             }
           },
           rate: { num: "41", den: "200" },
           round: "half-up"
         },
-        right: rule2("ca.federal.amt_basic_minimum_tax_credit")
+        right: rule("ca.federal.amt_basic_minimum_tax_credit")
       }
     }
   },
@@ -5423,8 +5423,8 @@ var amtRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule2("ca.federal.amt_minimum_amount"),
-        right: rule2("ca.federal.basic_federal_tax")
+        left: rule("ca.federal.amt_minimum_amount"),
+        right: rule("ca.federal.basic_federal_tax")
       }
     }
   },
@@ -5461,13 +5461,14 @@ var amtRules = [
     // already satisfies "read without reference to" them.
     formula: {
       kind: "max",
-      args: [rule2("ca.federal.basic_federal_tax"), rule2("ca.federal.amt_minimum_amount")]
+      args: [rule("ca.federal.basic_federal_tax"), rule("ca.federal.amt_minimum_amount")]
     }
   }
 ];
 
 // ../corpus-ca-federal/dist/rules/capital-gains.js
 var fact2 = (factId) => ({ kind: "fact", factId });
+var rule2 = (ruleId) => ({ kind: "rule", ruleId });
 var capitalGainsRules = [
   {
     id: "ca.federal.taxable_capital_gains",
@@ -5550,12 +5551,12 @@ var capitalGainsRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule("ca.federal.taxable_capital_gains"),
+        left: rule2("ca.federal.taxable_capital_gains"),
         right: {
           kind: "max0",
           arg: {
             kind: "sub",
-            left: rule("ca.federal.allowable_capital_losses"),
+            left: rule2("ca.federal.allowable_capital_losses"),
             right: {
               kind: "mulRate",
               base: fact2("businessInvestmentLosses"),
@@ -5633,7 +5634,7 @@ var capitalGainsRules = [
       kind: "min",
       args: [
         fact2("netCapitalLossesOtherYears"),
-        rule("ca.federal.net_taxable_capital_gains")
+        rule2("ca.federal.net_taxable_capital_gains")
       ]
     }
   }
