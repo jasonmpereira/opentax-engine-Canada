@@ -16,7 +16,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && esbuild dist/bin.js --bundle --platform=node --format=esm --outdir=bundle --banner:js=\"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);\" --log-level=warning"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@opencantax/corpus-ca-federal": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "^26.1.0",
     "typescript": "^5.8.3",

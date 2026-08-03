@@ -27,6 +27,14 @@
 import { z } from "zod";
 import { coerceFacts } from "@invaro/opentax-core";
 import type { TypedValueJSON } from "@invaro/opentax-core";
+// PHASE 4, NOT YET RETARGETED. This server still runs the US corpus, and
+// unlike the CLI that is not an import swap. The domain partition below
+// groups the US fact catalogue, and documents.ts is a transcription compiler
+// for US information slips (1099-R, SSA-1099, Form 8606). Canada needs the
+// equivalent for T4 / T4A / T5 / T2202, which does not exist yet. Pointing
+// the schema at the Canadian corpus while the partition and slip compiler
+// stay American would validate Canadian facts against US groupings — worse
+// than either state. Tracked as an open Phase 4 item; the CLI is retargeted.
 import { DEFAULT_TARGET, getCorpus, matchOccupation } from "@invaro/opentax-corpus-us-federal";
 import { compileDocuments, documentsShape } from "./documents.js";
 

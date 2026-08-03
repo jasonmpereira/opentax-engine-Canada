@@ -1,0 +1,12 @@
+{
+  "province": "BC",
+  "maritalStatus": "married",
+  "birthYear": 1980,
+  "spouseNetIncome": 35000,
+  "eligibleDependantNetIncome": 0,
+  "employmentIncome": 120000,
+  "rrspDeduction": 15000,
+  "numChildrenUnder7": 1,
+  "numDependantsUnder19": 2,
+  "charitableDonations": 1200
+}

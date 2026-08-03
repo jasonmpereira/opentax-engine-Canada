@@ -10,7 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "opentax": "node packages/cli/dist/bin.js",
-    "demo": "node packages/cli/dist/bin.js eval --status mfj --wages 120000 --kids 2"
+    "demo": "node packages/cli/dist/bin.js eval --province ON --marital single --birth-year 1985 --spouse-income 0 --dependant-income 0 --employment 85000 --as-of 2025-06-15"
   },
   "devDependencies": {
     "@types/node": "^26.1.0",

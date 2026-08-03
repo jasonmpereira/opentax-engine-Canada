@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import pc from "picocolors";
 import { verifyProof } from "@invaro/opentax-core";
 import type { ProofArtifact } from "@invaro/opentax-core";
-import { getCorpus } from "@invaro/opentax-corpus-us-federal";
+import { getCorpus } from "@opencantax/corpus-ca-federal";
 import { formatValue } from "../render/format.js";
 import { EXIT, emitError, print } from "../render/output.js";
 

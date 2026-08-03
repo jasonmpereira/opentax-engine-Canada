@@ -1,5 +1,5 @@
 import pc from "picocolors";
-import { getCorpus } from "@invaro/opentax-corpus-us-federal";
+import { getCorpus } from "@opencantax/corpus-ca-federal";
 import { EXIT, print } from "../render/output.js";
 
 /** `opentax facts` — list every input the corpus understands. */

@@ -26,6 +26,10 @@ importers:
         version: 3.2.7(@types/node@26.1.0)
 
   packages/cli:
+    dependencies:
+      '@opencantax/corpus-ca-federal':
+        specifier: workspace:*
+        version: link:../corpus-ca-federal
     devDependencies:
       '@invaro/opentax-compose':
         specifier: workspace:*

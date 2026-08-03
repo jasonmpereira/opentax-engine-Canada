@@ -1,0 +1,11 @@
+{
+  "province": "QC",
+  "maritalStatus": "widowed",
+  "birthYear": 1955,
+  "isAge65OrOlder": true,
+  "spouseNetIncome": 0,
+  "eligibleDependantNetIncome": 0,
+  "employmentIncome": 0,
+  "taxablePensionIncome": 100000,
+  "oasBenefits": 9000
+}

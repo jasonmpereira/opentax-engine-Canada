@@ -8,7 +8,7 @@
 
 import pc from "picocolors";
 import { searchRules } from "@invaro/opentax-solve";
-import { getCorpus } from "@invaro/opentax-corpus-us-federal";
+import { getCorpus } from "@opencantax/corpus-ca-federal";
 import { EXIT, print } from "../render/output.js";
 
 export function runSearch(

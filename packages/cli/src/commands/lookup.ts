@@ -6,7 +6,7 @@
 import pc from "picocolors";
 import { factCheck, lookupParameters } from "@invaro/opentax-solve";
 import { parseDollars } from "@invaro/opentax-core";
-import { getCorpus } from "@invaro/opentax-corpus-us-federal";
+import { getCorpus } from "@opencantax/corpus-ca-federal";
 import { formatMoney } from "../render/format.js";
 import { EXIT, print } from "../render/output.js";
 

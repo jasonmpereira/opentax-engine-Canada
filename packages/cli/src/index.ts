@@ -14,7 +14,6 @@ import { runEval } from "./commands/eval.js";
 import { runExplain } from "./commands/explain.js";
 import { runFacts } from "./commands/facts.js";
 import { runLookup } from "./commands/lookup.js";
-import { runOccupation } from "./commands/occupation.js";
 import { runSearch } from "./commands/search.js";
 import {
   runCliffs,
@@ -24,7 +23,6 @@ import {
   runSweep,
 } from "./commands/solve.js";
 import { runSignup } from "./commands/signup.js";
-import { runState } from "./commands/state.js";
 import { runVerify } from "./commands/verify.js";
 import { FACT_FLAGS } from "./flags.js";
 
@@ -155,24 +153,12 @@ program
     process.exitCode = runSearch(queryWords, { asOf: flags.asOf, limit: flags.limit, json: flags.json });
   });
 
-program
-  .command("occupation")
-  .description("is this a § 224 tipped occupation? matches the Treasury list, never guesses")
-  .argument("<title...>", "job title, e.g. `opentax occupation bartender`")
-  .option("--json", "machine-readable output")
-  .action((words: string[], flags) => {
-    process.exitCode = runOccupation(words, { json: flags.json });
-  });
-
-program
-  .command("state")
-  .description("compose a state return (IL-1040, VA 760, CA 540, NY IT-201, PA-40) from a composer-facts JSON file")
-  .requiredOption("--facts <file>", "composer facts JSON (same shape as the MCP compute_state_return tool)")
-  .option("--as-of <date>", "law in force on this ISO date (default: today)")
-  .option("--json", "machine-readable output")
-  .action((flags) => {
-    process.exitCode = runState({ facts: flags.facts, asOf: flags.asOf, json: flags.json });
-  });
+// `occupation` (s. 224 tipped-occupation matching) and `state` (US state
+// return composition) are NOT registered: both are US-only and have no
+// Canadian meaning. Their modules remain on disk against the day a
+// provincial Form 428 composer reuses the `state` machinery — the compose
+// architecture fits Canada better than it fits US states, since every
+// province except Quebec is collected on the T1 itself.
 
 program
   .command("signup")

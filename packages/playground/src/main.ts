@@ -14,6 +14,12 @@ import {
   UnhandledEnumCaseError,
 } from "@invaro/opentax-core";
 import type { DerivationNode, ProofArtifact, TypedValueJSON } from "@invaro/opentax-core";
+// PHASE 4, NOT YET RETARGETED. The playground still runs the US corpus
+// because its FORM is US-shaped — filing status, a Treasury tipped-occupation
+// picker, tips and overtime inputs. Swapping the import alone would render a
+// Canadian engine behind an American questionnaire, which is worse than
+// either state. It needs an HTML + form rewrite against the 33-fact Canadian
+// catalogue, not a one-line change. Tracked as the last open Phase 4 item.
 import { DEFAULT_TARGET, getCorpus, TIPPED_OCCUPATIONS } from "@invaro/opentax-corpus-us-federal";
 
 const corpus = getCorpus();

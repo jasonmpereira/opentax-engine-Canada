@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import pc from "picocolors";
 import { coerceFacts, evaluate, parseDollars } from "@invaro/opentax-core";
-import { DEFAULT_TARGET, getCorpus } from "@invaro/opentax-corpus-us-federal";
+import { DEFAULT_TARGET, getCorpus } from "@opencantax/corpus-ca-federal";
 import { factsFromOptions } from "../flags.js";
 import { formatMoney } from "../render/format.js";
 import { EXIT, emitError, print } from "../render/output.js";
