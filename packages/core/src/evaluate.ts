@@ -424,7 +424,7 @@ function evalExpr(
     }
 
     case "unsupported":
-      throw new NotModeledError(rule.id, expr.reason);
+      throw new NotModeledError(rule.id, expr.reason, expr.authority);
 
     case "stepUnits": {
       const v = evalExpr(expr.value, rule, ctx, children);

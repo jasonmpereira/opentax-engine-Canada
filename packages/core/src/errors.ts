@@ -4,7 +4,7 @@
  * says exactly what is missing.
  */
 
-import type { ValueType } from "./ast.js";
+import type { ValueType, UnsupportedAuthority } from "./ast.js";
 
 /**
  * Every failure follows ONE shape: { code, message, data }.
@@ -113,16 +113,27 @@ export class NoApplicableRuleError extends OpenTaxError {
 export class NotModeledError extends OpenTaxError {
   readonly ruleId: string;
   readonly reason: string;
-  constructor(ruleId: string, reason: string) {
+  /** Where the answer lives, when the refusing node names it. */
+  readonly authority?: UnsupportedAuthority;
+  constructor(ruleId: string, reason: string, authority?: UnsupportedAuthority) {
+    // The link goes in the MESSAGE, not just the structured data: a refusal is
+    // most often read as a thrown string in a log or a CLI, and a pointer the
+    // reader has to go digging for is a pointer they will not follow.
+    const where = authority ? ` See ${authority.cite}: ${authority.url}.` : "";
     super(
       "NOT_MODELED",
-      `rule "${ruleId}" does not model this situation: ${reason} (refusing to guess)`,
+      `rule "${ruleId}" does not model this situation: ${reason} (refusing to guess)${where}`,
     );
     this.ruleId = ruleId;
     this.reason = reason;
+    if (authority) this.authority = authority;
   }
   override data(): Record<string, unknown> {
-    return { ruleId: this.ruleId, reason: this.reason };
+    return {
+      ruleId: this.ruleId,
+      reason: this.reason,
+      ...(this.authority ? { authority: this.authority } : {}),
+    };
   }
 }
 

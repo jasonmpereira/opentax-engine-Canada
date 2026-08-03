@@ -28,6 +28,30 @@ export interface BracketRow {
 
 export type CmpOp = "lt" | "le" | "gt" | "ge" | "eq" | "ne";
 
+/**
+ * Where to go to close a gap an `unsupported` node refuses on.
+ *
+ * A refusal that only says what it cannot do leaves the reader stuck. This
+ * carries a RESOLVABLE pointer to the provision, form or publication that
+ * would answer the question — so "I don't know" always comes with "and here
+ * is where the answer lives".
+ */
+export interface UnsupportedAuthority {
+  /**
+   * Resolvable URL: the provision on laws-lois.justice.gc.ca, the CRA page
+   * for a form, or the publication's landing page. Must resolve on its own —
+   * a bare section number is not a link.
+   */
+  url: string;
+  /** What the URL points AT, e.g. "ITA s. 63(2)" or "CRA Form T2203". */
+  cite: string;
+  /**
+   * Optional: what someone would have to DO with it. Use where the gap is a
+   * missing document or datum rather than unwritten code.
+   */
+  needed?: string;
+}
+
 export type Expr =
   // literals
   | { kind: "money"; cents: string }
@@ -53,8 +77,14 @@ export type Expr =
   // int units of "$X or fraction thereof" (ceil) — e.g. CTC phase-out steps
   | { kind: "stepUnits"; value: Expr; unitCents: string; mode: "ceil" | "floor" }
   // a region of law the corpus deliberately does NOT model: evaluating this
-  // throws NOT_MODELED (fail loud, never wrong-but-plausible)
-  | { kind: "unsupported"; reason: string }
+  // throws NOT_MODELED (fail loud, never wrong-but-plausible).
+  //
+  // `authority` points at what would CLOSE the gap. It is optional on the node
+  // so that adding it churns no existing rule hash — `canonical` drops absent
+  // keys, so a node without it serializes exactly as before. A corpus may
+  // nonetheless require it of every refusal it contains; corpus-ca-federal
+  // does, enforced by a test.
+  | { kind: "unsupported"; reason: string; authority?: UnsupportedAuthority }
   // logic
   | { kind: "cmp"; op: CmpOp; left: Expr; right: Expr }
   | { kind: "and"; args: Expr[] }

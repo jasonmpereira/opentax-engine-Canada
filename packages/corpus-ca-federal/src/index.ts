@@ -16,7 +16,13 @@
  * Everything NOT modelled still FAILS LOUD, in one of two ways. A target with
  * no rule raises NoApplicableRule. A rule that exists but covers a provision
  * deliberately out of scope raises NotModeled from an `unsupported` node —
- * child care (s. 63), capital losses and Schedule 8 CPP all work this way.
+ * s. 63(2) child care, capital losses, the Schedule 8 shared ceiling and the
+ * EI benefit repayment all work this way.
+ *
+ * EVERY refusal in this corpus carries a LINK to what would close it (Jason's
+ * rule, 2026-08-01): a resolvable URL, what it points at, and what would have
+ * to be done with it. test/refusal-links.test.ts walks every rule and fails if
+ * one is missing, so the next refusal written cannot forget.
  *
  * The one place a gap CANNOT fail loud is an ADDITIVE component of line 42000
  * that is simply absent — an absent addend is just a smaller total, which no
@@ -104,12 +110,14 @@ import { taxableIncomeRules } from "./rules/taxable-income.js";
  * TODO(rules/deductions.ts): s. 63(2) only — the supporting-person cap, which
  *   needs weeks of school/infirmity/confinement no fact expresses. s. 63(1)
  *   and (3) landed 2026-08-01.
- * TODO(rules/social-benefits-repayment.ts): the EI benefit repayment (para.
- *   60(v.1)) is the other limb of line 23500 and is NOT modelled, so that
- *   deduction is understated — and net income overstated — for a filer whose
- *   EI is clawed back. Left silent rather than refusing because converting
- *   currently-answerable EI returns into refusals is Jason's call. The s. 60(w)
- *   half landed 2026-08-01: net income is now 23400 − 23500.
+ * TODO(rules/social-benefits-repayment.ts): the EI benefit repayment (EI Act
+ *   s. 145; deductible under ITA para. 60(v.1)) is the other limb of line
+ *   23500 and now REFUSES rather than answering quietly — Jason's call,
+ *   2026-08-01. Closing it needs the SPECIAL-benefit portion of EI received,
+ *   which s. 145(1)(a) excludes from the repayment base and the `eiBenefits`
+ *   fact does not separate. The refusal is narrow: it bites only where EI was
+ *   received AND line 23400 exceeds $82,125 (1.25x the maximum yearly
+ *   insurable earnings).
  * TODO(rules/tax-brackets.ts): TY2026 still refuses, deliberately. The
  *   thresholds ARE now published and pinned, and the 2026 lowest rate is
  *   settled at 14% — see docs/research/ty2026-readiness.md. What blocks the

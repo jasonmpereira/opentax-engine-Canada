@@ -260,6 +260,12 @@ export const cppSelfEmployedRules: Rule[] = [
       },
       then: {
         kind: "unsupported",
+        authority: {
+          url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/5000-s8.html",
+          cite: "CRA Schedule 8 (5000-S8), Part 5; Canada Pension Plan, R.S.C. 1985, c. C-8",
+          needed:
+            "Schedule 8 Part 5 apportions ONE set of CPP ceilings across employment and self-employment earnings. Modelling it needs the pensionable-employment-earnings figure the corpus does not hold, and C-8 is not yet committed to docs/sources/.",
+        },
         reason:
           "This return has BOTH self-employment income and CPP already contributed through employment. The YMPE and YAMPE ceilings apply once across all pensionable earnings, so the two paths must be reconciled against a shared ceiling (Schedule 8 Part 5). Computing the self-employment contribution in isolation would over-state it. Provide one or the other, or wait for the Part 5 reconciliation rule.",
       },

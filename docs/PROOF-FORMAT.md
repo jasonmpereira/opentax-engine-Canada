@@ -214,8 +214,22 @@ verifier must implement it exactly:
   the `asOf` validity window: `effectiveFrom ≤ asOf < effectiveTo`, at most
   one version valid at a time); `param(name)` reads the rule's own pinned
   parameter table.
-- `unsupported(reason)`: evaluating it **throws** (`NOT_MODELED`). A proof
-  can never contain a value that passed through one.
+- `unsupported(reason, authority?)`: evaluating it **throws**
+  (`NOT_MODELED`). A proof can never contain a value that passed through one.
+
+  `authority` is the answer to "so where DOES the answer live?" — a resolvable
+  `url`, a `cite` naming what it points at, and optionally `needed`, saying
+  what someone would have to do with it. The engine puts the link in the error
+  MESSAGE as well as in `data()`, because a refusal is most often read as a
+  thrown string in a log or a CLI, and a pointer the reader has to go digging
+  for is a pointer they will not follow.
+
+  The field is **optional in the engine and mandatory in
+  `@opencantax/corpus-ca-federal`**, where a test walks every rule and fails
+  if any refusal lacks one. Optional at the AST level is what allowed it to be
+  added without changing a single existing rule hash — `canonical` drops
+  absent keys, so a node without `authority` serializes exactly as it did
+  before. The US corpus's 245 rules and merkle root are unmoved.
 
 ## 7 · Verification algorithm
 

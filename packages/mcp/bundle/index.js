@@ -21684,13 +21684,22 @@ var NoApplicableRuleError = class extends OpenTaxError {
 var NotModeledError = class extends OpenTaxError {
   ruleId;
   reason;
-  constructor(ruleId, reason) {
-    super("NOT_MODELED", `rule "${ruleId}" does not model this situation: ${reason} (refusing to guess)`);
+  /** Where the answer lives, when the refusing node names it. */
+  authority;
+  constructor(ruleId, reason, authority) {
+    const where = authority ? ` See ${authority.cite}: ${authority.url}.` : "";
+    super("NOT_MODELED", `rule "${ruleId}" does not model this situation: ${reason} (refusing to guess)${where}`);
     this.ruleId = ruleId;
     this.reason = reason;
+    if (authority)
+      this.authority = authority;
   }
   data() {
-    return { ruleId: this.ruleId, reason: this.reason };
+    return {
+      ruleId: this.ruleId,
+      reason: this.reason,
+      ...this.authority ? { authority: this.authority } : {}
+    };
   }
 };
 var UnhandledEnumCaseError = class extends OpenTaxError {
@@ -22199,7 +22208,7 @@ function evalExpr(expr, rule, ctx, children) {
       return { type: "money", cents: divRound(a * b, c2, expr.round) };
     }
     case "unsupported":
-      throw new NotModeledError(rule.id, expr.reason);
+      throw new NotModeledError(rule.id, expr.reason, expr.authority);
     case "stepUnits": {
       const v = evalExpr(expr.value, rule, ctx, children);
       if (v === POISON)

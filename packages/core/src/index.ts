@@ -13,6 +13,7 @@ export type {
   Expr,
   RateLit,
   TypedValueJSON,
+  UnsupportedAuthority,
   Value,
   ValueType,
 } from "./ast.js";

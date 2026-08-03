@@ -198,6 +198,12 @@ export const deductionRules: Rule[] = [
         },
         then: {
           kind: "unsupported",
+          authority: {
+            url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-63.html",
+            cite: "ITA s. 63(2); CRA Form T778",
+            needed:
+              "The s. 63(2) cap is a weekly formula (A x C) over the number of weeks the supporting person was enrolled full-time, confined to a bed or wheelchair, in prison, or living apart owing to marital breakdown. No fact expresses any of those weeks; Form T778 is where a filer reports them.",
+          },
           reason:
             "ITA s. 63(2) applies: the taxpayer has a supporting person (spouse or common-law partner) whose income is lower than the taxpayer's. In that case the child care deduction is capped at the lesser of the s. 63(1) amount and a formula (A x C) built from the 'periodic child care expense amount' and the number of weeks the supporting person was enrolled in an educational programme, confined to a bed or wheelchair, in a prison, or living apart owing to marital breakdown. No fact expresses any of those weeks, and in the ordinary two-parent case this rule is what requires the LOWER-income spouse to make the claim. Computing s. 63(1) alone here would produce a plausible wrong deduction. Claim the child care on the lower-income spouse's return, or provide childcareExpenses = 0.",
         },

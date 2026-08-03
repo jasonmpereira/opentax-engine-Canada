@@ -72,6 +72,12 @@ export const capitalGainsRules: Rule[] = [
     output: { type: "money" },
     formula: {
       kind: "unsupported",
+      authority: {
+        url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
+        cite: "ITA ss. 3(b), 38(b)-(c), 111(1)(b), 110.6, 41",
+        needed:
+          "Rules for the s. 3(b) netting of gains against allowable capital losses, net capital losses of other years, allowable business investment losses, the lifetime capital gains exemption and listed personal property. Statute in hand; code unwritten.",
+      },
       reason:
         "Capital losses are not modelled in v1. The corpus computes taxable capital gains from the `capitalGains` fact only (s. 38(a)); it does not implement the s. 3(b) netting of gains against allowable capital losses, net capital losses of other years (s. 111(1)(b)), allowable business investment losses (s. 38(c)), the lifetime capital gains exemption (s. 110.6), or listed personal property (s. 41). A return involving any of these cannot be computed by this corpus.",
     },

@@ -119,24 +119,65 @@ export const socialBenefitsRepaymentRules: Rule[] = [
     // exactly like the deliberate TY2026 refusal and be very hard to spot.
     // Same lazy-dispatch idiom as `byProvince` in rules/cwb.ts.
     //
-    // KNOWN GAP: line 23500 is a SUM. Its other limb is the Employment
-    // Insurance benefit repayment (para. 60(v.1)), triggered when line 23400
-    // exceeds $82,125. The `eiBenefits` fact exists but no rule models the
-    // repayment, so for an affected filer this deduction is understated and
-    // net income correspondingly overstated — the same class of defect this
-    // rule fixes for OAS. It is left as a silent gap rather than a refusal
-    // because converting currently-answerable EI returns into refusals is a
-    // policy call for Jason, not a drive-by. Recorded in index.ts.
+    // LINE 23500 IS A SUM, and its other limb REFUSES.
+    //
+    // The Employment Insurance benefit repayment is levied by EI Act s. 145
+    // and made deductible by ITA para. 60(v.1). It is not modelled, so leaving
+    // it silent would understate this deduction and overstate net income —
+    // exactly the defect this rule fixes for OAS. Jason's call, 2026-08-01:
+    // refuse rather than answer quietly.
+    //
+    // The refusal is narrow. It bites only where the repayment could actually
+    // arise, which CRA states as both limbs together: an amount on line 11900
+    // AND line 23400 over $82,125. A filer with no EI, or with EI below the
+    // threshold, computes normally.
+    //
+    // THE THRESHOLD IS DERIVED, NOT A SEPARATE CONSTANT. EI Act s. 145(1)
+    // triggers where income "exceeds 1.25 times the maximum yearly insurable
+    // earnings", and 1.25 x $65,700 = $82,125 — matching the figure printed on
+    // 5006-R p. 4 exactly. The MIE is pinned in docs/parameters/cpp-ei-t4127.json
+    // from T4127 Table 8.28, so this figure rests on that one rather than
+    // floating free. A TY2026 version must recompute it from the 2026 MIE
+    // ($68,900 -> $86,125), never index $82,125 on its own.
+    parameters: {
+      eiRepaymentThreshold: { value: c(82125), type: "money" },
+    },
     formula: {
       kind: "if",
       cond: {
-        kind: "cmp",
-        op: "le",
-        left: fact("oasBenefits"),
-        right: { kind: "money", cents: "0" },
+        kind: "and",
+        args: [
+          { kind: "cmp", op: "gt", left: fact("eiBenefits"), right: { kind: "money", cents: "0" } },
+          {
+            kind: "cmp",
+            op: "gt",
+            left: rule("ca.federal.net_income_before_adjustments"),
+            right: { kind: "param", name: "eiRepaymentThreshold" },
+          },
+        ],
       },
-      then: { kind: "money", cents: "0" },
-      else: rule("ca.federal.oas_recovery_tax"),
+      then: {
+        kind: "unsupported",
+        authority: {
+          url: "https://laws-lois.justice.gc.ca/eng/acts/E-5.6/section-145.html",
+          cite: "Employment Insurance Act, S.C. 1996, c. 23, s. 145; ITA para. 60(v.1)",
+          needed:
+            "EI Act s. 145(1) requires repayment of 30% of the lesser of total benefits (excluding special benefits and Part VII.1 benefits) and the excess of income over 1.25x the maximum yearly insurable earnings. Modelling it needs the SPECIAL-benefit portion of the EI received, which the `eiBenefits` fact does not separate — special benefits (sickness, maternity, parental, compassionate care) are excluded from the repayment base.",
+        },
+        reason:
+          "This filer's Employment Insurance benefits are subject to the EI Act s. 145 benefit repayment: EI was received and net income before adjustments exceeds $82,125 (1.25x the $65,700 maximum yearly insurable earnings). That repayment is the second limb of T1 line 23500 and is not modelled, so both the line 23500 deduction and net income would be wrong. The `eiBenefits` fact does not distinguish special benefits (sickness, maternity, parental, compassionate care), which s. 145(1)(a) excludes from the repayment base, so the amount cannot be derived from what this corpus holds.",
+      },
+      else: {
+        kind: "if",
+        cond: {
+          kind: "cmp",
+          op: "le",
+          left: fact("oasBenefits"),
+          right: { kind: "money", cents: "0" },
+        },
+        then: { kind: "money", cents: "0" },
+        else: rule("ca.federal.oas_recovery_tax"),
+      },
     },
   },
 ];
