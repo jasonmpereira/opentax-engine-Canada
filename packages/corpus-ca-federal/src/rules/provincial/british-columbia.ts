@@ -18,25 +18,15 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
+import { c, excess, partB } from "./part-b.js";
 
-const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
-const money = (cents: string): Expr => ({ kind: "money", cents });
-const c = (dollars: number): string => String(BigInt(dollars) * 100n);
 
 const BC428 = {
   source: "Income Tax Act, R.S.B.C. 1996, c. 215; CRA form BC428 (5010-C, 2025)",
   url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/british-columbia.html",
 };
 
-const excess = (left: Expr, right: Expr): Expr => ({ kind: "max0", arg: { kind: "sub", left, right } });
-const hasSpouse: Expr = {
-  kind: "or",
-  args: [
-    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "married" } },
-    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "common-law" } },
-  ],
-};
 
 export const britishColumbiaRules: Rule[] = [
   {
@@ -72,78 +62,25 @@ export const britishColumbiaRules: Rule[] = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    parameters: {
-      basicPersonal: { value: c(12932), type: "money" },
-      ageMax: { value: c(5799), type: "money" },
-      spouseBase: { value: c(12181), type: "money" },
-      spouseMax: { value: c(11073), type: "money" },
-      pensionMax: { value: c(1000), type: "money" },
-      disability: { value: c(9699), type: "money" },
-      medicalCeiling: { value: c(2689), type: "money" },
-      donationFirstTier: { value: c(200), type: "money" },
-    },
-    // Same Part B shape as Ontario but every amount differs, including the
-    // medical ceiling ($2,689 against Ontario's $2,885) and the pension
-    // maximum ($1,000 against $1,762). Nothing carries over between provinces.
+    // Every amount differs from Ontario's, including the medical ceiling
+    // ($2,689 against $2,885) and the pension maximum ($1,000 against $1,762).
+    // Nothing carries over between provinces except the 3% medical rate and
+    // the 15% age phase-out rate, both of which live in the shared builder.
     //
-    // The spouse amount is GATED on actually having a spouse — the defect the
-    // TaxTips comparison caught in Ontario, avoided here by construction.
-    formula: {
-      kind: "add",
-      args: [
-        {
-          kind: "mulRate",
-          base: {
-            kind: "add",
-            args: [
-              { kind: "param", name: "basicPersonal" },
-              { kind: "if", cond: fact("isAge65OrOlder"), then: { kind: "param", name: "ageMax" }, else: money("0") },
-              {
-                kind: "if",
-                cond: hasSpouse,
-                then: { kind: "min", args: [{ kind: "param", name: "spouseMax" }, excess({ kind: "param", name: "spouseBase" }, fact("spouseNetIncome"))] },
-                else: money("0"),
-              },
-              {
-                kind: "if",
-                cond: fact("hasEligibleDependant"),
-                then: { kind: "min", args: [{ kind: "param", name: "spouseMax" }, excess({ kind: "param", name: "spouseBase" }, fact("eligibleDependantNetIncome"))] },
-                else: money("0"),
-              },
-              { kind: "if", cond: fact("isAge65OrOlder"), then: { kind: "min", args: [{ kind: "param", name: "pensionMax" }, fact("taxablePensionIncome")] }, else: money("0") },
-              { kind: "if", cond: fact("hasDisabilityTaxCert"), then: { kind: "param", name: "disability" }, else: money("0") },
-              fact("cppContributionsPaid"),
-              fact("eiPremiumsPaid"),
-              fact("studentLoanInterest"),
-              fact("tuitionFees"),
-              excess(fact("medicalExpenses"), {
-                kind: "min",
-                args: [
-                  { kind: "param", name: "medicalCeiling" },
-                  { kind: "mulRate", base: rule("ca.federal.net_income"), rate: { num: "3", den: "100" }, round: "half-up" },
-                ],
-              }),
-            ],
-          },
-          rate: { num: "506", den: "10000" },
-          round: "half-up",
-        },
-        // Donations at BC's own two rates: 5.06% on the first $200, then the
-        // top marginal rate of 20.5%.
-        {
-          kind: "mulRate",
-          base: { kind: "min", args: [{ kind: "param", name: "donationFirstTier" }, rule("ca.federal.total_gifts")] },
-          rate: { num: "506", den: "10000" },
-          round: "half-up",
-        },
-        {
-          kind: "mulRate",
-          base: excess(rule("ca.federal.total_gifts"), { kind: "param", name: "donationFirstTier" }),
-          rate: { num: "205", den: "1000" },
-          round: "half-up",
-        },
-      ],
-    },
+    // BC is one of the few provinces that CAPS the spouse claim below its own
+    // base: $11,073 claimable against a $12,181 base.
+    formula: partB({
+      basicPersonal: 12932,
+      ageMax: 5799,
+      ageThreshold: 43169,
+      spouseBase: 12181,
+      spouseMax: 11073,
+      pensionMax: 1000,
+      disability: 9699,
+      medicalCeiling: 2689,
+      creditRate: { num: "506", den: "10000" },
+      donationTopRate: { num: "205", den: "1000" },
+    }),
   },
   {
     id: "ca.bc.tax_reduction",

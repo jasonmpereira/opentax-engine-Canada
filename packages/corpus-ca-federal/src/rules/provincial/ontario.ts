@@ -36,18 +36,17 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
+import { c, excess, partB } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 const money = (cents: string): Expr => ({ kind: "money", cents });
-const c = (dollars: number): string => String(BigInt(dollars) * 100n);
 
 const ON428 = {
   source: "Ontario Taxation Act, 2007, S.O. 2007, c. 11, Sch. A; CRA form ON428 (5006-C, 2025)",
   url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/ontario.html",
 };
 
-const excess = (left: Expr, right: Expr): Expr => ({ kind: "max0", arg: { kind: "sub", left, right } });
 
 export const ontarioRules: Rule[] = [
   {
@@ -84,111 +83,35 @@ export const ontarioRules: Rule[] = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    parameters: {
-      basicPersonal: { value: c(12747), type: "money" },
-      ageMax: { value: c(6223), type: "money" },
-      spouseBase: { value: c(11905), type: "money" },
-      spouseMax: { value: c(10823), type: "money" },
-      pensionMax: { value: c(1762), type: "money" },
-      disability: { value: c(10298), type: "money" },
-      medicalCeiling: { value: c(2885), type: "money" },
-      donationFirstTier: { value: c(200), type: "money" },
-    },
     // Ontario mirrors the federal Part B shape but with its OWN amounts and
     // its own 5.05% rate — none of the federal figures carries over. The
     // spouse amount has a base of $11,905 and a MAXIMUM CLAIM of $10,823,
     // which are different numbers doing different jobs: the base is reduced by
     // the spouse's income, and the result is then capped.
     //
-    // The age amount's own income phase-out uses Worksheet ON428 and is not
-    // modelled; the maximum is applied where the age condition is met.
-    formula: {
-      kind: "add",
-      args: [
-        {
-          kind: "mulRate",
-          base: {
-            kind: "add",
-            args: [
-              { kind: "param", name: "basicPersonal" },
-              { kind: "if", cond: fact("isAge65OrOlder"), then: { kind: "param", name: "ageMax" }, else: money("0") },
-              // GATED ON ACTUALLY HAVING A SPOUSE. Without this a single
-              // filer, whose spouseNetIncome defaults to 0, collects the full
-              // $10,823 spouse amount — worth $546.56 of Ontario credit, and
-              // it cascades into the surtax because the surtax is computed on
-              // tax after credits. Caught by the TaxTips comparison, which
-              // showed our surtax short by ~$306 at two different incomes:
-              // 0.56 x $546.56 is $306.07, and the 56% is the combined
-              // marginal surtax rate above the second tier.
-              {
-                kind: "if",
-                cond: {
-                  kind: "or",
-                  args: [
-                    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "married" } },
-                    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "common-law" } },
-                  ],
-                },
-                then: {
-                  kind: "min",
-                  args: [
-                    { kind: "param", name: "spouseMax" },
-                    excess({ kind: "param", name: "spouseBase" }, fact("spouseNetIncome")),
-                  ],
-                },
-                else: money("0"),
-              },
-              {
-                kind: "if",
-                cond: fact("hasEligibleDependant"),
-                then: {
-                  kind: "min",
-                  args: [
-                    { kind: "param", name: "spouseMax" },
-                    excess({ kind: "param", name: "spouseBase" }, fact("eligibleDependantNetIncome")),
-                  ],
-                },
-                else: money("0"),
-              },
-              { kind: "if", cond: fact("isAge65OrOlder"), then: { kind: "min", args: [{ kind: "param", name: "pensionMax" }, fact("taxablePensionIncome")] }, else: money("0") },
-              { kind: "if", cond: fact("hasDisabilityTaxCert"), then: { kind: "param", name: "disability" }, else: money("0") },
-              fact("cppContributionsPaid"),
-              fact("eiPremiumsPaid"),
-              fact("studentLoanInterest"),
-              fact("tuitionFees"),
-              // Medical: expenses less the LESSER of $2,885 and 3% of net
-              // income — the same shape as federal but Ontario's own ceiling.
-              excess(
-                fact("medicalExpenses"),
-                {
-                  kind: "min",
-                  args: [
-                    { kind: "param", name: "medicalCeiling" },
-                    { kind: "mulRate", base: rule("ca.federal.net_income"), rate: { num: "3", den: "100" }, round: "half-up" },
-                  ],
-                },
-              ),
-            ],
-          },
-          rate: { num: "505", den: "10000" },
-          round: "half-up",
-        },
-        // Donations, credited at Ontario's own two rates rather than the
-        // Part B rate: 5.05% on the first $200 and 11.16% above it.
-        {
-          kind: "mulRate",
-          base: { kind: "min", args: [{ kind: "param", name: "donationFirstTier" }, rule("ca.federal.total_gifts")] },
-          rate: { num: "505", den: "10000" },
-          round: "half-up",
-        },
-        {
-          kind: "mulRate",
-          base: excess(rule("ca.federal.total_gifts"), { kind: "param", name: "donationFirstTier" }),
-          rate: { num: "1116", den: "10000" },
-          round: "half-up",
-        },
-      ],
-    },
+    // The spouse amount is GATED on actually having a spouse. Without the
+    // gate a single filer, whose spouseNetIncome defaults to 0, collects the
+    // full $10,823 — worth $546.56 of Ontario credit, and it cascades into the
+    // surtax because the surtax is computed on tax AFTER credits. Caught by
+    // the TaxTips comparison, which showed our surtax short by ~$306 at two
+    // different incomes: 0.56 x $546.56 is $306.07, and 56% is the combined
+    // marginal surtax rate above the second tier. The gate now lives in the
+    // shared builder, so no province can omit it.
+    //
+    // Donations get 11.16% above $200 — Ontario's top marginal rate, not its
+    // 5.05% credit rate.
+    formula: partB({
+      basicPersonal: 12747,
+      ageMax: 6223,
+      ageThreshold: 46330,
+      spouseBase: 11905,
+      spouseMax: 10823,
+      pensionMax: 1762,
+      disability: 10298,
+      medicalCeiling: 2885,
+      creditRate: { num: "505", den: "10000" },
+      donationTopRate: { num: "1116", den: "10000" },
+    }),
   },
   {
     id: "ca.on.tax_before_surtax",

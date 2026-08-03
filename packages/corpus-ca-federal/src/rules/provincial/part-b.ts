@@ -1,0 +1,158 @@
+/**
+ * The Part B block every provincial Form 428 shares.
+ *
+ * Each province's Part B is the SAME LADDER of credit amounts — basic
+ * personal, age, spouse, eligible dependant, pension, disability, CPP/EI,
+ * student loan interest, tuition, medical — totalled and multiplied by that
+ * province's lowest tax rate, with donations added at their own two rates.
+ * Only the numbers move. Writing it out twelve times invites twelve different
+ * bugs, and it did: the age amount was given at its full maximum in both
+ * Ontario and British Columbia, and the pension amount was gated on being 65,
+ * neither of which is the law.
+ *
+ * THE AGE AMOUNT PHASES OUT. Every province's Worksheet 428 line 58080 has
+ * the same three-line shape as federal s. 118(2) — a maximum, an income
+ * threshold and a 15% reduction rate — with per-province numbers (Ontario
+ * $6,223 over $46,330; BC $5,799 over $43,169; Alberta $6,221 over $46,308).
+ * The 15% is common to all of them. Giving the maximum unconditionally
+ * overstates the credit for every senior above the threshold.
+ *
+ * THE PENSION AMOUNT IS NOT AGE-GATED. Federal s. 118(3), which the provinces
+ * mirror, is the lesser of the maximum and eligible pension income, with no
+ * age condition at all — a 60-year-old drawing a registered pension plan
+ * annuity qualifies. The federal rule in non-refundable-credits.ts had this
+ * right; the two provincial copies did not.
+ *
+ * The medical floor is the lesser of a per-province ceiling and 3% of net
+ * income, and the 3% likewise holds in every jurisdiction — it is the ceiling
+ * that moves.
+ */
+
+import type { Expr } from "@invaro/opentax-core";
+import type { RateLit } from "@invaro/opentax-core";
+
+const fact = (factId: string): Expr => ({ kind: "fact", factId });
+const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
+const money = (cents: string): Expr => ({ kind: "money", cents });
+
+/** Dollars to integer cents. Provincial amounts are always whole dollars. */
+export const c = (dollars: number): string => String(BigInt(dollars) * 100n);
+
+export const excess = (left: Expr, right: Expr): Expr => ({
+  kind: "max0",
+  arg: { kind: "sub", left, right },
+});
+
+/** Married or common-law — the gate the Ontario spouse amount was missing. */
+export const hasSpouse: Expr = {
+  kind: "or",
+  args: [
+    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "married" } },
+    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "common-law" } },
+  ],
+};
+
+export interface PartBAmounts {
+  /** Line 58040 basic personal amount. */
+  basicPersonal: number;
+  /** Line 58080 maximum, and the Worksheet 428 income threshold it phases out over. */
+  ageMax: number;
+  ageThreshold: number;
+  /** Line 18 spouse base. Most provinces equal the BPA; some do not. */
+  spouseBase: number;
+  /**
+   * Line 58120 cap, where the province states one. BC caps the spouse claim
+   * at $11,073 against a $12,181 base; Alberta states no cap at all.
+   */
+  spouseMax?: number;
+  /** Line 58360 pension income maximum. NOT age-gated. */
+  pensionMax: number;
+  /** Line 58440 disability amount for self. */
+  disability: number;
+  /** The dollar ceiling in "whichever is less: $X or 3% of net income". */
+  medicalCeiling: number;
+  /** The province's lowest tax rate — Part B's multiplier. */
+  creditRate: RateLit;
+  /** Donations: first $200 at the credit rate, the rest at this one. */
+  donationTopRate: RateLit;
+  /**
+   * Alberta gives 60% on the first $200 rather than its 8% credit rate — the
+   * only province that departs from the pattern. Defaults to `creditRate`.
+   */
+  donationFirstRate?: RateLit;
+}
+
+/**
+ * Build the Part B total: the credit-rate block plus donations at their own
+ * two rates. Returns an Expr for a rule's `formula`; the caller supplies the
+ * citation and any province-specific additions.
+ */
+export function partB(a: PartBAmounts): Expr {
+  const spouseClaim = (base: number, dependantIncome: string): Expr => {
+    const raw = excess(money(c(base)), fact(dependantIncome));
+    return a.spouseMax === undefined ? raw : { kind: "min", args: [money(c(a.spouseMax)), raw] };
+  };
+
+  return {
+    kind: "add",
+    args: [
+      {
+        kind: "mulRate",
+        base: {
+          kind: "add",
+          args: [
+            money(c(a.basicPersonal)),
+            // s. 118(2)'s provincial mirror: the maximum reduced by 15% of
+            // net income above the threshold, floored at nil.
+            {
+              kind: "if",
+              cond: fact("isAge65OrOlder"),
+              then: excess(money(c(a.ageMax)), {
+                kind: "mulRate",
+                base: excess(rule("ca.federal.net_income"), money(c(a.ageThreshold))),
+                rate: { num: "15", den: "100" },
+                round: "half-up",
+              }),
+              else: money("0"),
+            },
+            { kind: "if", cond: hasSpouse, then: spouseClaim(a.spouseBase, "spouseNetIncome"), else: money("0") },
+            {
+              kind: "if",
+              cond: fact("hasEligibleDependant"),
+              then: spouseClaim(a.spouseBase, "eligibleDependantNetIncome"),
+              else: money("0"),
+            },
+            // No age condition — s. 118(3) has none.
+            { kind: "min", args: [money(c(a.pensionMax)), fact("taxablePensionIncome")] },
+            { kind: "if", cond: fact("hasDisabilityTaxCert"), then: money(c(a.disability)), else: money("0") },
+            fact("cppContributionsPaid"),
+            fact("eiPremiumsPaid"),
+            fact("studentLoanInterest"),
+            fact("tuitionFees"),
+            excess(fact("medicalExpenses"), {
+              kind: "min",
+              args: [
+                money(c(a.medicalCeiling)),
+                { kind: "mulRate", base: rule("ca.federal.net_income"), rate: { num: "3", den: "100" }, round: "half-up" },
+              ],
+            }),
+          ],
+        },
+        rate: a.creditRate,
+        round: "half-up",
+      },
+      {
+        kind: "mulRate",
+        base: { kind: "min", args: [money(c(200)), rule("ca.federal.total_gifts")] },
+        rate: a.donationFirstRate ?? a.creditRate,
+        round: "half-up",
+      },
+      {
+        kind: "mulRate",
+        base: excess(rule("ca.federal.total_gifts"), money(c(200))),
+        rate: a.donationTopRate,
+        round: "half-up",
+      },
+    ],
+  };
+}

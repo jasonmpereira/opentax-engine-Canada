@@ -1,12 +1,12 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:70cafd33e4cd2c16a703558464fde8ca50dcdb964c514a81893c3dafac9a50d7",
+  "merkleRoot": "sha256:b535f2c1b41fd2352e0bdf3f8968ac90a29e879c8c1864fd32e7ac6d16acedf1",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 110,
   "factCount": 69,
   "rules": {
-    "ca.bc.non_refundable_credits@1": "sha256:e1cc07fb4f66ee8d821e20276462f810f34536faee0b3c1c71831b226a267694",
+    "ca.bc.non_refundable_credits@1": "sha256:4e98ccbea9c1de1084c8a34cea5afd89ad6c9a44cab6d069999075c5a3c7034c",
     "ca.bc.provincial_tax@1": "sha256:3f45e8dbac3266f3cb7bbe2b16bc05301d1294d69bc7274734a070638931dd54",
     "ca.bc.tax_before_reduction@1": "sha256:cbfdc7e054a846a7b0e798778b6aa27143b7fc92af0301d510738c542368f21a",
     "ca.bc.tax_on_taxable_income@1": "sha256:faf421d2b27f900e409c446bfc602c86066480519bdacf9d58e21ca9eee01188",
@@ -109,7 +109,7 @@
     "ca.federal.union_and_professional_dues@1": "sha256:6680575ecfc8160bccd4c0633b3f2cebd5be3f75099460550900a0ba45860dfb",
     "ca.on.health_premium@1": "sha256:6727fbcaaa1aed4b8b50dd0cfc4192e3a12b927ea3d9c9b1a9a60195552e03c9",
     "ca.on.lift_credit@1": "sha256:202082a15c7f1f46bbd0fc0dea63245af6734a3a67dc0ec22908f08dcd75e0b8",
-    "ca.on.non_refundable_credits@1": "sha256:47f53fb24ad90da0791ffe1249bf859fc7d6734eff46071abc076eadef352831",
+    "ca.on.non_refundable_credits@1": "sha256:0496eba8d6cb2de7ac0e5cba07f7cd7226e8fdeceb3da322d6fe894fd030a8be",
     "ca.on.provincial_tax@1": "sha256:08612f5a57cfe052835c993861eec7ff1222a3a08d22c7a0c2004ee386a2c6a7",
     "ca.on.surtax@1": "sha256:e91fbb58787ea981c4b9e354ced66c2a081b1a279dea76195bbd243a08da87e2",
     "ca.on.tax_after_dividend_credit@1": "sha256:98d6fecf294ceab2c3e2ed0717a8419b3aa6970a6127450053ca9bdf254c3ae8",
