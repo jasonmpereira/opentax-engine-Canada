@@ -1,9 +1,9 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:b33d26f968b0f33bc52cea220ea6557d15e48105b4e8f34157a8f11fcea5e2d3",
+  "merkleRoot": "sha256:367bad9d35eb527c86ac5e694b24a0cf6851f0d0ec00d31b8e619f940455eadd",
   "defaultTarget": "ca.federal.net_tax",
-  "ruleCount": 151,
+  "ruleCount": 152,
   "factCount": 74,
   "rules": {
     "ca.ab.non_refundable_credits@1": "sha256:0004a2cccf06831053a4fbdb288ea20396c6ce47d0e580604f40e5eeaf44776e",
@@ -151,6 +151,7 @@
     "ca.pe.provincial_tax@1": "sha256:8113677537d997425fbb9e53cfffaacb2664bf7e71ee20ee08f85fdf305c31be",
     "ca.pe.tax_before_reduction@1": "sha256:f3e68aaba7e23f410ff1be16837baa21d43ffbcd793e00b9dbb2375baf54fe27",
     "ca.pe.tax_on_taxable_income@1": "sha256:a06d2197337124527cfa2e83a7fab98878aa3ca5b365d77fcb038959759abeff",
+    "ca.provincial_tax@1": "sha256:8638461ecca49daa9e3f9aca824aa8b99fc0824f2cf4c682e031a7d9fc6c733d",
     "ca.sk.non_refundable_credits@1": "sha256:b78cee3a8a681ac64ed364fe8f960be47bbb4881ced93cadcb72209c8126f74c",
     "ca.sk.provincial_tax@1": "sha256:2cc16c1e536859f1bc6190e41037c5c4c2c5bb1cd3496d70e7d1af23a603f80b",
     "ca.sk.tax_on_taxable_income@1": "sha256:ed364a521048add45b87c4e5a3f8e380553328c08252b1fed9144136a5d65f2b",

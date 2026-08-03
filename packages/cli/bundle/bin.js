@@ -9005,6 +9005,12 @@ var territoryRules = [
               { kind: "min", args: [money13(c6(2e3)), rule20("ca.federal.pension_income_amount")] },
               rule20("ca.federal.disability_amount"),
               rule20("ca.federal.cpp_ei_premium_amount"),
+              // Line 21. THE ONLY 428 IN CANADA THAT CARRIES THE CANADA
+              // EMPLOYMENT AMOUNT. Every other province's Part B omits it,
+              // which is exactly why it was missed here first: the shared
+              // builder has no such line. Worth $94.14 of Yukon tax to any
+              // employee, at every income.
+              rule20("ca.federal.canada_employment_amount"),
               rule20("ca.federal.student_loan_interest_amount"),
               rule20("ca.federal.tuition_amount"),
               excess2(fact18("medicalExpenses"), {

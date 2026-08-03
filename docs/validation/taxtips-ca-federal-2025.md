@@ -103,3 +103,41 @@ covers some of these and they are the obvious next checkpoints; others (AMT in
 particular) would need scenarios built specifically to trigger them.
 
 Regression-locked in `packages/corpus-ca-federal/test/taxtips-validation.test.ts`.
+
+---
+
+## Provincial and territorial validation — 2026-08-03
+
+All twelve Form 428 jurisdictions were validated the same way as federal, at
+the same six incomes ($15,000 / $30,000 / $60,000 / $85,000 / $150,000 /
+$300,000), with CPP and EI switched off and insurable/pensionable earnings
+zeroed so the comparison is like-for-like. The compared field is TaxTips'
+"Provincial or territorial tax", T1 line 42800.
+
+**71 of 72 checkpoints agree.** The exception is Manitoba at $300,000 and is a
+genuine disagreement about the reading of Manitoba's income-tested basic
+personal amount, not a defect — see `docs/BUILD-QUEUE.md` and
+`packages/corpus-ca-federal/test/provincial-prairie-atlantic.test.ts` for the
+evidence. In short: CRA's Worksheet MB428 carries base $15,780 and threshold
+$200,000 twice in read-only fields, which reaches nil at exactly the $400,000
+the form states independently; we agree with TaxTips at $199,000, $200,000 and
+$400,000 and differ only strictly inside the range.
+
+A senior sweep (born 1955, $40,000 / $60,000 / $90,000) was run against Ontario
+and BC after the age-amount phase-out was fixed; 6/6.
+
+### Comparison tolerance
+
+TaxTips displays whole dollars, so a computed figure is compared after
+rounding half-up to the nearest dollar. One BC case lands at exactly $x.50 and
+is only equal under half-up — an earlier strict-less-than-50-cents bound
+reported it as a false failure. The bound was mine, not a disagreement.
+
+### What the oracle caught that unit tests could not
+
+Three defects were found only because an independent implementation disagreed:
+the ungated Ontario spouse amount, the missing Ontario LIFT credit, and the
+missing Yukon Canada employment amount. Each was a real error in this engine.
+That is the argument for keeping an external oracle in the loop even though a
+website cannot be version-pinned and is therefore a poor automated regression
+target.

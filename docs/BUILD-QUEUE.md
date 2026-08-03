@@ -34,118 +34,101 @@ missing fact, not to unclear law.
 
 ---
 
-## STATUS 2026-08-01 — FEDERAL CALCULATION COMPLETE
+## STATUS 2026-08-03 — ALL TWELVE JURISDICTIONS COMPLETE AND VALIDATED
 
-Facts 33 -> 69. Rules 55 -> 96. Tests 589 -> 707.
+Facts 33 -> 74. Rules 55 -> 152. Tests 589 -> 857.
 
-Steps 1 to 4 are done. **Step 5, taxtips.ca validation of federal, is next and
-has not started.** Then step 6, the province-by-province loop.
+**Every step of the queue is done.** Federal is validated 16/16 and all twelve
+Form 428 jurisdictions are validated against TaxTips.ca. `ca.provincial_tax`
+dispatches on the `province` fact, so a caller needs no per-province rule id.
 
-DONE:
-- fact-catalogue expansion — all four original refusals and all three silent
-  assumptions closed. In every case the law was clear and the only thing
-  missing was an input.
-- every T1 Step 6 refundable credit
-- benefits: CWB (4 jurisdictions), GST/HST credit, CCB + CDB, Quebec abatement,
-  advanced CWB reconciliation
-- deferred federal features: pension splitting, moving expenses, minimum tax
-  carryover, non-capital loss carryforward, capital gains deduction, foreign
-  tax credit
+### Step 6 results — the province loop
 
-TWO REFUSALS REMAIN, both principled rather than unfinished:
-
-- `allowable_business_investment_loss` — a missing CHAIN, not a missing fact.
-  s. 3(b)(ii) removes an ABIL from the capital-loss netting precisely because
-  s. 3(d) allows it against income from any source, and there is no s. 3(d)
-  loss chain here. Adding a fact would not close it.
-- `canada_carbon_rebate` — s. 122.8 is still in the consolidation and was NOT
-  repealed, but carries no payment amounts, and the fuel charge funding them
-  was removed during 2025. Neither nil nor a figure is supportable from
-  committed sources.
-
-KNOWN GAPS, recorded not hidden:
-- claiming the Canada training credit should reduce the tuition available to
-  the s. 118.5 non-refundable credit; `tuitionFees` feeds s. 118.5 at full
-  value, so a filer claiming both is over-credited
-- s. 63 "supporting person" keys on the spouse limb only, so a co-resident who
-  claimed the child under s. 118 is not detected
-- the CWB secondary earner exemption needs the spouse's WORKING income
-- moving expense and s. 111 loss carryforwards are not tracked across years
-
-## 1. Fact-catalogue expansion — DONE 2026-08-01
-
-Each entry kills either a refusal or a silent approximation.
-
-| New fact | Kills | Provision |
-|---|---|---|
-| weeks supporting person at school / infirm / confined | s. 63(2) REFUSAL | ITA s. 63(2), Form T778 |
-| `eiSpecialBenefits` (sickness, maternity, parental, compassionate) | EI repayment REFUSAL | EI Act s. 145(1)(a) excludes them from the base |
-| `pensionableEmploymentEarnings` | Schedule 8 shared-ceiling REFUSAL | CPP; Schedule 8 Part 5 |
-| capital loss inputs (allowable losses, ABILs, carryforwards, LCGE) | capital-loss REFUSAL | ITA ss. 3(b), 38(b)-(c), 111(1)(b), 110.6 |
-| `spouseIsEligibleIndividual` | CWB "eligible spouse" ASSUMPTION | ITA s. 122.7(1) — spouse must qualify independently |
-| `hasPermanentEstablishmentOutsideProvince` + allocation | Quebec abatement ASSUMPTION | ITA s. 120(2), (4); Form T2203 |
-| `incomeTaxDeducted` (T4 box 22) | no refund/balance-owing line | T1 line 43700 |
-
-Ask conditionally: a filer with no business gets no permanent-establishment
-question, and a single parent gets no supporting-person question.
-
-## 2. Provincial tax — Form 428, 12 jurisdictions
-
-Parameters PINNED (`docs/parameters/ty2025-provincial-brackets.json`): all 12
-bracket tables, 59 bands, every one self-validated against CRA's printed
-cumulative column. **Every provincial brackets node needs
-`accumulate: "exact"`** — per-band rounding is off by a cent (Ontario band 3).
-
-Still to extract per jurisdiction, then author:
-
-- non-refundable credit amounts and the provincial credit rate (each Form 428
-  prints its own rate — e.g. MB 10.8%, SK 10.5%)
-- **Ontario**: surtax (two tiers) + Ontario Health Premium — do ON first, it
-  is the hardest and therefore the best structural test
-- provincial CWB / low-income reductions, where they exist
-- `packages/compose` already holds the US state-composer architecture and fits
-  Canada BETTER — every province except Quebec is collected on the T1 itself
-
-**Quebec is out of scope and that is correct**: no Form 428, separate TP-1
-return, which is why the 16.5% federal abatement exists.
-
-## 3. Benefits — ALL of them
-
-Enumerated from CRA form 5006-R (2025) Step 6, pages 7-8, so the list is the
-return's own and not a recollection. Line numbers are T1 lines.
-
-**Refundable credits on the return**
-
-| Line | Credit | Authority | State |
+| Jurisdiction | Form | Result | Notes |
 |---|---|---|---|
-| 44000 | Refundable Quebec abatement | ITA s. 120(2); FPFAA ss. 26-27 | **DONE** |
-| 44800 | CPP/QPP overpayment | CPP s. 38 | to do |
-| 45000 | EI overpayment | EI Act s. 96 | to do |
-| 45200 | Refundable medical expense supplement | ITA s. 122.51 | to do — params ALREADY pinned (33,294 / 25% / 5%) |
-| 45300 | Canada workers benefit | ITA s. 122.7 | **DONE**, incl. AB/QC/NU |
-| 45350 | Canada training credit | ITA s. 122.91 | to do |
-| 45355 | Multigenerational home renovation tax credit | ITA s. 122.92 | to do |
-| 45400 | Refund of investment tax credit | ITA s. 127.1 | to do |
-| 45600 | Part XII.2 tax credit | ITA s. 210.2 | to do |
-| 45700 | Employee and partner GST/HST rebate | ETA s. 253 | to do |
-| 46900 | Eligible educator school supply tax credit | ITA s. 122.9 | to do — max $1,000 x 25% |
-| 47555 | Canadian journalism labour tax credit | ITA s. 125.6 | to do |
-| 47556 | Return of fuel charge proceeds to farmers | ITA s. 127.42 | to do |
-| 47600 | Tax paid by instalments | ITA s. 156 | to do |
-| 47900 | Provincial/territorial credits (Form 479) | provincial | PROVINCIAL phase |
+| Ontario | ON428 | 6/6 | surtax (two cumulative tiers), health premium, LIFT |
+| British Columbia | BC428 | 6/6 | tax reduction self-validates at $40,807 |
+| Alberta | AB428 | 6/6 | new 8% bracket; supplemental credit; 60% donations |
+| Saskatchewan | SK428 | 6/6 | senior supplementary $2,028; $7,704 per child |
+| Manitoba | MB428 | 5/6 | see the disagreement below |
+| New Brunswick | NB428 | 6/6 | family-income reduction, $1,604 cap |
+| Nova Scotia | NS428 | 6/6 | steepest taper, 5% above $15,000 |
+| Prince Edward Island | PE428 | 6/6 | six amounts, two age-based, no cap |
+| Newfoundland | NL428 | 6/6 | eight brackets; threshold moves, not the rate |
+| Northwest Territories | NT428 | 6/6 | — |
+| Nunavut | NU428 | 6/6 | $722 volunteer credit sits in Part C |
+| Yukon | YT428 | 6/6 | inherits the FEDERAL amounts entirely |
+| Quebec | — | refuses | files a TP-1; no Form 428 exists |
 
-**Benefits paid outside the return**
+### Defects the oracle found that no unit test could
 
-| Benefit | Authority | Note |
-|---|---|---|
-| Canada Child Benefit | ITA ss. 122.6, 122.61 | dollar amounts blocked on a CRA indexation re-extract |
-| GST/HST credit | ITA s. 122.5 | fully citable TODAY — do first |
-| Advanced Canada workers benefit | ITA s. 122.72; Sch 6 Step 4 | |
-| Canada Carbon Rebate | ITA s. 122.8 | **CHECK STATUS FIRST** — the fuel charge was removed in 2025; confirm against the pinned consolidation before assuming it still runs |
+1. **Ontario spouse amount ungated** — a single filer collected $10,823,
+   surfacing as a ~$306 surtax shortfall because the surtax runs on tax AFTER
+   credits.
+2. **Ontario LIFT credit missing** — at $30,000 it erases the entire tax.
+3. **Yukon Canada employment amount missing** — a constant $93.74 at every
+   income. Yukon's Part B is the ONLY Form 428 in Canada that carries it.
 
-Design decision (Jason): `asOf` stays the TAX YEAR; add `baseTaxationYear`
-and `benefitMonth` facts. Benefit years run July-June, so `asOf` alone cannot
-carry both coordinates.
+Two more were found by reading Alberta's worksheet, and applied to every
+province at once by moving Part B into a shared builder:
+
+4. **The age amount did not phase out.** Every province mirrors s. 118(2) with
+   its own threshold and a common 15% rate. Ontario and BC each gave the full
+   maximum — $314 of Ontario tax at $40,000.
+5. **The pension amount was age-gated.** s. 118(3) has no age condition.
+
+And one found by a test rather than the oracle:
+
+6. **Alberta's supplemental credit measured on the credit, not the amounts**,
+   applying the 8% twice so it was always nil. The sweep could not see it
+   because it carries no medical expenses.
+
+### The Manitoba disagreement — open, and deliberately not "fixed"
+
+Manitoba is the only province with an income-tested basic personal amount.
+CRA's Worksheet MB428 carries the whole computation in read-only pre-filled
+fields: base $15,780, income threshold $200,000 at line 3, $200,000 again at
+line 5. That reaches nil at exactly $400,000, matching the worksheet's own
+stated shortcut — the form self-validates.
+
+This engine and TaxTips agree exactly at $199,000, $200,000 and $400,000 and
+differ only strictly inside the range (~$10 at $300,000). Fitting their
+interior values implies 8% per dollar rather than the worksheet's 7.89%, which
+would reach nil at $397,250, not the $400,000 the form states. **The CRA form
+is the authority and this engine follows it.** Recorded in
+`test/provincial-prairie-atlantic.test.ts`, not papered over.
+
+If Jason wants this resolved rather than recorded, the next step is the
+Manitoba Income Tax Act s. 4.6 text itself, which is not in this repo.
+
+### Known gaps, all understatements of credits rather than of tax
+
+- Caregiver amounts, infirm-dependant amounts and disability amounts
+  transferred from a dependant are not modelled in any province.
+- Per-province minor credits are listed in each rule file: political
+  contributions, labour-sponsored venture capital, provincial foreign tax
+  credits, and the minimum tax carryovers (35% to 60% depending on
+  jurisdiction).
+- The Yukon First Nations income tax credit (Form YT432) can be substantial
+  for a resident of settlement land and is not modelled.
+- The Atlantic reductions omit UCCB and RDSP income from adjusted family
+  income; neither is expressible in this corpus, and omitting them can only
+  overstate that income and so understate the reduction.
+
+### Earlier status, retained
+
+Steps 1 to 5 completed 2026-08-01 to 08-03: fact-catalogue expansion, every
+T1 Step 6 refundable credit, all benefits (CWB across four jurisdictions,
+GST/HST credit, CCB + CDB, Quebec abatement, advanced CWB reconciliation), the
+deferred federal features, and federal validation at 16/16.
+
+Two defects in pre-existing federal code were found during that work and both
+were independently confirmed by TaxTips: `net_tax` wrongly included the OAS
+recovery tax (line 42200 is a Step 6 SIBLING of line 42000), and the s. 60(w)
+deduction was missing entirely, overstating net income for every clawback
+filer.
+
+---
 
 ### Sequencing within benefits
 
@@ -170,7 +153,10 @@ Pension income splitting (s. 60.03), LCGE (s. 110.6), foreign tax credit
 (s. 126), moving expenses (s. 62), loss carryovers (s. 111), instalments
 (s. 156), AMT carryover (s. 120.2).
 
-## 5. Validation — LAST, by instruction
+## 5. Validation — DONE
+
+Federal 16/16 and all twelve Form 428 jurisdictions validated; see the status
+section above. Method and licensing position:
 
 - **taxtips.ca**: `robots.txt` is `Allow: /`; read their Terms before scripted
   access. Genuinely independent, and covers ALL provinces — which matters,
@@ -184,5 +170,6 @@ Pension income splitting (s. 60.03), LCGE (s. 110.6), foreign tax credit
 ## Not in this queue
 
 MCP server and playground retarget (deferred by Jason until the calculation is
-complete), TY2026 (blocked until CRA publishes the 2026 T1 package in January
+complete — that condition is now MET, so this is the natural next request),
+TY2026 (blocked until CRA publishes the 2026 T1 package in January
 2027), Quebec provincial tax, and the US corpus, which stays on disk.
