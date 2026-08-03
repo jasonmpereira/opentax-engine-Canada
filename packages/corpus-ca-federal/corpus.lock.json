@@ -1,9 +1,9 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:92f1875f61ea6eb09ce797cfdfe60f44c07c2cb09621b59bdb8f2e7aa849011b",
+  "merkleRoot": "sha256:285a70318e9b84cceca5f5b2907c7e0577c4bd327827b4d684b4d06a5948e247",
   "defaultTarget": "ca.federal.net_tax",
-  "ruleCount": 79,
+  "ruleCount": 81,
   "factCount": 50,
   "rules": {
     "ca.federal.age_amount@1": "sha256:09888c97a6bf2daf701db833a9c3a6cdc353b95f34bed409da3a3ac54c8c02e6",
@@ -16,6 +16,7 @@
     "ca.federal.basic_federal_tax@1": "sha256:9fb4c62faf4a0fba54528db547bc7bd96a271d78b74bed827743159392c2db59",
     "ca.federal.basic_personal_amount@1": "sha256:b08a4f1e9116f844d00b0e945c27b4072590cb25f32fc2b48eda0650ef1fdb43",
     "ca.federal.business_income@1": "sha256:c1ad65cedde7f8b345dc5b03cb6b2ed56e4b26b6849d1ee0d1dbb35096217ab3",
+    "ca.federal.canada_carbon_rebate@1": "sha256:37856cc3967fc093709735b2bd58a72c2ade360f35d9ccbfa355931686f9b032",
     "ca.federal.canada_employment_amount@1": "sha256:df5bbb3da6aa3159ae36ac524f4a88ee342c7aa537a9d485dd49ee1f0f21e9f1",
     "ca.federal.ccb_adjusted_income@1": "sha256:f1a579d32d635f38dca24e477e63e8a66786861a3a33b5dba4ba89d46dda12c1",
     "ca.federal.ccb_annual@1": "sha256:7de8dcd45f84eb81e55aa5e34edff2068cdd94b423d518aba1dc11a18bf72c71",
@@ -68,6 +69,7 @@
     "ca.federal.pension_and_benefit_income@1": "sha256:dc618f48e69a02ab77dcbebd9dac0395cd6c62ab16640178a0ed4b47ce25227e",
     "ca.federal.pension_income_amount@1": "sha256:4e674220c8c6ed12504960926b441e45806806ed3cda0f21845370d1daede96c",
     "ca.federal.quebec_abatement@2": "sha256:65cf7e7b66ed7e2b831ae0239f747131701dfb938bca9310055d1f820a51f693",
+    "ca.federal.refundable_medical_expense_supplement@1": "sha256:816506400107bdef736e8bf812503376c38e570cc718b42531da0e7e544d39c8",
     "ca.federal.rrsp_deduction@1": "sha256:28a2f93ca35c1873fd26be4c5561ac8d5059f43c33578d46dd1a3f250317c576",
     "ca.federal.social_benefits_repayment@2": "sha256:a9332c24c8ff8c6be6124e6b6e4c4d8684502adedad18b875c70263559e0e458",
     "ca.federal.spouse_amount@1": "sha256:353bad95458035cc29bbd2c1b2cbe07bb2b441947f279bc8eef5f13e9934a5f3",

@@ -137,3 +137,52 @@ describe("the phase-out", () => {
     expect(cents(well, "ca.federal.gst_credit")).toBe(0n);
   });
 });
+
+describe("refundable medical expense supplement — s. 122.51", () => {
+  it("is nil below the minimum earnings threshold, not merely reduced", () => {
+    // s. 122.51(1)(c) makes employment and business income of at least $4,390
+    // a condition of BEING an eligible individual — a cliff, not a taper.
+    const below = { ...WHO, employmentIncome: 3000, medicalExpenses: 10000 };
+    expect(cents(below, "ca.federal.refundable_medical_expense_supplement")).toBe(0n);
+
+    const above = { ...WHO, employmentIncome: 5000, medicalExpenses: 10000 };
+    expect(cents(above, "ca.federal.refundable_medical_expense_supplement")).toBeGreaterThan(0n);
+  });
+
+  it("caps at the indexed maximum of $1,504", () => {
+    // net income 30,000 -> the s. 118.2 floor is min(2,834, 3% x 30,000 = 900)
+    // = 900, so the claim is 9,100 and 25% of it is 2,275 — above the cap.
+    // B is nil below the $33,294 threshold.
+    const f = { ...WHO, employmentIncome: 30000, medicalExpenses: 10000 };
+    expect(cents(f, "ca.federal.medical_expense_amount")).toBe(910000n);
+    expect(cents(f, "ca.federal.refundable_medical_expense_supplement")).toBe(150400n);
+  });
+
+  it("takes 25% of the claim where that is the lesser, then reduces by 5%", () => {
+    // net income 40,000 -> floor min(2,834, 1,200) = 1,200, claim = 3,800
+    // A = min(1,504, 25% x 3,800 = 950) = 950
+    // B = 5% x (40,000 - 33,294) = 5% x 6,706 = 335.30
+    const f = { ...WHO, employmentIncome: 40000, medicalExpenses: 5000 };
+    expect(cents(f, "ca.federal.medical_expense_amount")).toBe(380000n);
+    expect(cents(f, "ca.federal.refundable_medical_expense_supplement")).toBe(95000n - 33530n);
+  });
+
+  it("phases out to nil and floors there", () => {
+    const rich = { ...WHO, employmentIncome: 200000, medicalExpenses: 10000 };
+    expect(cents(rich, "ca.federal.refundable_medical_expense_supplement")).toBe(0n);
+  });
+
+  it("uses the s. 122.6 adjusted income — so a spouse's income counts", () => {
+    // s. 122.51(1) assigns "adjusted income" the s. 122.6 meaning, which
+    // includes the cohabiting spouse at year end. Same base as the CCB.
+    const single = { ...WHO, employmentIncome: 36000, medicalExpenses: 8000 };
+    const married = {
+      ...single,
+      maritalStatus: "married",
+      spouseNetIncome: 20000,
+    };
+    expect(cents(married, "ca.federal.refundable_medical_expense_supplement")).toBeLessThan(
+      cents(single, "ca.federal.refundable_medical_expense_supplement"),
+    );
+  });
+});

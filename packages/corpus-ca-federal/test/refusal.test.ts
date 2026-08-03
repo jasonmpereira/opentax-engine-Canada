@@ -141,6 +141,15 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
       { ...PENSIONER, businessInvestmentLosses: 5000 },
       /business investment loss|s\. 3\(d\)/i,
     ],
+    [
+      // The Canada Carbon Rebate is UNCONDITIONAL, unlike every other refusal
+      // here: s. 122.8 is still in force in the pinned consolidation but
+      // carries no payment amounts, and the fuel charge funding them was
+      // removed during 2025. Neither nil nor a figure is supportable.
+      "ca.federal.canada_carbon_rebate",
+      PENSIONER,
+      /Carbon Rebate|fuel charge/i,
+    ],
     // The Quebec abatement was here until 2026-08-01. It refused because FPFAA
     // (F-8) was not committed, so the 16.5% had no primary source behind it,
     // and because its s. 120(4) base needed the AMT minimum amount. Both are
@@ -180,8 +189,8 @@ describe("targets the corpus has never modelled refuse outright", () => {
   // guesses at, the answer is a refusal, not 0.
   const UNMODELLED = [
     "ca.federal.amt",
-    "ca.federal.canada_carbon_rebate",
     "ca.federal.provincial_tax",
+    "ca.federal.ontario_health_premium",
   ];
 
   for (const target of UNMODELLED) {
@@ -213,7 +222,7 @@ describe("the refusal is structured and machine-routable", () => {
 
   it("errors carry a code that a caller can branch on", () => {
     try {
-      run(PENSIONER, "ca.federal.canada_carbon_rebate");
+      run(PENSIONER, "ca.federal.provincial_tax");
       expect.unreachable("expected a refusal");
     } catch (err) {
       expect(err).toBeInstanceOf(OpenTaxError);

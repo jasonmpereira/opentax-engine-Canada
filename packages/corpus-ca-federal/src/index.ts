@@ -66,6 +66,7 @@ import { incomeRules } from "./rules/income.js";
 import { netTaxRules } from "./rules/net-tax.js";
 import { nonRefundableCreditRules } from "./rules/non-refundable-credits.js";
 import { quebecAbatementRules } from "./rules/quebec-abatement.js";
+import { refundableCreditRules } from "./rules/refundable-credits.js";
 import { socialBenefitsRepaymentRules } from "./rules/social-benefits-repayment.js";
 import { taxBracketRules } from "./rules/tax-brackets.js";
 import { topupCreditRules } from "./rules/topup-credit.js";
@@ -176,6 +177,7 @@ export const rules: Rule[] = [
   ...cwbRules,
   ...gstCreditRules,
   ...ccbRules,
+  ...refundableCreditRules,
   ...socialBenefitsRepaymentRules,
   ...netTaxRules,
 ];
