@@ -1,9 +1,9 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:4600b8f4db799a9ebc2d9d1188c0fd28788a4600a359eedb1f740939f7db4bd2",
+  "merkleRoot": "sha256:8a3161d36a53ecb95d96ac531173bde7185dc5dd910067ae5f69526408a8bc11",
   "defaultTarget": "ca.federal.net_tax",
-  "ruleCount": 96,
+  "ruleCount": 105,
   "factCount": 69,
   "rules": {
     "ca.federal.advanced_cwb_repayment@1": "sha256:5f6c50f8498a862926604fc2aa4c95d687c61a07e23dd4e54fd829cc34db084e",
@@ -101,6 +101,15 @@
     "ca.federal.total_income@1": "sha256:ed0a6f1d6bd50c00224623a04ebd32ea4a25bcd0209e4e5450e67813c24f99bf",
     "ca.federal.total_refundable_credits@1": "sha256:52eeea8b9ab97ff8868c643032e86c15e894b5236a628dc79a82195f1373f498",
     "ca.federal.tuition_amount@1": "sha256:ff1dac80ef87c08f556eab0d80806e7593fd7a266e8763e823672ce101cd0e74",
-    "ca.federal.union_and_professional_dues@1": "sha256:6680575ecfc8160bccd4c0633b3f2cebd5be3f75099460550900a0ba45860dfb"
+    "ca.federal.union_and_professional_dues@1": "sha256:6680575ecfc8160bccd4c0633b3f2cebd5be3f75099460550900a0ba45860dfb",
+    "ca.on.health_premium@1": "sha256:6727fbcaaa1aed4b8b50dd0cfc4192e3a12b927ea3d9c9b1a9a60195552e03c9",
+    "ca.on.lift_credit@1": "sha256:202082a15c7f1f46bbd0fc0dea63245af6734a3a67dc0ec22908f08dcd75e0b8",
+    "ca.on.non_refundable_credits@1": "sha256:47f53fb24ad90da0791ffe1249bf859fc7d6734eff46071abc076eadef352831",
+    "ca.on.provincial_tax@1": "sha256:08612f5a57cfe052835c993861eec7ff1222a3a08d22c7a0c2004ee386a2c6a7",
+    "ca.on.surtax@1": "sha256:e91fbb58787ea981c4b9e354ced66c2a081b1a279dea76195bbd243a08da87e2",
+    "ca.on.tax_after_dividend_credit@1": "sha256:98d6fecf294ceab2c3e2ed0717a8419b3aa6970a6127450053ca9bdf254c3ae8",
+    "ca.on.tax_before_surtax@1": "sha256:16b84309ce720b709a264bd188784986c2783c893e0af8e049d869fd695ad607",
+    "ca.on.tax_on_taxable_income@1": "sha256:d5b400a442348cabc9ee65dd7b315d587482e1d4edfada1a53efcf9f23de5eac",
+    "ca.on.tax_reduction@1": "sha256:4d587b43504c202ebb1adee149a7b8aba50c2215be3d00d7bbf090a449371960"
   }
 }

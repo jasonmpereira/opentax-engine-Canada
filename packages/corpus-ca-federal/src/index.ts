@@ -65,6 +65,7 @@ import { donationRules } from "./rules/donations.js";
 import { gstCreditRules } from "./rules/gst-credit.js";
 import { incomeRules } from "./rules/income.js";
 import { netTaxRules } from "./rules/net-tax.js";
+import { ontarioRules } from "./rules/provincial/ontario.js";
 import { nonRefundableCreditRules } from "./rules/non-refundable-credits.js";
 import { quebecAbatementRules } from "./rules/quebec-abatement.js";
 import { refundableCreditRules } from "./rules/refundable-credits.js";
@@ -182,6 +183,7 @@ export const rules: Rule[] = [
   ...deferredFeatureRules,
   ...socialBenefitsRepaymentRules,
   ...netTaxRules,
+  ...ontarioRules,
 ];
 
 export const corpusInput: CorpusInput = {
