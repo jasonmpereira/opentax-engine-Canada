@@ -34,7 +34,35 @@ missing fact, not to unclear law.
 
 ---
 
-## 1. Fact-catalogue expansion — do this FIRST, everything depends on it
+## STATUS 2026-08-01 — step 1 DONE, step 2 not started
+
+Facts 33 -> 44. Rules 55 -> 70. Tests 589 -> 658.
+
+**All four original refusals are closed.** Reviewing each, NOT ONE was a legal
+problem — every one was a missing input:
+
+| was refusing | needed | state |
+|---|---|---|
+| EI benefit repayment | special-benefit portion; s. 145(2) first-claimant test | DONE |
+| s. 63(2) child care | qualifying weeks (Form T778) | DONE |
+| Schedule 8 shared ceiling | pensionable employment earnings (T4 box 26) | DONE |
+| capital losses | loss amounts + carryforward | DONE |
+
+Both silent ASSUMPTIONS are also closed: the CWB "eligible spouse" (s. 122.7(1)
+is conjunctive; marital status establishes only one limb) and the Quebec
+abatement apportionment (s. 120(2) prorates; residence decides WHO qualifies,
+never the RATIO).
+
+**ONE refusal remains, and it is a different kind.** An allowable business
+investment loss is a missing CHAIN, not a missing fact: s. 3(b)(ii) removes it
+from the netting precisely because s. 3(d) allows it against any income, and
+there is no s. 3(d) loss chain here. A fact would not close it.
+
+NEXT UP: step 3 (all benefits), starting with the GST/HST credit. It needs the
+`baseTaxationYear` and `benefitMonth` facts first — Jason approved the design
+(asOf stays the tax year) but they are NOT yet added.
+
+## 1. Fact-catalogue expansion — DONE 2026-08-01
 
 Each entry kills either a refusal or a silent approximation.
 
