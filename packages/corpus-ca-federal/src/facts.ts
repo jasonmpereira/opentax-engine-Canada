@@ -469,6 +469,32 @@ export const facts: FactSpec[] = [
         "Assumed no special benefits absent contrary input — the conservative direction, since special benefits REDUCE the repayment base",
     },
   },
+  // ---- Canada Child Benefit (s. 122.6, 122.61) ----
+  {
+    id: "numCcbChildrenUnder6",
+    type: "int",
+    min: "0",
+    description:
+      "Number of QUALIFIED DEPENDANTS under 6 at the beginning of the benefit month (ITA s. 122.61(1), element E paragraph (a)). s. 122.6 'qualified dependant' means a person who is UNDER 18, resides with the individual, and of whom the individual is the parent who primarily fulfils the responsibility for care and upbringing. Note the age ceiling is 18 here and 19 for the GST credit's own 'qualified dependant' (s. 122.5(1)) — different definitions in different sections, so the counts are separate facts.",
+    default: { value: "0", rationale: "Assumed no children under 6 absent contrary input" },
+  },
+  {
+    id: "numCcbChildren6to17",
+    type: "int",
+    min: "0",
+    description:
+      "Number of QUALIFIED DEPENDANTS aged 6 to 17 at the beginning of the benefit month (ITA s. 122.61(1), element E paragraph (b)). Same s. 122.6 definition as the under-6 count; the two bands carry different maximum amounts.",
+    default: { value: "0", rationale: "Assumed no children aged 6 to 17 absent contrary input" },
+  },
+  {
+    id: "numCcbChildrenWithDisabilityCert",
+    type: "int",
+    min: "0",
+    description:
+      "Number of qualified dependants for whom an amount may be deducted under ITA s. 118.3 (the disability tax credit) — element N of the s. 122.61(1) formula, which drives the Child Disability Benefit. A subset of the two age counts, not additional to them.",
+    default: { value: "0", rationale: "Assumed no children with a disability certificate absent contrary input" },
+  },
+
   // ---- GST/HST credit (s. 122.5) ----
   {
     id: "hasGstcQualifiedRelation",

@@ -180,8 +180,8 @@ describe("targets the corpus has never modelled refuse outright", () => {
   // guesses at, the answer is a refusal, not 0.
   const UNMODELLED = [
     "ca.federal.amt",
-    "ca.federal.ccb",
     "ca.federal.canada_carbon_rebate",
+    "ca.federal.provincial_tax",
   ];
 
   for (const target of UNMODELLED) {
@@ -213,7 +213,7 @@ describe("the refusal is structured and machine-routable", () => {
 
   it("errors carry a code that a caller can branch on", () => {
     try {
-      run(PENSIONER, "ca.federal.ccb");
+      run(PENSIONER, "ca.federal.canada_carbon_rebate");
       expect.unreachable("expected a refusal");
     } catch (err) {
       expect(err).toBeInstanceOf(OpenTaxError);

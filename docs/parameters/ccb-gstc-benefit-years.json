@@ -1,0 +1,77 @@
+{
+  "description": "Canada Child Benefit and Child Disability Benefit amounts, from CRA's 'Indexation adjustment for personal income tax and benefit amounts' page. Values only. These are keyed by BENEFIT YEAR, not tax year — see benefitYearKeying below, which is the whole reason this file is separate from indexation-2025-2026.json.",
+  "source": {
+    "publisher": "Canada Revenue Agency",
+    "title": "Indexation adjustment for personal income tax and benefit amounts",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html",
+    "retrieved": "2026-08-01",
+    "note": "Retrieved with curl; the repo's WebFetch receives HTTP 403 from canada.ca while a browser user agent receives 200."
+  },
+  "authority": "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 122.6, 122.61. The PERCENTAGES in s. 122.61(1) are statutory and encodable from the pinned consolidation; the DOLLAR amounts there are 2016-base figures and are wrong for any live benefit year. These are the indexed replacements.",
+
+  "benefitYearKeying": {
+    "critical": "The page's column year is the calendar year in which the July increase takes effect, i.e. the BENEFIT YEAR beginning that July. Its own preamble says increases for the CCB and CDB 'take effect on July 1 to coincide with the beginning of the program year'.",
+    "consequence": "Column 2026 = benefit year July 2026 to June 2027 = BASE TAXATION YEAR 2025. So a TY2025 return drives the 2026 column, NOT the 2025 column. Reading the column that matches the tax year would apply the wrong year's amounts — one indexation step out, in the taxpayer's disfavour.",
+    "baseYearForThisCorpus": "2025",
+    "benefitYearUsed": "2026 (July 2026 - June 2027)"
+  },
+
+  "selfValidation": {
+    "method": "The page prints a 'base phase out amount' per child count — the fixed dollar component that applies above the second threshold. It is redundant: it must equal the first-tier rate times the gap between the two thresholds, so it checks the rates and both thresholds at once.",
+    "result": "All four child counts reconcile for the 2026 benefit year: 7% / 13.5% / 19% / 23% of ($82,847 - $38,237 = $44,610) gives $3,122.70, $6,022.35, $8,475.90 and $10,260.30, matching the printed $3,123, $6,022, $8,476 and $10,260 to the rounding."
+  },
+
+  "ccb": {
+    "benefitYear2026": {
+      "baseTaxationYear": "2025",
+      "maxUnder6": { "cents": "815700", "display": "$8,157" },
+      "max6to17": { "cents": "688300", "display": "$6,883" },
+      "phaseOutStart": { "cents": "3823700", "display": "$38,237" },
+      "secondThreshold": { "cents": "8284700", "display": "$82,847" },
+      "firstTierRates": {
+        "oneChild": { "num": "7", "den": "100", "display": "7%" },
+        "twoChildren": { "num": "135", "den": "1000", "display": "13.5%" },
+        "threeChildren": { "num": "19", "den": "100", "display": "19%" },
+        "fourOrMore": { "num": "23", "den": "100", "display": "23%" }
+      },
+      "secondTierFixed": {
+        "oneChild": { "cents": "312300", "display": "$3,123" },
+        "twoChildren": { "cents": "602200", "display": "$6,022" },
+        "threeChildren": { "cents": "847600", "display": "$8,476" },
+        "fourOrMore": { "cents": "1026000", "display": "$10,260" }
+      },
+      "secondTierRates": {
+        "oneChild": { "num": "32", "den": "1000", "display": "3.2%" },
+        "twoChildren": { "num": "57", "den": "1000", "display": "5.7%" },
+        "threeChildren": { "num": "8", "den": "100", "display": "8%" },
+        "fourOrMore": { "num": "95", "den": "1000", "display": "9.5%" }
+      }
+    },
+    "benefitYear2025": {
+      "baseTaxationYear": "2024",
+      "note": "Recorded for reference only — a TY2025 return does not use this column.",
+      "maxUnder6": { "cents": "799700", "display": "$7,997" },
+      "max6to17": { "cents": "674800", "display": "$6,748" },
+      "phaseOutStart": { "cents": "3748700", "display": "$37,487" },
+      "secondThreshold": { "cents": "8122200", "display": "$81,222" }
+    }
+  },
+
+  "childDisabilityBenefit": {
+    "benefitYear2026": {
+      "baseTaxationYear": "2025",
+      "maximum": { "cents": "348000", "display": "$3,480" },
+      "phaseOutThreshold": { "cents": "8284700", "display": "$82,847" },
+      "note": "s. 122.61(1) elements N and O. The phase-out threshold is the same second threshold the base benefit uses, and the reduction rate is 3.2% for one child and 5.7% for two or more."
+    },
+    "benefitYear2025": {
+      "baseTaxationYear": "2024",
+      "maximum": { "cents": "341100", "display": "$3,411" },
+      "phaseOutThreshold": { "cents": "8122200", "display": "$81,222" }
+    }
+  },
+
+  "gstCredit": {
+    "note": "NOT indexed for base years 2025 and 2026 — s. 117.1(2)(m.1) indexes the s. 122.5(3.005) amounts only for a taxation year that begins after 2026. The figures are literal in the pinned consolidation and are encoded directly in rules/gst-credit.ts. Recorded here so nobody looks for an indexation row that should not exist yet."
+  }
+}
