@@ -46,8 +46,21 @@ function cents(facts: Record<string, unknown>, target: string): bigint {
 /** Family shapes, as the corpus expresses them. */
 const SINGLE = { maritalStatus: "single", hasEligibleDependant: false } as const;
 const DEPENDANT_ONLY = { maritalStatus: "single", hasEligibleDependant: true } as const;
-const SPOUSE_ONLY = { maritalStatus: "married", hasEligibleDependant: false } as const;
-const BOTH = { maritalStatus: "married", hasEligibleDependant: true } as const;
+// An ELIGIBLE spouse, not merely a spouse. s. 122.7(1) requires the partner to
+// be an eligible individual in their own right, and as of 2026-08-01 the
+// corpus asks rather than inferring it from marital status — so these
+// fixtures must say so explicitly. A fixture that only said "married" is now
+// priced as SINGLE, which is correct and is what these four tests caught.
+const SPOUSE_ONLY = {
+  maritalStatus: "married",
+  spouseIsEligibleIndividualForCwb: true,
+  hasEligibleDependant: false,
+} as const;
+const BOTH = {
+  maritalStatus: "married",
+  spouseIsEligibleIndividualForCwb: true,
+  hasEligibleDependant: true,
+} as const;
 
 /**
  * [province, family shape, label, nil-entitlement income in CENTS] from page 3
@@ -201,5 +214,44 @@ describe("the three agreement provinces no longer refuse", () => {
     const ab = cents({ province: "AB", ...SINGLE, employmentIncome: 20000 }, "ca.federal.cwb");
     const on = cents({ province: "ON", ...SINGLE, employmentIncome: 20000 }, "ca.federal.cwb");
     expect(ab).not.toBe(on);
+  });
+});
+
+describe("an eligible spouse is asked for, never inferred from marital status", () => {
+  const cents = (facts: Record<string, unknown>, target: string): bigint => {
+    const c = getCorpus();
+    const r = evaluate(c, coerceFacts(c, facts), { asOf: TY2025, target });
+    if (r.value.type !== "money") throw new Error("not money");
+    return r.value.cents;
+  };
+
+  it("married to someone who does NOT qualify is priced as single", () => {
+    // s. 122.7(1)'s "eligible spouse" is conjunctive: the partner must be an
+    // eligible individual in their own right — resident, 19+, not a long-term
+    // full-time student, not incarcerated 90+ days. Someone married to a
+    // full-time student has NO eligible spouse.
+    const married = { province: "ON", maritalStatus: "married", hasEligibleDependant: false };
+    const single = { province: "ON", maritalStatus: "single", hasEligibleDependant: false };
+    const income = { employmentIncome: 20000 };
+
+    expect(cents({ ...married, ...income }, "ca.federal.cwb_basic")).toBe(
+      cents({ ...single, ...income }, "ca.federal.cwb_basic"),
+    );
+  });
+
+  it("and differs once the spouse does qualify", () => {
+    const income = { employmentIncome: 20000, province: "ON", maritalStatus: "married" };
+    const no = cents({ ...income, spouseIsEligibleIndividualForCwb: false }, "ca.federal.cwb_basic");
+    const yes = cents({ ...income, spouseIsEligibleIndividualForCwb: true }, "ca.federal.cwb_basic");
+    expect(yes).not.toBe(no);
+  });
+
+  it("moves the Quebec RATE, not just the maximum", () => {
+    // Quebec prices four family categories with three different rates, so the
+    // error this fact prevents was never confined to a ceiling.
+    const base = { province: "QC", maritalStatus: "married", hasEligibleDependant: false, employmentIncome: 20000 };
+    expect(cents({ ...base, spouseIsEligibleIndividualForCwb: true }, "ca.federal.cwb_basic")).not.toBe(
+      cents({ ...base, spouseIsEligibleIndividualForCwb: false }, "ca.federal.cwb_basic"),
+    );
   });
 });

@@ -47,15 +47,22 @@
  *    secondary sources. This rule therefore gates on residency, which is what
  *    CRA's line 44000 does, rather than on a claim that the statute says
  *    "Quebec".
- * 2. ALL INCOME IS TREATED AS EARNED IN QUEBEC. s. 120(2) apportions: the
- *    abatement bears the same relation to 3% of tax otherwise payable as
- *    income earned in the province bears to income for the year. "Income
- *    earned in the year in a province" is determined under prescribed rules
- *    (s. 120(4); ITR Part XXVI), and a filer with a permanent establishment
- *    outside Quebec allocates on Form T2203. No fact expresses a multi-
- *    jurisdiction allocation, so the ratio is 1 — exact for a Quebec resident
- *    whose income is all earned in Quebec, and an OVERSTATEMENT of the
- *    abatement for one who is not.
+ * 2. APPORTIONMENT IS NOW ASKED, NOT ASSUMED (2026-08-01). s. 120(2)
+ *    apportions: the abatement bears the same relation to 3% of tax otherwise
+ *    payable as income earned in the province bears to income for the year.
+ *    "Income earned in the year in a province" is determined under prescribed
+ *    rules (s. 120(4); ITR Part XXVI), and a filer with a permanent
+ *    establishment outside Quebec allocates on Form T2203.
+ *
+ *    This rule ASSUMED that ratio was always 1, which overstated the abatement
+ *    for a Quebec resident carrying on business elsewhere. Note that asking
+ *    for the province of residence does NOT fix this: residence decides WHO
+ *    qualifies for the abatement, never the RATIO. Those are different
+ *    questions, and conflating them is the easy mistake here.
+ *
+ *    So the corpus now asks — but only of filers it concerns. An ordinary
+ *    employee reports no out-of-province establishment, the ratio stays 1,
+ *    and no extra question is put to them.
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
@@ -90,10 +97,35 @@ export const quebecAbatementRules: Rule[] = [
       kind: "if",
       cond: { kind: "cmp", op: "eq", left: fact("province"), right: { kind: "enum", value: "QC" } },
       then: {
-        kind: "mulRate",
-        base: rule("ca.federal.tax_otherwise_payable"),
-        rate: { num: "33", den: "200" },
-        round: "half-up",
+        // s. 120(2) APPORTIONS: the abatement bears the same relation to 16.5%
+        // of tax otherwise payable as income earned in the province bears to
+        // income for the year. For a filer with no establishment outside the
+        // province that ratio is 1 and the multiplication is the whole story —
+        // which is every ordinary employee, and why the question is not asked
+        // of them. Only a filer reporting an out-of-province establishment
+        // (Form T2203) pays the division.
+        kind: "if",
+        cond: fact("hasPermanentEstablishmentOutsideProvince"),
+        then: {
+          // 16.5% x tax x (income in province / total income), exact — mulDiv
+          // multiplies before dividing, so no intermediate rounding.
+          kind: "mulDiv",
+          a: {
+            kind: "mulRate",
+            base: rule("ca.federal.tax_otherwise_payable"),
+            rate: { num: "33", den: "200" },
+            round: "half-up",
+          },
+          b: fact("incomeEarnedInProvinceOfResidence"),
+          c: rule("ca.federal.total_income"),
+          round: "half-up",
+        },
+        else: {
+          kind: "mulRate",
+          base: rule("ca.federal.tax_otherwise_payable"),
+          rate: { num: "33", den: "200" },
+          round: "half-up",
+        },
       },
       else: money("0"),
     },

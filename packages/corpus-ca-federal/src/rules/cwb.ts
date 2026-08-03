@@ -57,8 +57,9 @@
  *                             deductions the corpus cannot see.
  * Both are exact for an ordinary employment or self-employment return.
  *
- * The "eligible spouse" test is likewise approximated by marital status: the
- * statute requires the spouse to be an eligible individual in their own right.
+ * The "eligible spouse" test is NO LONGER approximated: as of 2026-08-01 the
+ * corpus asks (`spouseIsEligibleIndividualForCwb`) rather than inferring it
+ * from marital status. See HAS_SPOUSE below.
  *
  * The secondary earner exemption (Schedule 6 line 14, $16,386 in every
  * jurisdiction) is NOT modelled: it needs the spouse's working income, and the
@@ -89,11 +90,35 @@ const AGREEMENT_CITE = {
     "The Minister of Finance may enter into an agreement with the government of a province whereby the amounts determined under subsections 122.7(2) and (3) in respect of an individual resident in the province at the end of a taxation year shall, for that taxation year, be replaced by amounts determined in accordance with the agreement.",
 };
 
+/**
+ * An ELIGIBLE SPOUSE, which is not the same thing as being married.
+ *
+ * s. 122.7(1) defines "eligible spouse" as a person who was the individual's
+ * cohabiting spouse or common-law partner at year end AND who is an eligible
+ * individual in their own right — resident throughout the year, 19 or older
+ * (or with a spouse or child), not a full-time student for more than 13 weeks
+ * without an eligible dependant, and not confined to a prison for 90 days or
+ * more. That is a conjunctive test, and marital status establishes only the
+ * first limb.
+ *
+ * Until 2026-08-01 this read marital status alone, which silently overstated
+ * the benefit for anyone married to a full-time student, a non-resident or
+ * someone incarcerated most of the year. Those filers have NO eligible spouse
+ * and are priced as single — and in Quebec, where the four family categories
+ * carry different RATES rather than just different maxima, the error moved
+ * more than the ceiling.
+ */
 const HAS_SPOUSE: Expr = {
-  kind: "or",
+  kind: "and",
   args: [
-    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "married" } },
-    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "common-law" } },
+    {
+      kind: "or",
+      args: [
+        { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "married" } },
+        { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "common-law" } },
+      ],
+    },
+    fact("spouseIsEligibleIndividualForCwb"),
   ],
 };
 
