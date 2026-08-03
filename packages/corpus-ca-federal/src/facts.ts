@@ -469,6 +469,40 @@ export const facts: FactSpec[] = [
         "Assumed no special benefits absent contrary input — the conservative direction, since special benefits REDUCE the repayment base",
     },
   },
+  // ---- GST/HST credit (s. 122.5) ----
+  {
+    id: "hasGstcQualifiedRelation",
+    type: "bool",
+    description:
+      "The individual had a QUALIFIED RELATION for the GST/HST credit — a cohabiting spouse or common-law partner at the BEGINNING OF THE SPECIFIED MONTH (ITA s. 122.5(1)). This is deliberately separate from `maritalStatus`, which is measured at December 31: a TY2025 return drives payments from July 2026 to April 2027, so a couple that separates in the intervening months has a spouse on the return and no qualified relation for some or all of the payments. Conflating the two would give the wrong credit.",
+    default: {
+      value: false,
+      rationale:
+        "Assumed no qualified relation absent contrary input — it is measured at a different date from marital status and cannot be inferred from it",
+    },
+  },
+  {
+    id: "numGstcQualifiedDependants",
+    type: "int",
+    min: "0",
+    description:
+      "Number of QUALIFIED DEPENDANTS for the GST/HST credit (ITA s. 122.5(1)): a person who at the beginning of the specified month is the individual's child or dependent for support, resides with the individual, is UNDER 19, is not an eligible individual in their own right, and is not a qualified relation of anyone. Separate from `numDependantsUnder19` — that fact serves the CWB's s. 122.7(1) 'eligible dependant', a different test — and separate again from the Canada Child Benefit's s. 122.6 'qualified dependant', which is under 18. Three age tests, three definitions; reusing one for another is a silent defect.",
+    default: {
+      value: "0",
+      rationale: "Assumed no qualified dependants absent contrary input",
+    },
+  },
+  {
+    id: "isSharedCustodyParent",
+    type: "bool",
+    description:
+      "The individual is a SHARED-CUSTODY PARENT (ITA s. 122.6, as applied by ss. 122.5(3.06) and 122.61(1.1)) in respect of one or more qualified dependants — the child resides with the individual and another parent on an approximately equal basis, and both would otherwise be eligible individuals. Where it applies the entitlement is halved: s. 122.5(3.06) computes 0.5 x (A + B).",
+    default: {
+      value: false,
+      rationale: "Assumed sole custody absent contrary input",
+    },
+  },
+
   // ---- capital losses (s. 38(b)-(c), s. 3(b), s. 111(1)(b)) ----
   {
     id: "capitalLosses",

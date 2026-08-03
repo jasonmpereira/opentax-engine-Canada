@@ -1,10 +1,10 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:a64f6bbb7596a382b894a6bf43eae5feb07e18e81c92ffb86fe4df3e248e007c",
+  "merkleRoot": "sha256:53ab1b05439f6cbf3a273b0dc1c11c9e1080e52d2536b9e801d322649de95e63",
   "defaultTarget": "ca.federal.net_tax",
-  "ruleCount": 70,
-  "factCount": 44,
+  "ruleCount": 73,
+  "factCount": 47,
   "rules": {
     "ca.federal.age_amount@1": "sha256:09888c97a6bf2daf701db833a9c3a6cdc353b95f34bed409da3a3ac54c8c02e6",
     "ca.federal.allowable_business_investment_loss@1": "sha256:2daee699b60612a13371d121285e16be0985a53c0456c60c2d8fd80282c2aca8",
@@ -45,6 +45,9 @@
     "ca.federal.donations_credit@1": "sha256:6da2282d725420d2652321277082b488d87a41342165ec341094abf77248d456",
     "ca.federal.ei_benefit_repayment@1": "sha256:bb3ba9e014988a0f0823aee72df4ec534a6d3a1b0e777581d54982b7e00e9457",
     "ca.federal.employment_income@1": "sha256:959c4efa2aff962cabe08365fb4158cc7df1740dfad402205c1e7d3d170c11e1",
+    "ca.federal.gst_credit_annual@1": "sha256:5b7a9d3da2dd8ad9b909c4bf72814aa1c2c989cd99fd47b20deb3a9a16dbd888",
+    "ca.federal.gst_credit@1": "sha256:3bdfaa3d365689515009c040aa8bee9b2b7d0ed6f02245585c91263ad392fcf9",
+    "ca.federal.gstc_adjusted_income@1": "sha256:6ba5df1b5c28a971ac8181c420803eaff9285972d007b121390ba39809699774",
     "ca.federal.income_without_child_care@1": "sha256:d45a4426fd72f7d698667d41437d90f2c32bb66d9464ea71e67bb6ed3f5fa466",
     "ca.federal.interest_income@1": "sha256:b95fdc051f80683338232e3f81f85f22096e8903bd76da8dc661458d6de69b6f",
     "ca.federal.medical_expense_amount@1": "sha256:41258830dde235359c4c9d5e424b2453cc8c81462449cfadd1c134e53a6a176e",

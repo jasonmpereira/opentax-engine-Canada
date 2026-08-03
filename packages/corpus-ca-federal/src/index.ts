@@ -60,6 +60,7 @@ import { deductionRules } from "./rules/deductions.js";
 import { dividendTaxCreditRules } from "./rules/dividend-tax-credit.js";
 import { dividendRules } from "./rules/dividends.js";
 import { donationRules } from "./rules/donations.js";
+import { gstCreditRules } from "./rules/gst-credit.js";
 import { incomeRules } from "./rules/income.js";
 import { netTaxRules } from "./rules/net-tax.js";
 import { nonRefundableCreditRules } from "./rules/non-refundable-credits.js";
@@ -172,6 +173,7 @@ export const rules: Rule[] = [
   ...amtRules,
   ...quebecAbatementRules,
   ...cwbRules,
+  ...gstCreditRules,
   ...socialBenefitsRepaymentRules,
   ...netTaxRules,
 ];

@@ -7964,6 +7964,30 @@ var FACT_FLAGS = [
     group: G_FAMILY
   },
   money7("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion \u2014 sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  {
+    factId: "hasGstcQualifiedRelation",
+    option: "--gstc-spouse",
+    key: "gstcSpouse",
+    help: "had a cohabiting spouse at the START of the benefit month (GST credit; not Dec 31)",
+    boolean: true,
+    group: G_FAMILY
+  },
+  {
+    factId: "numGstcQualifiedDependants",
+    option: "--gstc-dependants <n>",
+    key: "gstcDependants",
+    help: "qualified dependants under 19 for the GST credit (s. 122.5(1))",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "isSharedCustodyParent",
+    option: "--shared-custody",
+    key: "sharedCustody",
+    help: "shared-custody parent \u2014 benefits are halved (s. 122.5(3.06))",
+    boolean: true,
+    group: G_FAMILY
+  },
   money7("capitalLosses", "--capital-losses <dollars>", "capitalLosses", "capital losses before the 1/2 inclusion (Schedule 3), as a positive number"),
   money7("netCapitalLossesOtherYears", "--net-capital-losses-other-years <dollars>", "netCapitalLossesOtherYears", "net capital losses of other years claimed (line 25300)", G_DEDUCT),
   money7("businessInvestmentLosses", "--business-investment-losses <dollars>", "businessInvestmentLosses", "business investment losses before the 1/2 inclusion (s. 39(1)(c))"),

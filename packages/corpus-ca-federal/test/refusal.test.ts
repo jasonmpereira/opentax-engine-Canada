@@ -181,7 +181,7 @@ describe("targets the corpus has never modelled refuse outright", () => {
   const UNMODELLED = [
     "ca.federal.amt",
     "ca.federal.ccb",
-    "ca.federal.gst_credit",
+    "ca.federal.canada_carbon_rebate",
   ];
 
   for (const target of UNMODELLED) {
