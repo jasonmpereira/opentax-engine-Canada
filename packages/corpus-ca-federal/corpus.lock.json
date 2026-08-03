@@ -1,11 +1,16 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:8a3161d36a53ecb95d96ac531173bde7185dc5dd910067ae5f69526408a8bc11",
+  "merkleRoot": "sha256:70cafd33e4cd2c16a703558464fde8ca50dcdb964c514a81893c3dafac9a50d7",
   "defaultTarget": "ca.federal.net_tax",
-  "ruleCount": 105,
+  "ruleCount": 110,
   "factCount": 69,
   "rules": {
+    "ca.bc.non_refundable_credits@1": "sha256:e1cc07fb4f66ee8d821e20276462f810f34536faee0b3c1c71831b226a267694",
+    "ca.bc.provincial_tax@1": "sha256:3f45e8dbac3266f3cb7bbe2b16bc05301d1294d69bc7274734a070638931dd54",
+    "ca.bc.tax_before_reduction@1": "sha256:cbfdc7e054a846a7b0e798778b6aa27143b7fc92af0301d510738c542368f21a",
+    "ca.bc.tax_on_taxable_income@1": "sha256:faf421d2b27f900e409c446bfc602c86066480519bdacf9d58e21ca9eee01188",
+    "ca.bc.tax_reduction@1": "sha256:a427c5376f27b104f78f6dddead00757bebcc7bc98277642c0dfa3bfea2b5e99",
     "ca.federal.advanced_cwb_repayment@1": "sha256:5f6c50f8498a862926604fc2aa4c95d687c61a07e23dd4e54fd829cc34db084e",
     "ca.federal.age_amount@1": "sha256:09888c97a6bf2daf701db833a9c3a6cdc353b95f34bed409da3a3ac54c8c02e6",
     "ca.federal.allowable_business_investment_loss@1": "sha256:2daee699b60612a13371d121285e16be0985a53c0456c60c2d8fd80282c2aca8",

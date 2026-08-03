@@ -47895,6 +47895,83 @@ var ontarioRules = [
     })()
   },
   {
+    id: "ca.on.lift_credit",
+    version: 1,
+    jurisdiction: "ca.on",
+    title: "Low-income Individuals and Families Tax (LIFT) credit (Schedule ON428-A, line 62140)",
+    citation: {
+      ...ON428,
+      section: "Taxation Act, 2007, s. etc.; CRA Schedule ON428-A (5006-A, 2025)",
+      excerpt: 'Amount from line 10100 of your return plus line 10400 \u2026 multiplied by the percentage from line 4 (maximum $875) \u2026 Individual income threshold [$32,500] \u2026 Applicable rate [5%] \u2026 Line 14 minus line 19 (if negative, enter "0"). Enter this amount on line 62140 of your Form ON428. [Schedule ON428-A Part A]'
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    parameters: {
+      maxCredit: { value: c6(875), type: "money" },
+      individualThreshold: { value: c6(32500), type: "money" },
+      familyThreshold: { value: c6(65e3), type: "money" }
+    },
+    // A NON-REFUNDABLE credit that can wipe out Ontario tax entirely for a
+    // low-income worker, which is why omitting it showed up immediately: at
+    // $30,000 of employment income the whole $871 of Ontario tax vanished,
+    // leaving only the health premium. That was the single failing checkpoint
+    // in the first TaxTips comparison of this file.
+    //
+    // The maximum is 5.05% of EMPLOYMENT income (lines 10100 + 10400) capped
+    // at $875 — so it is keyed to working income, not total income, and a
+    // pensioner with the same net income gets nothing.
+    //
+    // Schedule ON428-A Part B, for a filer with a spouse, reduces by the
+    // GREATER of the individual and family excesses rather than the sum.
+    //
+    // Adjusted net income here adds back the UCCB and RDSP repayments and
+    // removes UCCB and RDSP income. None is modelled or expressible, so net
+    // income is an exact proxy on every return this corpus can express.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: {
+          kind: "min",
+          args: [
+            { kind: "param", name: "maxCredit" },
+            {
+              kind: "mulRate",
+              base: { kind: "add", args: [fact13("employmentIncome"), fact13("selfEmploymentIncome")] },
+              rate: { num: "505", den: "10000" },
+              round: "half-up"
+            }
+          ]
+        },
+        right: {
+          kind: "mulRate",
+          base: {
+            kind: "if",
+            cond: {
+              kind: "or",
+              args: [
+                { kind: "cmp", op: "eq", left: fact13("maritalStatus"), right: { kind: "enum", value: "married" } },
+                { kind: "cmp", op: "eq", left: fact13("maritalStatus"), right: { kind: "enum", value: "common-law" } }
+              ]
+            },
+            // Part B: the GREATER of the two excesses, not their sum.
+            then: {
+              kind: "max",
+              args: [
+                excess2(rule13("ca.federal.net_income"), { kind: "param", name: "individualThreshold" }),
+                excess2({ kind: "add", args: [rule13("ca.federal.net_income"), fact13("spouseNetIncome")] }, { kind: "param", name: "familyThreshold" })
+              ]
+            },
+            else: excess2(rule13("ca.federal.net_income"), { kind: "param", name: "individualThreshold" })
+          },
+          rate: { num: "5", den: "100" },
+          round: "half-up"
+        }
+      }
+    }
+  },
+  {
     id: "ca.on.provincial_tax",
     version: 1,
     jurisdiction: "ca.on",
@@ -47906,13 +47983,15 @@ var ontarioRules = [
     // The health premium is ADDED after the floor, not inside it — a filer
     // with nil Ontario tax still pays the premium.
     //
-    // Not modelled: the LIFT credit (Schedule ON428-A), the provincial foreign
-    // tax credit (T2036), the community food program donation credit, the
-    // Ontario minimum tax carryover, and tax on split income.
+    // Not modelled: the provincial foreign tax credit (T2036), the community
+    // food program donation credit for farmers, the Ontario minimum tax
+    // carryover, and tax on split income. The LIFT credit IS modelled — see
+    // ca.on.lift_credit above; leaving it out was the one failing checkpoint
+    // in the first TaxTips comparison.
     formula: {
       kind: "add",
       args: [
-        excess2(rule13("ca.on.tax_after_dividend_credit"), rule13("ca.on.tax_reduction")),
+        excess2(excess2(rule13("ca.on.tax_after_dividend_credit"), rule13("ca.on.tax_reduction")), rule13("ca.on.lift_credit")),
         rule13("ca.on.health_premium")
       ]
     }
