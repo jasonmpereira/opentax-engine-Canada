@@ -47551,12 +47551,18 @@ var netTaxRules = [
     formula: {
       kind: "add",
       args: [
-        // Line 42900. Equal to line 41700 here — the surtax, the foreign tax
-        // credit, the recapture, and the logging, political, investment and
-        // labour-sponsored credits that sit between them are all unmodelled
-        // and nil. Line 42000 = 41700 + 41500 (ACWB) + 41800 (special taxes),
-        // and both of those are nil too.
-        rule12("ca.federal.basic_federal_tax"),
+        // Line 42900 less the s. 126 foreign tax credit at line 40500, which
+        // CRA's return subtracts between 42900 and 41700. Floored at nil: the
+        // FTC is non-refundable, so foreign tax above the Canadian tax on the
+        // same income is relieved to zero and no further.
+        {
+          kind: "max0",
+          arg: {
+            kind: "sub",
+            left: rule12("ca.federal.basic_federal_tax"),
+            right: rule12("ca.federal.foreign_tax_credit")
+          }
+        },
         // s. 127.5 replaces the ordinary computation when the minimum amount
         // exceeds it; the excess is what line 42000 gains. Nil whenever AMT
         // does not bite, which is the ordinary case.
