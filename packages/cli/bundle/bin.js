@@ -3463,7 +3463,7 @@ function childrenOf(expr) {
     case "brackets":
       return [expr.base];
     case "match": {
-      const kids = [expr.on, ...expr.cases.map((c9) => c9.value)];
+      const kids = [expr.on, ...expr.cases.map((c10) => c10.value)];
       if (expr.else)
         kids.push(expr.else);
       return kids;
@@ -3734,26 +3734,26 @@ function sha256HexPure(input) {
       const s1 = (y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ y >>> 10;
       w[i] = w[i - 16] + s0 + w[i - 7] + s1 | 0;
     }
-    let a = h0, b = h1, c9 = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    let a = h0, b = h1, c10 = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
     for (let i = 0; i < 64; i++) {
       const S1 = (e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7);
       const ch = e & f ^ ~e & g;
       const t1 = h + S1 + ch + K[i] + w[i] | 0;
       const S0 = (a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10);
-      const maj = a & b ^ a & c9 ^ b & c9;
+      const maj = a & b ^ a & c10 ^ b & c10;
       const t2 = S0 + maj | 0;
       h = g;
       g = f;
       f = e;
       e = d + t1 | 0;
-      d = c9;
-      c9 = b;
+      d = c10;
+      c10 = b;
       b = a;
       a = t1 + t2 | 0;
     }
     h0 = h0 + a | 0;
     h1 = h1 + b | 0;
-    h2 = h2 + c9 | 0;
+    h2 = h2 + c10 | 0;
     h3 = h3 + d | 0;
     h4 = h4 + e | 0;
     h5 = h5 + f | 0;
@@ -3776,8 +3776,8 @@ function sha256Hex(input) {
 function hashOf(value) {
   return `sha256:${sha256Hex(canonical(value))}`;
 }
-function ruleHash(rule18) {
-  return hashOf(rule18);
+function ruleHash(rule19) {
+  return hashOf(rule19);
 }
 function merkleRoot(rules2, facts2 = []) {
   const ordered = [...rules2].sort((a, b) => a.id.localeCompare(b.id) || a.version - b.version);
@@ -3917,45 +3917,45 @@ function loadCorpus(input) {
   const byId = /* @__PURE__ */ new Map();
   const factById = /* @__PURE__ */ new Map();
   const overriders = /* @__PURE__ */ new Map();
-  for (const fact15 of input.facts) {
-    if (factById.has(fact15.id))
-      issues.push(`duplicate fact id "${fact15.id}"`);
-    factById.set(fact15.id, fact15);
-    if (fact15.type === "enum" && !fact15.enumValues?.length) {
-      issues.push(`enum fact "${fact15.id}" must declare enumValues`);
+  for (const fact16 of input.facts) {
+    if (factById.has(fact16.id))
+      issues.push(`duplicate fact id "${fact16.id}"`);
+    factById.set(fact16.id, fact16);
+    if (fact16.type === "enum" && !fact16.enumValues?.length) {
+      issues.push(`enum fact "${fact16.id}" must declare enumValues`);
     }
   }
   const seenVersions = /* @__PURE__ */ new Set();
-  for (const rule18 of input.rules) {
-    const key = `${rule18.id}@${rule18.version}`;
+  for (const rule19 of input.rules) {
+    const key = `${rule19.id}@${rule19.version}`;
     if (seenVersions.has(key))
       issues.push(`duplicate rule version "${key}"`);
     seenVersions.add(key);
-    if (!ISO_DATE.test(rule18.effectiveFrom)) {
-      issues.push(`rule "${key}": invalid effectiveFrom "${rule18.effectiveFrom}"`);
+    if (!ISO_DATE.test(rule19.effectiveFrom)) {
+      issues.push(`rule "${key}": invalid effectiveFrom "${rule19.effectiveFrom}"`);
     }
-    if (rule18.effectiveTo !== void 0) {
-      if (!ISO_DATE.test(rule18.effectiveTo)) {
-        issues.push(`rule "${key}": invalid effectiveTo "${rule18.effectiveTo}"`);
-      } else if (rule18.effectiveTo <= rule18.effectiveFrom) {
+    if (rule19.effectiveTo !== void 0) {
+      if (!ISO_DATE.test(rule19.effectiveTo)) {
+        issues.push(`rule "${key}": invalid effectiveTo "${rule19.effectiveTo}"`);
+      } else if (rule19.effectiveTo <= rule19.effectiveFrom) {
         issues.push(`rule "${key}": empty validity window`);
       }
     }
-    const list = byId.get(rule18.id) ?? [];
-    list.push(rule18);
-    byId.set(rule18.id, list);
-    if (rule18.overrides) {
-      const list2 = overriders.get(rule18.overrides.ruleId) ?? [];
-      list2.push(rule18);
-      overriders.set(rule18.overrides.ruleId, list2);
-      if (rule18.overrides.priority <= 0) {
+    const list = byId.get(rule19.id) ?? [];
+    list.push(rule19);
+    byId.set(rule19.id, list);
+    if (rule19.overrides) {
+      const list2 = overriders.get(rule19.overrides.ruleId) ?? [];
+      list2.push(rule19);
+      overriders.set(rule19.overrides.ruleId, list2);
+      if (rule19.overrides.priority <= 0) {
         issues.push(`rule "${key}": override priority must be > 0 (base rule has implicit priority 0)`);
       }
-      if (!rule18.applicability) {
+      if (!rule19.applicability) {
         issues.push(`rule "${key}": an override must declare an applicability guard`);
       }
     }
-    validateExpressions(rule18, byIdRefChecker(input), factById, issues);
+    validateExpressions(rule19, byIdRefChecker(input), factById, issues);
   }
   for (const [id, versions] of byId) {
     const sorted = [...versions].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
@@ -3975,23 +3975,23 @@ function loadCorpus(input) {
     }
     const targetType = targets[0].output.type;
     const prios = /* @__PURE__ */ new Map();
-    for (const rule18 of list) {
-      if (rule18.output.type !== targetType) {
-        issues.push(`rule "${rule18.id}" overrides "${targetId}" but output type ${rule18.output.type} != ${targetType}`);
+    for (const rule19 of list) {
+      if (rule19.output.type !== targetType) {
+        issues.push(`rule "${rule19.id}" overrides "${targetId}" but output type ${rule19.output.type} != ${targetType}`);
       }
-      const p = rule18.overrides.priority;
+      const p = rule19.overrides.priority;
       const existing = prios.get(p);
-      if (existing !== void 0 && existing !== rule18.id) {
-        issues.push(`rules "${existing}" and "${rule18.id}" both override "${targetId}" at priority ${p}`);
+      if (existing !== void 0 && existing !== rule19.id) {
+        issues.push(`rules "${existing}" and "${rule19.id}" both override "${targetId}" at priority ${p}`);
       }
-      prios.set(p, rule18.id);
+      prios.set(p, rule19.id);
     }
   }
   if (issues.length > 0)
     throw new CorpusValidationError(issues);
   const ruleHashes = /* @__PURE__ */ new Map();
-  for (const rule18 of input.rules) {
-    ruleHashes.set(`${rule18.id}@${rule18.version}`, ruleHash(rule18));
+  for (const rule19 of input.rules) {
+    ruleHashes.set(`${rule19.id}@${rule19.version}`, ruleHash(rule19));
   }
   return {
     name: input.name,
@@ -4008,11 +4008,11 @@ function loadCorpus(input) {
 function byIdRefChecker(input) {
   return new Set(input.rules.map((r) => r.id));
 }
-function validateExpressions(rule18, knownRuleIds, factById, issues) {
-  const key = `${rule18.id}@${rule18.version}`;
-  const exprs = [rule18.formula];
-  if (rule18.applicability)
-    exprs.push(rule18.applicability);
+function validateExpressions(rule19, knownRuleIds, factById, issues) {
+  const key = `${rule19.id}@${rule19.version}`;
+  const exprs = [rule19.formula];
+  if (rule19.applicability)
+    exprs.push(rule19.applicability);
   for (const root of exprs) {
     walkExpr(root, (e) => {
       switch (e.kind) {
@@ -4036,7 +4036,7 @@ function validateExpressions(rule18, knownRuleIds, factById, issues) {
           }
           break;
         case "param":
-          if (!rule18.parameters || !(e.name in rule18.parameters)) {
+          if (!rule19.parameters || !(e.name in rule19.parameters)) {
             issues.push(`rule "${key}" references unknown parameter "${e.name}"`);
           }
           break;
@@ -4261,15 +4261,15 @@ function evalRule(ruleId, ctx) {
     ctx.visiting.pop();
   }
 }
-function candidateEntry(rule18, applicable) {
+function candidateEntry(rule19, applicable) {
   return {
-    ruleId: rule18.id,
-    version: rule18.version,
-    priority: rule18.overrides?.priority ?? 0,
+    ruleId: rule19.id,
+    version: rule19.version,
+    priority: rule19.overrides?.priority ?? 0,
     applicable
   };
 }
-function evalExpr(expr, rule18, ctx, children) {
+function evalExpr(expr, rule19, ctx, children) {
   switch (expr.kind) {
     case "money":
       return { type: "money", cents: parseCents(expr.cents) };
@@ -4288,29 +4288,29 @@ function evalExpr(expr, rule18, ctx, children) {
       return value;
     }
     case "param": {
-      const param = rule18.parameters?.[expr.name];
+      const param = rule19.parameters?.[expr.name];
       if (!param) {
-        throw new EngineError(`rule "${rule18.id}" has no parameter "${expr.name}"`);
+        throw new EngineError(`rule "${rule19.id}" has no parameter "${expr.name}"`);
       }
       return valueFromJSON({ type: param.type, value: param.value });
     }
     case "add": {
-      const vals = evalAll(expr.args, rule18, ctx, children);
+      const vals = evalAll(expr.args, rule19, ctx, children);
       if (vals === POISON)
         return POISON;
-      return numericFold(vals, rule18, "add", (acc, v) => acc + v);
+      return numericFold(vals, rule19, "add", (acc, v) => acc + v);
     }
     case "sub": {
-      const vals = evalAll([expr.left, expr.right], rule18, ctx, children);
+      const vals = evalAll([expr.left, expr.right], rule19, ctx, children);
       if (vals === POISON)
         return POISON;
-      return numericFold(vals, rule18, "sub", (acc, v) => acc - v);
+      return numericFold(vals, rule19, "sub", (acc, v) => acc - v);
     }
     case "mulRate": {
-      const base = evalExpr(expr.base, rule18, ctx, children);
+      const base = evalExpr(expr.base, rule19, ctx, children);
       if (base === POISON)
         return POISON;
-      expectType(base, "money", rule18, "mulRate.base");
+      expectType(base, "money", rule19, "mulRate.base");
       const rate = {
         num: parseInt_(expr.rate.num),
         den: parseInt_(expr.rate.den)
@@ -4321,12 +4321,12 @@ function evalExpr(expr, rule18, ctx, children) {
       };
     }
     case "mulInt": {
-      const vals = evalAll([expr.base, expr.count], rule18, ctx, children);
+      const vals = evalAll([expr.base, expr.count], rule19, ctx, children);
       if (vals === POISON)
         return POISON;
       const [base, count] = vals;
-      expectType(base, "money", rule18, "mulInt.base");
-      expectType(count, "int", rule18, "mulInt.count");
+      expectType(base, "money", rule19, "mulInt.base");
+      expectType(count, "int", rule19, "mulInt.count");
       return {
         type: "money",
         cents: base.cents * count.value
@@ -4334,79 +4334,79 @@ function evalExpr(expr, rule18, ctx, children) {
     }
     case "min":
     case "max": {
-      const vals = evalAll(expr.args, rule18, ctx, children);
+      const vals = evalAll(expr.args, rule19, ctx, children);
       if (vals === POISON)
         return POISON;
       const pick2 = expr.kind === "min" ? (a, b) => b < a ? b : a : (a, b) => b > a ? b : a;
-      return numericFold(vals, rule18, expr.kind, pick2);
+      return numericFold(vals, rule19, expr.kind, pick2);
     }
     case "max0": {
-      const v = evalExpr(expr.arg, rule18, ctx, children);
+      const v = evalExpr(expr.arg, rule19, ctx, children);
       if (v === POISON)
         return POISON;
-      expectType(v, "money", rule18, "max0");
+      expectType(v, "money", rule19, "max0");
       return { type: "money", cents: max0(v.cents) };
     }
     case "clamp": {
-      const vals = evalAll([expr.value, expr.lo, expr.hi], rule18, ctx, children);
+      const vals = evalAll([expr.value, expr.lo, expr.hi], rule19, ctx, children);
       if (vals === POISON)
         return POISON;
       const [v, lo, hi] = vals.map((x) => {
-        expectType(x, "money", rule18, "clamp");
+        expectType(x, "money", rule19, "clamp");
         return x.cents;
       });
       const clamped = v < lo ? lo : v > hi ? hi : v;
       return { type: "money", cents: clamped };
     }
     case "roundToDollar": {
-      const v = evalExpr(expr.value, rule18, ctx, children);
+      const v = evalExpr(expr.value, rule19, ctx, children);
       if (v === POISON)
         return POISON;
-      expectType(v, "money", rule18, "roundToDollar");
+      expectType(v, "money", rule19, "roundToDollar");
       return {
         type: "money",
         cents: roundToDollar(v.cents, expr.mode)
       };
     }
     case "mulDiv": {
-      const vals = evalAll([expr.a, expr.b, expr.c], rule18, ctx, children);
+      const vals = evalAll([expr.a, expr.b, expr.c], rule19, ctx, children);
       if (vals === POISON)
         return POISON;
-      const [a, b, c9] = vals.map((x) => {
-        expectType(x, "money", rule18, "mulDiv");
+      const [a, b, c10] = vals.map((x) => {
+        expectType(x, "money", rule19, "mulDiv");
         return x.cents;
       });
-      if (c9 === 0n) {
-        throw new EngineError(`rule "${rule18.id}": mulDiv division by zero`);
+      if (c10 === 0n) {
+        throw new EngineError(`rule "${rule19.id}": mulDiv division by zero`);
       }
-      return { type: "money", cents: divRound(a * b, c9, expr.round) };
+      return { type: "money", cents: divRound(a * b, c10, expr.round) };
     }
     case "unsupported":
-      throw new NotModeledError(rule18.id, expr.reason, expr.authority);
+      throw new NotModeledError(rule19.id, expr.reason, expr.authority);
     case "stepUnits": {
-      const v = evalExpr(expr.value, rule18, ctx, children);
+      const v = evalExpr(expr.value, rule19, ctx, children);
       if (v === POISON)
         return POISON;
-      expectType(v, "money", rule18, "stepUnits");
+      expectType(v, "money", rule19, "stepUnits");
       return {
         type: "int",
         value: stepUnits(v.cents, parseCents(expr.unitCents), expr.mode)
       };
     }
     case "cmp": {
-      const vals = evalAll([expr.left, expr.right], rule18, ctx, children);
+      const vals = evalAll([expr.left, expr.right], rule19, ctx, children);
       if (vals === POISON)
         return POISON;
       const [l, r] = vals;
       if (l.type !== r.type) {
-        throw new EngineError(`rule "${rule18.id}": cmp between ${l.type} and ${r.type}`);
+        throw new EngineError(`rule "${rule19.id}": cmp between ${l.type} and ${r.type}`);
       }
       if (expr.op === "eq" || expr.op === "ne") {
         const eq = canonicalScalar(l) === canonicalScalar(r);
         return { type: "bool", value: expr.op === "eq" ? eq : !eq };
       }
-      const ln = numericOf(l, rule18, "cmp");
-      const rn = numericOf(r, rule18, "cmp");
+      const ln = numericOf(l, rule19, "cmp");
+      const rn = numericOf(r, rule19, "cmp");
       const result = expr.op === "lt" ? ln < rn : expr.op === "le" ? ln <= rn : expr.op === "gt" ? ln > rn : ln >= rn;
       return { type: "bool", value: result };
     }
@@ -4415,12 +4415,12 @@ function evalExpr(expr, rule18, ctx, children) {
       const decider = expr.kind === "and" ? false : true;
       let sawPoison = false;
       for (const arg of expr.args) {
-        const v = evalExpr(arg, rule18, ctx, children);
+        const v = evalExpr(arg, rule19, ctx, children);
         if (v === POISON) {
           sawPoison = true;
           continue;
         }
-        expectType(v, "bool", rule18, expr.kind);
+        expectType(v, "bool", rule19, expr.kind);
         if (v.value === decider) {
           return { type: "bool", value: decider };
         }
@@ -4430,24 +4430,24 @@ function evalExpr(expr, rule18, ctx, children) {
       return { type: "bool", value: !decider };
     }
     case "not": {
-      const v = evalExpr(expr.arg, rule18, ctx, children);
+      const v = evalExpr(expr.arg, rule19, ctx, children);
       if (v === POISON)
         return POISON;
-      expectType(v, "bool", rule18, "not");
+      expectType(v, "bool", rule19, "not");
       return { type: "bool", value: !v.value };
     }
     case "if": {
-      const cond = evalExpr(expr.cond, rule18, ctx, children);
+      const cond = evalExpr(expr.cond, rule19, ctx, children);
       if (cond === POISON)
         return POISON;
-      expectType(cond, "bool", rule18, "if.cond");
-      return evalExpr(cond.value ? expr.then : expr.else, rule18, ctx, children);
+      expectType(cond, "bool", rule19, "if.cond");
+      return evalExpr(cond.value ? expr.then : expr.else, rule19, ctx, children);
     }
     case "brackets": {
-      const base = evalExpr(expr.base, rule18, ctx, children);
+      const base = evalExpr(expr.base, rule19, ctx, children);
       if (base === POISON)
         return POISON;
-      expectType(base, "money", rule18, "brackets.base");
+      expectType(base, "money", rule19, "brackets.base");
       const amount = base.cents;
       const exact = expr.accumulate === "exact";
       let tax = 0n;
@@ -4478,17 +4478,17 @@ function evalExpr(expr, rule18, ctx, children) {
       return { type: "money", cents: tax };
     }
     case "match": {
-      const on = evalExpr(expr.on, rule18, ctx, children);
+      const on = evalExpr(expr.on, rule19, ctx, children);
       if (on === POISON)
         return POISON;
-      expectType(on, "enum", rule18, "match.on");
+      expectType(on, "enum", rule19, "match.on");
       const tag = on.value;
-      const found = expr.cases.find((c9) => c9.when === tag);
+      const found = expr.cases.find((c10) => c10.when === tag);
       if (found)
-        return evalExpr(found.value, rule18, ctx, children);
+        return evalExpr(found.value, rule19, ctx, children);
       if (expr.else)
-        return evalExpr(expr.else, rule18, ctx, children);
-      throw new UnhandledEnumCaseError(rule18.id, tag);
+        return evalExpr(expr.else, rule19, ctx, children);
+      throw new UnhandledEnumCaseError(rule19.id, tag);
     }
   }
 }
@@ -4529,11 +4529,11 @@ function resolveFact(factId, ctx, children) {
     children.push(node);
   return ctx.facts.get(factId);
 }
-function evalAll(exprs, rule18, ctx, children) {
+function evalAll(exprs, rule19, ctx, children) {
   const out = [];
   let poisoned = false;
   for (const e of exprs) {
-    const v = evalExpr(e, rule18, ctx, children);
+    const v = evalExpr(e, rule19, ctx, children);
     if (v === POISON)
       poisoned = true;
     else
@@ -4541,28 +4541,28 @@ function evalAll(exprs, rule18, ctx, children) {
   }
   return poisoned ? POISON : out;
 }
-function numericFold(vals, rule18, op, fold) {
+function numericFold(vals, rule19, op, fold) {
   if (vals.length === 0)
-    throw new EngineError(`rule "${rule18.id}": empty ${op}`);
+    throw new EngineError(`rule "${rule19.id}": empty ${op}`);
   const type = vals[0].type;
   if (type !== "money" && type !== "int") {
-    throw new EngineError(`rule "${rule18.id}": ${op} over ${type}`);
+    throw new EngineError(`rule "${rule19.id}": ${op} over ${type}`);
   }
-  let acc = numericOf(vals[0], rule18, op);
+  let acc = numericOf(vals[0], rule19, op);
   for (const v of vals.slice(1)) {
     if (v.type !== type) {
-      throw new EngineError(`rule "${rule18.id}": ${op} mixes ${type} and ${v.type}`);
+      throw new EngineError(`rule "${rule19.id}": ${op} mixes ${type} and ${v.type}`);
     }
-    acc = fold(acc, numericOf(v, rule18, op));
+    acc = fold(acc, numericOf(v, rule19, op));
   }
   return type === "money" ? { type: "money", cents: acc } : { type: "int", value: acc };
 }
-function numericOf(v, rule18, op) {
+function numericOf(v, rule19, op) {
   if (v.type === "money")
     return v.cents;
   if (v.type === "int")
     return v.value;
-  throw new EngineError(`rule "${rule18.id}": ${op} expects money|int, got ${v.type}`);
+  throw new EngineError(`rule "${rule19.id}": ${op} expects money|int, got ${v.type}`);
 }
 function canonicalScalar(v) {
   switch (v.type) {
@@ -4576,9 +4576,9 @@ function canonicalScalar(v) {
       return `e:${v.value}`;
   }
 }
-function expectType(v, type, rule18, where) {
+function expectType(v, type, rule19, where) {
   if (v.type !== type) {
-    throw new EngineError(`rule "${rule18.id}": ${where} expects ${type}, got ${v.type}`);
+    throw new EngineError(`rule "${rule19.id}": ${where} expects ${type}, got ${v.type}`);
   }
 }
 function coerceFacts(corpus, plain) {
@@ -7919,10 +7919,141 @@ var quebecAbatementRules = [
   }
 ];
 
-// ../corpus-ca-federal/dist/rules/social-benefits-repayment.js
+// ../corpus-ca-federal/dist/rules/refundable-credits.js
 var fact14 = (factId) => ({ kind: "fact", factId });
 var rule14 = (ruleId) => ({ kind: "rule", ruleId });
+var money9 = (cents2) => ({ kind: "money", cents: cents2 });
 var c7 = (dollars) => String(BigInt(dollars) * 100n);
+var refundableCreditRules = [
+  {
+    id: "ca.federal.refundable_medical_expense_supplement",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Refundable medical expense supplement (line 45200)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.51",
+      section: "s. 122.51(1), (2)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.51.html",
+      excerpt: "\u2026there is deemed to be paid at the end of the particular year on account of the individual's tax payable under this Part for the particular year the amount determined by the formula A \u2212 B where A is the lesser of (a) $1000, and (b) the total of (i) the amount determined by the formula (0.25/C) \xD7 D where C is the appropriate percentage for the particular taxation year, and D is the total of all amounts each of which is the amount determined by the formula in subsection 118.2(1) for the purpose of computing the individual's tax payable \u2026 and (ii) 25% of the total of all amounts each of which is the amount deductible under section 64 in computing the individual's income\u2026"
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    parameters: {
+      // The $1,000 on the face of s. 122.51(2)(a) is indexed under
+      // s. 117.1(2)(n); CRA's indexation page gives $1,504 for 2025.
+      maxSupplement: { value: c7(1504), type: "money" },
+      // s. 122.51(1)(c): the eligible-individual test requires employment and
+      // business income of at least this amount. Indexed; $4,390 for 2025.
+      minEarnings: { value: c7(4390), type: "money" },
+      // B's phase-out threshold, from CRA worksheet 5000-D1 line 45200 step 7.
+      incomeThreshold: { value: c7(33294), type: "money" }
+    },
+    // (0.25/C) x D LOOKS LIKE A RATE CONVERSION AND IS ONE. C is the
+    // appropriate percentage (14.5% for 2025) and D is the s. 118.2(1) formula
+    // amount — the medical CREDIT, not the expense. Dividing the credit by C
+    // recovers the underlying expense figure, and 25% of that is the limb. So
+    // the whole term is simply 25% of the s. 118.2 claim, which is exactly how
+    // CRA's worksheet prints it. This corpus already holds that claim as an
+    // AMOUNT (`medical_expense_amount`, before the appropriate percentage is
+    // applied), so the conversion collapses and 25% is applied directly.
+    //
+    // Limb (ii), 25% of the s. 64 disability supports deduction, is nil — no
+    // fact expresses s. 64, and it is recorded in the file header rather than
+    // silently dropped.
+    formula: {
+      kind: "if",
+      // s. 122.51(1)(c): an eligible individual needs employment and business
+      // income of at least the minimum earnings threshold. Below it there is
+      // no entitlement at all, not a reduced one.
+      cond: {
+        kind: "cmp",
+        op: "lt",
+        left: { kind: "add", args: [fact14("employmentIncome"), fact14("selfEmploymentIncome")] },
+        right: { kind: "param", name: "minEarnings" }
+      },
+      then: money9("0"),
+      else: {
+        kind: "max0",
+        arg: {
+          kind: "sub",
+          // A
+          left: {
+            kind: "min",
+            args: [
+              { kind: "param", name: "maxSupplement" },
+              {
+                kind: "mulRate",
+                base: rule14("ca.federal.medical_expense_amount"),
+                rate: { num: "25", den: "100" },
+                round: "half-up"
+              }
+            ]
+          },
+          // B — 5% of adjusted income over the threshold. s. 122.51(1) assigns
+          // "adjusted income" the s. 122.6 meaning, so this is the SAME base
+          // the Canada Child Benefit uses, spouse included.
+          right: {
+            kind: "mulRate",
+            base: {
+              kind: "max0",
+              arg: {
+                kind: "sub",
+                left: rule14("ca.federal.ccb_adjusted_income"),
+                right: { kind: "param", name: "incomeThreshold" }
+              }
+            },
+            rate: { num: "5", den: "100" },
+            round: "half-up"
+          }
+        }
+      }
+    }
+  },
+  {
+    id: "ca.federal.canada_carbon_rebate",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Canada Carbon Rebate \u2014 REFUSES; entitlement not establishable (s. 122.8)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.8",
+      section: "s. 122.8",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.8.html",
+      excerpt: "\u2026eligible individual, in relation to a month specified for a taxation year, means an individual (other than a trust) who (a) has, before the specified month, attained the age of 19 years\u2026"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // A DELIBERATE REFUSAL, and the reasoning matters more than the rule.
+    //
+    // s. 122.8 is STILL IN the pinned consolidation and was not repealed —
+    // last amended 2024-06-20, in a text current to 2026-06-14. So "the
+    // section is gone" would be wrong.
+    //
+    // But the section carries no payment amounts. They are set outside the Act
+    // per province, and the federal fuel charge that funded them was removed
+    // during 2025. Whether a TY2025 base year generates any payment therefore
+    // cannot be established from anything this corpus holds.
+    //
+    // Both available guesses are unsafe. Returning nil asserts the programme
+    // ended, which the consolidation does not say. Returning an amount asserts
+    // it continues, at figures no committed source carries. So it refuses, and
+    // the refusal names exactly what would settle it.
+    formula: {
+      kind: "unsupported",
+      authority: {
+        url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.8.html",
+        cite: "ITA s. 122.8; Greenhouse Gas Pollution Pricing Act, S.C. 2018, c. 12",
+        needed: "s. 122.8 sets no dollar amounts \u2014 they are specified per province outside the Act, and the fuel charge funding them was removed during 2025. Closing this needs primary evidence of (a) whether any specified month draws on a 2025 base taxation year, and (b) the amount for the province if so. Neither is in the committed consolidation."
+      },
+      reason: "The Canada Carbon Rebate cannot be computed for TY2025 from committed sources. ITA s. 122.8 remains in force in the pinned consolidation (last amended 2024-06-20) and was not repealed, but it carries no payment amounts \u2014 those are set per province outside the Act \u2014 and the federal fuel charge funding them was removed during 2025. Returning nil would assert the programme ended; returning a figure would assert it continues at amounts no committed source carries. Neither is supportable, so this refuses."
+    }
+  }
+];
+
+// ../corpus-ca-federal/dist/rules/social-benefits-repayment.js
+var fact15 = (factId) => ({ kind: "fact", factId });
+var rule15 = (ruleId) => ({ kind: "rule", ruleId });
+var c8 = (dollars) => String(BigInt(dollars) * 100n);
 var socialBenefitsRepaymentRules = [
   {
     id: "ca.federal.oas_recovery_tax",
@@ -7940,14 +8071,14 @@ var socialBenefitsRepaymentRules = [
     output: { type: "money" },
     parameters: {
       // The $50,000 on the face of s. 180.2(2)(b), indexed to TY2025.
-      baseAmount: { value: c7(93454), type: "money" }
+      baseAmount: { value: c8(93454), type: "money" }
     },
     // A = lesser of (OAS received) and (15% of income over the base amount).
     // B = 0: full-year resident filers only, per the file header.
     formula: {
       kind: "min",
       args: [
-        fact14("oasBenefits"),
+        fact15("oasBenefits"),
         {
           kind: "mulRate",
           base: {
@@ -7962,7 +8093,7 @@ var socialBenefitsRepaymentRules = [
               // CRA's return says the same thing operationally — the line
               // 23500 chart is triggered when "the amount on line 23400 is
               // more than $93,454".
-              left: rule14("ca.federal.net_income_before_adjustments"),
+              left: rule15("ca.federal.net_income_before_adjustments"),
               right: { kind: "param", name: "baseAmount" }
             }
           },
@@ -7992,7 +8123,7 @@ var socialBenefitsRepaymentRules = [
       // docs/parameters/cpp-ei-t4127.json), and 1.25 x 65,700 = 82,125 —
       // exactly the figure CRA prints on 5006-R p. 4. A TY2026 version must
       // recompute from the 2026 MIE ($68,900 -> $86,125), never index this.
-      threshold: { value: c7(82125), type: "money" }
+      threshold: { value: c8(82125), type: "money" }
     },
     // This REFUSED until 2026-08-01, for want of two facts rather than for any
     // uncertainty about the law. Both are now asked.
@@ -8015,8 +8146,8 @@ var socialBenefitsRepaymentRules = [
       cond: {
         kind: "or",
         args: [
-          { kind: "cmp", op: "le", left: fact14("eiBenefits"), right: { kind: "money", cents: "0" } },
-          { kind: "not", arg: fact14("paidRegularEiBenefitsInPriorTenYears") }
+          { kind: "cmp", op: "le", left: fact15("eiBenefits"), right: { kind: "money", cents: "0" } },
+          { kind: "not", arg: fact15("paidRegularEiBenefitsInPriorTenYears") }
         ]
       },
       then: { kind: "money", cents: "0" },
@@ -8030,8 +8161,8 @@ var socialBenefitsRepaymentRules = [
               kind: "max0",
               arg: {
                 kind: "sub",
-                left: fact14("eiBenefits"),
-                right: fact14("eiSpecialBenefits")
+                left: fact15("eiBenefits"),
+                right: fact15("eiSpecialBenefits")
               }
             },
             // (b) income over 1.25 x the maximum insurable earnings
@@ -8039,7 +8170,7 @@ var socialBenefitsRepaymentRules = [
               kind: "max0",
               arg: {
                 kind: "sub",
-                left: rule14("ca.federal.net_income_before_adjustments"),
+                left: rule15("ca.federal.net_income_before_adjustments"),
                 right: { kind: "param", name: "threshold" }
               }
             }
@@ -8082,22 +8213,22 @@ var socialBenefitsRepaymentRules = [
           cond: {
             kind: "cmp",
             op: "le",
-            left: fact14("oasBenefits"),
+            left: fact15("oasBenefits"),
             right: { kind: "money", cents: "0" }
           },
           then: { kind: "money", cents: "0" },
-          else: rule14("ca.federal.oas_recovery_tax")
+          else: rule15("ca.federal.oas_recovery_tax")
         },
         {
           kind: "if",
           cond: {
             kind: "cmp",
             op: "le",
-            left: fact14("eiBenefits"),
+            left: fact15("eiBenefits"),
             right: { kind: "money", cents: "0" }
           },
           then: { kind: "money", cents: "0" },
-          else: rule14("ca.federal.ei_benefit_repayment")
+          else: rule15("ca.federal.ei_benefit_repayment")
         }
       ]
     }
@@ -8105,18 +8236,18 @@ var socialBenefitsRepaymentRules = [
 ];
 
 // ../corpus-ca-federal/dist/rules/tax-brackets.js
-var rule15 = (ruleId) => ({ kind: "rule", ruleId });
-var c8 = (dollars) => String(BigInt(dollars) * 100n);
+var rule16 = (ruleId) => ({ kind: "rule", ruleId });
+var c9 = (dollars) => String(BigInt(dollars) * 100n);
 var TY2025_TABLE = [
-  { threshold: c8(0), rate: { num: "145", den: "1000" } },
+  { threshold: c9(0), rate: { num: "145", den: "1000" } },
   // 14.5% blended
-  { threshold: c8(57375), rate: { num: "205", den: "1000" } },
+  { threshold: c9(57375), rate: { num: "205", den: "1000" } },
   // 20.5%
-  { threshold: c8(114750), rate: { num: "26", den: "100" } },
+  { threshold: c9(114750), rate: { num: "26", den: "100" } },
   // 26%
-  { threshold: c8(177882), rate: { num: "29", den: "100" } },
+  { threshold: c9(177882), rate: { num: "29", den: "100" } },
   // 29%
-  { threshold: c8(253414), rate: { num: "33", den: "100" } }
+  { threshold: c9(253414), rate: { num: "33", den: "100" } }
   // 33%
 ];
 var taxBracketRules = [
@@ -8137,7 +8268,7 @@ var taxBracketRules = [
     output: { type: "money" },
     formula: {
       kind: "brackets",
-      base: rule15("ca.federal.taxable_income"),
+      base: rule16("ca.federal.taxable_income"),
       table: TY2025_TABLE,
       // EXACT accumulation, not the engine default. CRA's Step 5 Part A
       // prints a cumulative tax figure at each threshold, and those figures
@@ -8152,7 +8283,7 @@ var taxBracketRules = [
 ];
 
 // ../corpus-ca-federal/dist/rules/topup-credit.js
-var rule16 = (ruleId) => ({ kind: "rule", ruleId });
+var rule17 = (ruleId) => ({ kind: "rule", ruleId });
 var topupCreditRules = [
   {
     id: "ca.federal.topup_tax_credit",
@@ -8182,8 +8313,8 @@ var topupCreditRules = [
           left: {
             kind: "add",
             args: [
-              rule16("ca.federal.non_refundable_credits"),
-              rule16("ca.federal.donations_credit")
+              rule17("ca.federal.non_refundable_credits"),
+              rule17("ca.federal.donations_credit")
             ]
           },
           right: { kind: "param", name: "thresholdCredit" }
@@ -8197,7 +8328,7 @@ var topupCreditRules = [
 ];
 
 // ../corpus-ca-federal/dist/rules/taxable-income.js
-var rule17 = (ruleId) => ({ kind: "rule", ruleId });
+var rule18 = (ruleId) => ({ kind: "rule", ruleId });
 var taxableIncomeRules = [
   {
     id: "ca.federal.net_income_before_adjustments",
@@ -8227,8 +8358,8 @@ var taxableIncomeRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule17("ca.federal.total_income"),
-        right: rule17("ca.federal.total_deductions")
+        left: rule18("ca.federal.total_income"),
+        right: rule18("ca.federal.total_deductions")
       }
     }
   },
@@ -8260,8 +8391,8 @@ var taxableIncomeRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule17("ca.federal.net_income_before_adjustments"),
-        right: rule17("ca.federal.social_benefits_repayment")
+        left: rule18("ca.federal.net_income_before_adjustments"),
+        right: rule18("ca.federal.social_benefits_repayment")
       }
     }
   },
@@ -8288,7 +8419,7 @@ var taxableIncomeRules = [
     // options deduction, and the northern residents deduction (s. 110.7).
     formula: {
       kind: "add",
-      args: [rule17("ca.federal.net_capital_losses")]
+      args: [rule18("ca.federal.net_capital_losses")]
     }
   },
   {
@@ -8308,8 +8439,8 @@ var taxableIncomeRules = [
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule17("ca.federal.net_income"),
-        right: rule17("ca.federal.division_c_deductions")
+        left: rule18("ca.federal.net_income"),
+        right: rule18("ca.federal.division_c_deductions")
       }
     }
   }
@@ -8339,6 +8470,7 @@ var rules = [
   ...cwbRules,
   ...gstCreditRules,
   ...ccbRules,
+  ...refundableCreditRules,
   ...socialBenefitsRepaymentRules,
   ...netTaxRules
 ];
@@ -8382,7 +8514,7 @@ var G_WHO = "Who is filing:";
 var G_INCOME = "Income:";
 var G_DEDUCT = "Deductions and credits:";
 var G_FAMILY = "Family:";
-var money9 = (factId, option, key, help, group = G_INCOME) => ({ factId, option, key, help, boolean: false, group });
+var money10 = (factId, option, key, help, group = G_INCOME) => ({ factId, option, key, help, boolean: false, group });
 var FACT_FLAGS = [
   // -- Who is filing --------------------------------------------------------
   {
@@ -8426,7 +8558,7 @@ var FACT_FLAGS = [
     group: G_WHO
   },
   // -- Family ---------------------------------------------------------------
-  money9("spouseNetIncome", "--spouse-income <dollars>", "spouseIncome", "spouse or common-law partner net income (line 23600)", G_FAMILY),
+  money10("spouseNetIncome", "--spouse-income <dollars>", "spouseIncome", "spouse or common-law partner net income (line 23600)", G_FAMILY),
   {
     factId: "spouseIsAge65OrOlder",
     option: "--spouse-age-65",
@@ -8443,7 +8575,7 @@ var FACT_FLAGS = [
     boolean: true,
     group: G_FAMILY
   },
-  money9("eligibleDependantNetIncome", "--dependant-income <dollars>", "dependantIncome", "eligible dependant net income", G_FAMILY),
+  money10("eligibleDependantNetIncome", "--dependant-income <dollars>", "dependantIncome", "eligible dependant net income", G_FAMILY),
   {
     factId: "numChildrenUnder7",
     option: "--children-under-7 <n>",
@@ -8477,27 +8609,27 @@ var FACT_FLAGS = [
     group: G_FAMILY
   },
   // -- Income ---------------------------------------------------------------
-  money9("employmentIncome", "--employment <dollars>", "employment", "employment income, T4 box 14 (line 10100)"),
-  money9("selfEmploymentIncome", "--self-employment <dollars>", "selfEmployment", "net self-employment income (lines 13500-14300)"),
-  money9("interestIncome", "--interest <dollars>", "interest", "interest and other investment income (line 12100)"),
-  money9("eligibleDividends", "--eligible-dividends <dollars>", "eligibleDividends", "ACTUAL eligible dividends received \u2014 the 38% gross-up is applied"),
-  money9("nonEligibleDividends", "--non-eligible-dividends <dollars>", "nonEligibleDividends", "ACTUAL non-eligible dividends \u2014 the 15% gross-up is applied"),
-  money9("capitalGains", "--capital-gains <dollars>", "capitalGains", "capital gains before the 1/2 inclusion (Schedule 3); losses refuse"),
-  money9("taxablePensionIncome", "--pension <dollars>", "pension", "taxable pension and superannuation income (line 11500)"),
-  money9("rrspWithdrawals", "--rrsp-withdrawals <dollars>", "rrspWithdrawals", "RRSP withdrawals included in income (line 12900)"),
-  money9("cppQppBenefits", "--cpp-benefits <dollars>", "cppBenefits", "CPP or QPP benefits received (line 11400)"),
-  money9("oasBenefits", "--oas <dollars>", "oas", "Old Age Security pension received (line 11300)"),
-  money9("eiBenefits", "--ei-benefits <dollars>", "eiBenefits", "Employment Insurance benefits received (line 11900)"),
+  money10("employmentIncome", "--employment <dollars>", "employment", "employment income, T4 box 14 (line 10100)"),
+  money10("selfEmploymentIncome", "--self-employment <dollars>", "selfEmployment", "net self-employment income (lines 13500-14300)"),
+  money10("interestIncome", "--interest <dollars>", "interest", "interest and other investment income (line 12100)"),
+  money10("eligibleDividends", "--eligible-dividends <dollars>", "eligibleDividends", "ACTUAL eligible dividends received \u2014 the 38% gross-up is applied"),
+  money10("nonEligibleDividends", "--non-eligible-dividends <dollars>", "nonEligibleDividends", "ACTUAL non-eligible dividends \u2014 the 15% gross-up is applied"),
+  money10("capitalGains", "--capital-gains <dollars>", "capitalGains", "capital gains before the 1/2 inclusion (Schedule 3); losses refuse"),
+  money10("taxablePensionIncome", "--pension <dollars>", "pension", "taxable pension and superannuation income (line 11500)"),
+  money10("rrspWithdrawals", "--rrsp-withdrawals <dollars>", "rrspWithdrawals", "RRSP withdrawals included in income (line 12900)"),
+  money10("cppQppBenefits", "--cpp-benefits <dollars>", "cppBenefits", "CPP or QPP benefits received (line 11400)"),
+  money10("oasBenefits", "--oas <dollars>", "oas", "Old Age Security pension received (line 11300)"),
+  money10("eiBenefits", "--ei-benefits <dollars>", "eiBenefits", "Employment Insurance benefits received (line 11900)"),
   // -- Deductions and credits ----------------------------------------------
-  money9("rrspDeduction", "--rrsp <dollars>", "rrsp", "RRSP deduction claimed (line 20800); room is attested, not checked", G_DEDUCT),
-  money9("unionDues", "--union-dues <dollars>", "unionDues", "annual union and professional dues (line 21200)", G_DEDUCT),
-  money9("childcareExpenses", "--childcare <dollars>", "childcare", "child care expenses paid (line 21400)", G_DEDUCT),
-  money9("tuitionFees", "--tuition <dollars>", "tuition", "eligible tuition fees, T2202 (line 32300)", G_DEDUCT),
-  money9("medicalExpenses", "--medical <dollars>", "medical", "eligible medical expenses (line 33099)", G_DEDUCT),
-  money9("charitableDonations", "--donations <dollars>", "donations", "charitable donations and gifts (Schedule 9)", G_DEDUCT),
-  money9("studentLoanInterest", "--student-loan-interest <dollars>", "studentLoanInterest", "interest paid on student loans (line 31900)", G_DEDUCT),
-  money9("cppContributionsPaid", "--cpp-paid <dollars>", "cppPaid", "CPP/QPP contributions through employment (T4 boxes 16/17)", G_DEDUCT),
-  money9("eiPremiumsPaid", "--ei-paid <dollars>", "eiPaid", "EI premiums through employment (T4 box 18)", G_DEDUCT),
+  money10("rrspDeduction", "--rrsp <dollars>", "rrsp", "RRSP deduction claimed (line 20800); room is attested, not checked", G_DEDUCT),
+  money10("unionDues", "--union-dues <dollars>", "unionDues", "annual union and professional dues (line 21200)", G_DEDUCT),
+  money10("childcareExpenses", "--childcare <dollars>", "childcare", "child care expenses paid (line 21400)", G_DEDUCT),
+  money10("tuitionFees", "--tuition <dollars>", "tuition", "eligible tuition fees, T2202 (line 32300)", G_DEDUCT),
+  money10("medicalExpenses", "--medical <dollars>", "medical", "eligible medical expenses (line 33099)", G_DEDUCT),
+  money10("charitableDonations", "--donations <dollars>", "donations", "charitable donations and gifts (Schedule 9)", G_DEDUCT),
+  money10("studentLoanInterest", "--student-loan-interest <dollars>", "studentLoanInterest", "interest paid on student loans (line 31900)", G_DEDUCT),
+  money10("cppContributionsPaid", "--cpp-paid <dollars>", "cppPaid", "CPP/QPP contributions through employment (T4 boxes 16/17)", G_DEDUCT),
+  money10("eiPremiumsPaid", "--ei-paid <dollars>", "eiPaid", "EI premiums through employment (T4 box 18)", G_DEDUCT),
   // -- Conditional qualification: asked only when they apply ----------------
   // These exist because a rule turned on a condition the catalogue could not
   // see, and the rule refused or approximated in consequence. Each defaults to
@@ -8518,7 +8650,16 @@ var FACT_FLAGS = [
     boolean: false,
     group: G_FAMILY
   },
-  money9("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion \u2014 sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  money10("eiSpecialBenefits", "--ei-special <dollars>", "eiSpecial", "of the EI received, the SPECIAL portion \u2014 sickness, maternity, parental, compassionate (EI Act s. 145(1)(a) excludes it from the repayment base)"),
+  money10("eligibleEducatorSupplies", "--educator-supplies <dollars>", "educatorSupplies", "eligible educator teaching supplies, max $1,000 counts (s. 122.9)", G_DEDUCT),
+  money10("mhrtcQualifyingExpenditure", "--mhrtc-expenditure <dollars>", "mhrtcExpenditure", "multigenerational home renovation qualifying expenditure (s. 122.92)", G_DEDUCT),
+  money10("trainingAmountLimit", "--training-limit <dollars>", "trainingLimit", "Canada training credit limit from your notice of assessment (s. 122.91)", G_DEDUCT),
+  money10("investmentTaxCreditRefund", "--itc-refund <dollars>", "itcRefund", "refundable investment tax credit, Form T2038(IND) (line 45400)", G_DEDUCT),
+  money10("partXII2TaxCredit", "--part-xii2-credit <dollars>", "partXii2Credit", "Part XII.2 tax credit, T3 box 38 / T5013 box 209 (line 45600)", G_DEDUCT),
+  money10("employeeGstHstRebate", "--gst-rebate <dollars>", "gstRebate", "employee and partner GST/HST rebate, Form GST370 (line 45700)", G_DEDUCT),
+  money10("journalismLabourTaxCredit", "--journalism-credit <dollars>", "journalismCredit", "Canadian journalism labour tax credit, T5013 box 236 (line 47555)", G_DEDUCT),
+  money10("fuelChargeProceedsToFarmers", "--fuel-charge-credit <dollars>", "fuelChargeCredit", "return of fuel charge proceeds to farmers, Form T2043 (line 47556)", G_DEDUCT),
+  money10("taxPaidByInstalments", "--instalments <dollars>", "instalments", "tax paid by instalments (line 47600)", G_DEDUCT),
   {
     factId: "numCcbChildrenUnder6",
     option: "--ccb-children-under-6 <n>",
@@ -8567,9 +8708,9 @@ var FACT_FLAGS = [
     boolean: true,
     group: G_FAMILY
   },
-  money9("capitalLosses", "--capital-losses <dollars>", "capitalLosses", "capital losses before the 1/2 inclusion (Schedule 3), as a positive number"),
-  money9("netCapitalLossesOtherYears", "--net-capital-losses-other-years <dollars>", "netCapitalLossesOtherYears", "net capital losses of other years claimed (line 25300)", G_DEDUCT),
-  money9("businessInvestmentLosses", "--business-investment-losses <dollars>", "businessInvestmentLosses", "business investment losses before the 1/2 inclusion (s. 39(1)(c))"),
+  money10("capitalLosses", "--capital-losses <dollars>", "capitalLosses", "capital losses before the 1/2 inclusion (Schedule 3), as a positive number"),
+  money10("netCapitalLossesOtherYears", "--net-capital-losses-other-years <dollars>", "netCapitalLossesOtherYears", "net capital losses of other years claimed (line 25300)", G_DEDUCT),
+  money10("businessInvestmentLosses", "--business-investment-losses <dollars>", "businessInvestmentLosses", "business investment losses before the 1/2 inclusion (s. 39(1)(c))"),
   {
     factId: "paidRegularEiBenefitsInPriorTenYears",
     option: "--no-prior-ei",
@@ -8579,7 +8720,7 @@ var FACT_FLAGS = [
     setValue: false,
     group: G_DEDUCT
   },
-  money9("pensionableEmploymentEarnings", "--pensionable-earnings <dollars>", "pensionableEarnings", "pensionable employment earnings, T4 box 26 \u2014 needed only with BOTH employment and self-employment income", G_DEDUCT),
+  money10("pensionableEmploymentEarnings", "--pensionable-earnings <dollars>", "pensionableEarnings", "pensionable employment earnings, T4 box 26 \u2014 needed only with BOTH employment and self-employment income", G_DEDUCT),
   {
     factId: "hasPermanentEstablishmentOutsideProvince",
     option: "--pe-outside-province",
@@ -8588,8 +8729,8 @@ var FACT_FLAGS = [
     boolean: true,
     group: G_WHO
   },
-  money9("incomeEarnedInProvinceOfResidence", "--income-in-province <dollars>", "incomeInProvince", "income allocated to the province of residence \u2014 read only with --pe-outside-province", G_WHO),
-  money9("incomeTaxDeducted", "--tax-deducted <dollars>", "taxDeducted", "income tax deducted at source, T4 box 22 (line 43700) \u2014 only needed to ask what is owed or refunded", G_DEDUCT)
+  money10("incomeEarnedInProvinceOfResidence", "--income-in-province <dollars>", "incomeInProvince", "income allocated to the province of residence \u2014 read only with --pe-outside-province", G_WHO),
+  money10("incomeTaxDeducted", "--tax-deducted <dollars>", "taxDeducted", "income tax deducted at source, T4 box 22 (line 43700) \u2014 only needed to ask what is owed or refunded", G_DEDUCT)
 ];
 var BY_FACT = /* @__PURE__ */ new Map();
 for (const f of FACT_FLAGS) {
@@ -8941,22 +9082,22 @@ function renderSummary(proof) {
   const statusNode = findNode(root, "us.federal.income_tax_before_credits");
   const statusTag = statusNode?.inputs?.filingStatus?.value !== void 0 ? STATUS_LABEL[String(statusNode.inputs.filingStatus.value)] : null;
   const year = proof.asOf.slice(0, 4);
-  const money10 = (c9) => formatMoney(c9).padStart(14);
+  const money11 = (c10) => formatMoney(c10).padStart(14);
   const lines = [];
   lines.push(import_picocolors4.default.bold(`${statusTag ?? "Taxpayer"} \xB7 tax year ${year}`));
   lines.push("");
-  lines.push(`  Income               ${money10(agi)}`);
-  lines.push(`  \u2212 Deductions         ${money10(deductions)}${dedParts.length ? import_picocolors4.default.dim(`   (${dedParts.join(" + ")})`) : ""}`);
-  lines.push(`  = Taxable income     ${money10(taxable)}`);
-  lines.push(`  Tax before credits   ${money10(before)}`);
+  lines.push(`  Income               ${money11(agi)}`);
+  lines.push(`  \u2212 Deductions         ${money11(deductions)}${dedParts.length ? import_picocolors4.default.dim(`   (${dedParts.join(" + ")})`) : ""}`);
+  lines.push(`  = Taxable income     ${money11(taxable)}`);
+  lines.push(`  Tax before credits   ${money11(before)}`);
   if (amt > 0n) {
-    lines.push(`  + Alternative min tax${money10(amt)}${import_picocolors4.default.dim("   (Form 6251)")}`);
+    lines.push(`  + Alternative min tax${money11(amt)}${import_picocolors4.default.dim("   (Form 6251)")}`);
   }
-  lines.push(`  \u2212 Credits            ${money10(education + ctc + refundable)}${creditParts.length ? import_picocolors4.default.dim(`   (${creditParts.join(" + ")})`) : ""}`);
+  lines.push(`  \u2212 Credits            ${money11(education + ctc + refundable)}${creditParts.length ? import_picocolors4.default.dim(`   (${creditParts.join(" + ")})`) : ""}`);
   if (otherTaxes > 0n) {
-    lines.push(`  + Other taxes        ${money10(otherTaxes)}${import_picocolors4.default.dim("   (SE tax / Add'l Medicare / NIIT)")}`);
+    lines.push(`  + Other taxes        ${money11(otherTaxes)}${import_picocolors4.default.dim("   (SE tax / Add'l Medicare / NIIT)")}`);
   }
-  const row = (label, amount, paint = (s) => s) => `  ${paint(label.padEnd(21))}${paint(money10(amount))}`;
+  const row = (label, amount, paint = (s) => s) => `  ${paint(label.padEnd(21))}${paint(money11(amount))}`;
   lines.push(import_picocolors4.default.dim("  \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"));
   if (net < 0n) {
     lines.push(row("Your refund", -net, (s) => import_picocolors4.default.bold(import_picocolors4.default.green(s))));
@@ -9125,37 +9266,37 @@ function runExplain(ruleId, flags) {
   if (flags.json) {
     print({
       ok: true,
-      versions: shown.map((rule18) => ({
-        ...rule18,
-        hash: corpus.ruleHashes.get(`${rule18.id}@${rule18.version}`),
-        dependencies: dependencies(rule18)
+      versions: shown.map((rule19) => ({
+        ...rule19,
+        hash: corpus.ruleHashes.get(`${rule19.id}@${rule19.version}`),
+        dependencies: dependencies(rule19)
       }))
     });
     return EXIT.OK;
   }
-  for (const rule18 of shown) {
+  for (const rule19 of shown) {
     console.log();
-    console.log(`${import_picocolors7.default.bold(rule18.id)} ${import_picocolors7.default.dim(`v${rule18.version}`)}`);
-    console.log(`  ${rule18.title}`);
-    console.log(`  ${import_picocolors7.default.dim("citation")}   ${rule18.citation.source} ${rule18.citation.section}`);
-    if (rule18.citation.url)
-      console.log(`  ${import_picocolors7.default.dim("url")}        ${rule18.citation.url}`);
-    if (rule18.citation.excerpt) {
-      console.log(`  ${import_picocolors7.default.dim("excerpt")}    ${import_picocolors7.default.italic(`"${rule18.citation.excerpt}"`)}`);
+    console.log(`${import_picocolors7.default.bold(rule19.id)} ${import_picocolors7.default.dim(`v${rule19.version}`)}`);
+    console.log(`  ${rule19.title}`);
+    console.log(`  ${import_picocolors7.default.dim("citation")}   ${rule19.citation.source} ${rule19.citation.section}`);
+    if (rule19.citation.url)
+      console.log(`  ${import_picocolors7.default.dim("url")}        ${rule19.citation.url}`);
+    if (rule19.citation.excerpt) {
+      console.log(`  ${import_picocolors7.default.dim("excerpt")}    ${import_picocolors7.default.italic(`"${rule19.citation.excerpt}"`)}`);
     }
-    console.log(`  ${import_picocolors7.default.dim("effective")}  [${rule18.effectiveFrom}, ${rule18.effectiveTo ?? "open"})`);
-    console.log(`  ${import_picocolors7.default.dim("hash")}       ${corpus.ruleHashes.get(`${rule18.id}@${rule18.version}`)}`);
-    if (rule18.overrides) {
-      console.log(`  ${import_picocolors7.default.dim("overrides")}  ${rule18.overrides.ruleId} ${import_picocolors7.default.dim(`(priority ${rule18.overrides.priority})`)}`);
+    console.log(`  ${import_picocolors7.default.dim("effective")}  [${rule19.effectiveFrom}, ${rule19.effectiveTo ?? "open"})`);
+    console.log(`  ${import_picocolors7.default.dim("hash")}       ${corpus.ruleHashes.get(`${rule19.id}@${rule19.version}`)}`);
+    if (rule19.overrides) {
+      console.log(`  ${import_picocolors7.default.dim("overrides")}  ${rule19.overrides.ruleId} ${import_picocolors7.default.dim(`(priority ${rule19.overrides.priority})`)}`);
     }
-    if (rule18.parameters) {
+    if (rule19.parameters) {
       console.log(`  ${import_picocolors7.default.dim("parameters")}`);
-      for (const [name, p] of Object.entries(rule18.parameters)) {
+      for (const [name, p] of Object.entries(rule19.parameters)) {
         const shownValue = p.type === "money" ? formatMoney(String(p.value)) : String(p.value);
         console.log(`    ${name} = ${shownValue}`);
       }
     }
-    const { ruleRefs, factRefs } = dependencies(rule18);
+    const { ruleRefs, factRefs } = dependencies(rule19);
     if (ruleRefs.length) {
       console.log(`  ${import_picocolors7.default.dim("depends on")} ${ruleRefs.join(", ")}`);
     }
@@ -9166,12 +9307,12 @@ function runExplain(ruleId, flags) {
   console.log();
   return EXIT.OK;
 }
-function dependencies(rule18) {
+function dependencies(rule19) {
   const ruleRefs = /* @__PURE__ */ new Set();
   const factRefs = /* @__PURE__ */ new Set();
-  const roots = [rule18.formula];
-  if (rule18.applicability)
-    roots.push(rule18.applicability);
+  const roots = [rule19.formula];
+  if (rule19.applicability)
+    roots.push(rule19.applicability);
   for (const root of roots) {
     walkExpr(root, (e) => {
       if (e.kind === "rule")
@@ -9407,13 +9548,13 @@ function compareAcross(corpus, baseFacts, options) {
 
 // ../solve/dist/lookup.js
 var tokenize = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((t) => t.length > 2);
-function extractByStatus(rule18) {
+function extractByStatus(rule19) {
   const out = {};
-  walkExpr(rule18.formula, (e) => {
+  walkExpr(rule19.formula, (e) => {
     if (e.kind === "match" && e.on.kind === "fact" && e.on.factId === "filingStatus") {
-      for (const c9 of e.cases) {
-        if (c9.value.kind === "money")
-          out[c9.when] = c9.value.cents;
+      for (const c10 of e.cases) {
+        if (c10.value.kind === "money")
+          out[c10.when] = c10.value.cents;
       }
     }
   });
@@ -9430,13 +9571,13 @@ function lookupParameters(corpus, query, asOf) {
   if (tokens.length === 0)
     return [];
   const hits = [];
-  for (const rule18 of corpus.rules) {
-    if (asOf && !(rule18.effectiveFrom <= asOf && (rule18.effectiveTo === void 0 || asOf < rule18.effectiveTo))) {
+  for (const rule19 of corpus.rules) {
+    if (asOf && !(rule19.effectiveFrom <= asOf && (rule19.effectiveTo === void 0 || asOf < rule19.effectiveTo))) {
       continue;
     }
-    const paramWords = Object.keys(rule18.parameters ?? {}).map((n) => n.replace(/([A-Z])/g, " $1").toLowerCase()).join(" ");
-    const haystackStrong = `${rule18.id} ${rule18.title} ${paramWords} ${JURISDICTION_NAMES[rule18.jurisdiction] ?? ""}`.toLowerCase();
-    const haystackWeak = `${rule18.citation.source} ${rule18.citation.section} ${rule18.citation.excerpt}`.toLowerCase();
+    const paramWords = Object.keys(rule19.parameters ?? {}).map((n) => n.replace(/([A-Z])/g, " $1").toLowerCase()).join(" ");
+    const haystackStrong = `${rule19.id} ${rule19.title} ${paramWords} ${JURISDICTION_NAMES[rule19.jurisdiction] ?? ""}`.toLowerCase();
+    const haystackWeak = `${rule19.citation.source} ${rule19.citation.section} ${rule19.citation.excerpt}`.toLowerCase();
     let score = 0;
     for (const t of tokens) {
       if (haystackStrong.includes(t))
@@ -9447,23 +9588,23 @@ function lookupParameters(corpus, query, asOf) {
     if (score === 0)
       continue;
     const parameters = {};
-    for (const [name, p] of Object.entries(rule18.parameters ?? {})) {
+    for (const [name, p] of Object.entries(rule19.parameters ?? {})) {
       if (p.type === "money")
         parameters[name] = String(p.value);
     }
-    const byFilingStatus = extractByStatus(rule18);
+    const byFilingStatus = extractByStatus(rule19);
     if (Object.keys(parameters).length === 0 && Object.keys(byFilingStatus).length === 0) {
       score -= 1;
       if (score <= 0)
         continue;
     }
     hits.push({
-      ruleId: rule18.id,
-      version: rule18.version,
-      title: rule18.title,
-      citation: rule18.citation,
-      effectiveFrom: rule18.effectiveFrom,
-      effectiveTo: rule18.effectiveTo,
+      ruleId: rule19.id,
+      version: rule19.version,
+      title: rule19.title,
+      citation: rule19.citation,
+      effectiveFrom: rule19.effectiveFrom,
+      effectiveTo: rule19.effectiveTo,
       parameters,
       byFilingStatus,
       score
@@ -9491,16 +9632,16 @@ function searchRules(corpus, query, asOf, limit = 8) {
   const allTokens = tokenize(query);
   if (allTokens.length === 0)
     return [];
-  const haystacks = corpus.rules.map((rule18) => {
-    const paramWords = Object.keys(rule18.parameters ?? {}).map((n) => n.replace(/([A-Z])/g, " $1").toLowerCase()).join(" ");
+  const haystacks = corpus.rules.map((rule19) => {
+    const paramWords = Object.keys(rule19.parameters ?? {}).map((n) => n.replace(/([A-Z])/g, " $1").toLowerCase()).join(" ");
     return {
-      rule: rule18,
+      rule: rule19,
       // "_" is a regex word character — split snake_case so \b-anchored
       // tokens ("tax") still reach id segments ("kiddie_tax").
-      id: rule18.id.toLowerCase().replace(/[._]/g, " "),
-      title: rule18.title.toLowerCase(),
-      meta: `${paramWords} ${JURISDICTION_NAMES[rule18.jurisdiction] ?? ""}`.toLowerCase(),
-      weak: `${rule18.citation.source} ${rule18.citation.section} ${rule18.citation.excerpt ?? ""}`.toLowerCase()
+      id: rule19.id.toLowerCase().replace(/[._]/g, " "),
+      title: rule19.title.toLowerCase(),
+      meta: `${paramWords} ${JURISDICTION_NAMES[rule19.jurisdiction] ?? ""}`.toLowerCase(),
+      weak: `${rule19.citation.source} ${rule19.citation.section} ${rule19.citation.excerpt ?? ""}`.toLowerCase()
     };
   });
   const matchers = new Map(allTokens.map((t) => [t, new RegExp(`\\b${t}`)]));
@@ -9511,8 +9652,8 @@ function searchRules(corpus, query, asOf, limit = 8) {
   const boost = new Map(tokens.map((t) => [t, df(t) <= haystacks.length * 0.05 ? 2 : 1]));
   const minScore = tokens.length >= 2 ? 2 : 1;
   const hits = [];
-  for (const { rule: rule18, id, title, meta, weak } of haystacks) {
-    if (asOf && !(rule18.effectiveFrom <= asOf && (rule18.effectiveTo === void 0 || asOf < rule18.effectiveTo))) {
+  for (const { rule: rule19, id, title, meta, weak } of haystacks) {
+    if (asOf && !(rule19.effectiveFrom <= asOf && (rule19.effectiveTo === void 0 || asOf < rule19.effectiveTo))) {
       continue;
     }
     let raw = 0;
@@ -9541,15 +9682,15 @@ function searchRules(corpus, query, asOf, limit = 8) {
     if (tokens.length >= 2 && !sawStrong)
       continue;
     hits.push({
-      ruleId: rule18.id,
-      version: rule18.version,
-      title: rule18.title,
-      jurisdiction: rule18.jurisdiction,
-      citation: rule18.citation,
-      effectiveFrom: rule18.effectiveFrom,
-      effectiveTo: rule18.effectiveTo,
-      snippet: makeSnippet(rule18.citation.excerpt ?? "", tokens),
-      hasParameters: Object.keys(rule18.parameters ?? {}).length > 0,
+      ruleId: rule19.id,
+      version: rule19.version,
+      title: rule19.title,
+      jurisdiction: rule19.jurisdiction,
+      citation: rule19.citation,
+      effectiveFrom: rule19.effectiveFrom,
+      effectiveTo: rule19.effectiveTo,
+      snippet: makeSnippet(rule19.citation.excerpt ?? "", tokens),
+      hasParameters: Object.keys(rule19.parameters ?? {}).length > 0,
       score
     });
   }
@@ -9860,9 +10001,9 @@ function runCliffs(flags) {
         target,
         asOf,
         corpusMerkleRoot: result.corpusMerkleRoot,
-        cliffs: result.cliffs.map((c9) => ({
-          at: c9.atCents.toString(),
-          jump: c9.jumpCents.toString()
+        cliffs: result.cliffs.map((c10) => ({
+          at: c10.atCents.toString(),
+          jump: c10.jumpCents.toString()
         }))
       });
       return EXIT.OK;
@@ -9872,8 +10013,8 @@ function runCliffs(flags) {
       console.log(`${import_picocolors11.default.green("no cliffs")} in ${vary} \u2208 [${formatMoney(result.scanned.fromCents)}, ${formatMoney(result.scanned.toCents)}] \u2014 every marginal rate \u2264 100%`);
     } else {
       console.log(import_picocolors11.default.bold(`${result.cliffs.length} cliff(s) found:`));
-      for (const c9 of result.cliffs) {
-        console.log(`  ${import_picocolors11.default.red("\u25AE")} at ${import_picocolors11.default.bold(formatMoney(c9.atCents))}: one more cent of ${vary} costs ${import_picocolors11.default.red(formatMoney(c9.jumpCents))}`);
+      for (const c10 of result.cliffs) {
+        console.log(`  ${import_picocolors11.default.red("\u25AE")} at ${import_picocolors11.default.bold(formatMoney(c10.atCents))}: one more cent of ${vary} costs ${import_picocolors11.default.red(formatMoney(c10.jumpCents))}`);
       }
     }
     console.log(import_picocolors11.default.dim(`

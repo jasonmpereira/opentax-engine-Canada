@@ -469,6 +469,80 @@ export const facts: FactSpec[] = [
         "Assumed no special benefits absent contrary input — the conservative direction, since special benefits REDUCE the repayment base",
     },
   },
+  // ---- other refundable credits, T1 Step 6 ----
+  {
+    id: "eligibleEducatorSupplies",
+    type: "money",
+    min: "0",
+    description:
+      "Eligible supplies expense of an eligible educator for the year (ITA s. 122.9), in dollars — T1 line 46800. 'Teaching supplies' means consumable supplies and prescribed durable goods. The credit is 25% of the LEAST of $1,000 and this amount, so anything above $1,000 is wasted. Whether the claimant is an 'eligible educator' — employed in Canada as a teacher or early childhood educator and holding a valid provincial certificate — is ATTESTED, as is the s. 122.9(3) certificate from the employer.",
+    default: { value: "0", rationale: "Assumed no eligible educator supplies absent contrary input" },
+  },
+  {
+    id: "mhrtcQualifyingExpenditure",
+    type: "money",
+    min: "0",
+    description:
+      "Qualifying expenditure for a qualifying renovation that ended in the year, for the multigenerational home renovation tax credit (ITA s. 122.92), in dollars — T1 line 45355 via Schedule 12. The renovation must create a self-contained secondary unit for a qualifying individual (a senior or an adult eligible for the disability tax credit). The credit is the appropriate percentage of the least of $50,000 and this amount. Whether the renovation and the individual qualify is ATTESTED.",
+    default: { value: "0", rationale: "Assumed no qualifying renovation absent contrary input" },
+  },
+  {
+    id: "trainingAmountLimit",
+    type: "money",
+    min: "0",
+    description:
+      "The individual's Canada training credit limit for the year (ITA s. 122.91(2)), in dollars — a running balance CRA computes and reports on the notice of assessment. It accumulates $250 a year for those meeting the age and income conditions and is reduced by credits already claimed. The corpus holds one tax year and cannot reconstruct the balance, so it is ATTESTED; the s. 122.91(1) cap at 50% of eligible tuition IS enforced.",
+    default: { value: "0", rationale: "Assumed no accumulated training credit limit absent contrary input" },
+  },
+  {
+    id: "investmentTaxCreditRefund",
+    type: "money",
+    min: "0",
+    description:
+      "Refundable portion of the investment tax credit (ITA s. 127.1), in dollars — T1 line 45400, from Form T2038(IND). Attested: the underlying credit depends on qualified expenditures the corpus does not model.",
+    default: { value: "0", rationale: "Assumed no refundable investment tax credit absent contrary input" },
+  },
+  {
+    id: "partXII2TaxCredit",
+    type: "money",
+    min: "0",
+    description:
+      "Part XII.2 tax credit (ITA s. 210.2), in dollars — T1 line 45600, from box 38 of T3 slips and box 209 of T5013 slips. Attested from the slip.",
+    default: { value: "0", rationale: "Assumed no Part XII.2 credit absent contrary input" },
+  },
+  {
+    id: "employeeGstHstRebate",
+    type: "money",
+    min: "0",
+    description:
+      "Employee and partner GST/HST rebate (Excise Tax Act s. 253), in dollars — T1 line 45700, from Form GST370. Attested: it is computed on employment expenses under a different Act.",
+    default: { value: "0", rationale: "Assumed no employee GST/HST rebate absent contrary input" },
+  },
+  {
+    id: "journalismLabourTaxCredit",
+    type: "money",
+    min: "0",
+    description:
+      "Canadian journalism labour tax credit allocated to the individual (ITA s. 125.6), in dollars — T1 line 47555, from box 236 of T5013 slips. Attested from the slip.",
+    default: { value: "0", rationale: "Assumed no journalism labour credit absent contrary input" },
+  },
+  {
+    id: "fuelChargeProceedsToFarmers",
+    type: "money",
+    min: "0",
+    description:
+      "Return of fuel charge proceeds to farmers tax credit (ITA s. 127.42), in dollars — T1 line 47556, from Form T2043. Attested: it is a rate per dollar of eligible farming expenses, varying by province and year.",
+    default: { value: "0", rationale: "Assumed no fuel charge proceeds credit absent contrary input" },
+  },
+  {
+    id: "taxPaidByInstalments",
+    type: "money",
+    min: "0",
+    description:
+      "Tax paid by instalments during the year (ITA s. 156), in dollars — T1 line 47600. Attested: it is what the taxpayer actually remitted, which no computation can derive.",
+    default: { value: "0", rationale: "Assumed no instalments paid absent contrary input" },
+  },
+
   // ---- Canada Child Benefit (s. 122.6, 122.61) ----
   {
     id: "numCcbChildrenUnder6",

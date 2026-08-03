@@ -186,3 +186,84 @@ describe("refundable medical expense supplement — s. 122.51", () => {
     );
   });
 });
+
+describe("the remaining Step 6 refundable credits", () => {
+  it("educator school supply: 25% of the LEAST of $1,000 and the expense", () => {
+    // s. 122.9(2). Spending beyond $1,000 buys nothing.
+    const under = { ...WHO, employmentIncome: 60000, eligibleEducatorSupplies: 600 };
+    expect(cents(under, "ca.federal.educator_school_supply_credit")).toBe(15000n); // 25% x 600
+
+    const over = { ...WHO, employmentIncome: 60000, eligibleEducatorSupplies: 3000 };
+    expect(cents(over, "ca.federal.educator_school_supply_credit")).toBe(25000n); // 25% x 1,000
+  });
+
+  it("MHRTC inherits the BLENDED 14.5% appropriate percentage, not 15%", () => {
+    // s. 122.92's A is "the appropriate percentage for the taxation year", so
+    // this refundable credit carries the same Bill C-4 blend as the s. 118
+    // family. Reading the pre-C-4 statute would give 15% and be wrong.
+    const f = { ...WHO, employmentIncome: 60000, mhrtcQualifyingExpenditure: 20000 };
+    expect(cents(f, "ca.federal.mhrtc")).toBe(290000n); // 14.5% x 20,000
+
+    // Capped at $50,000 of expenditure.
+    const capped = { ...WHO, employmentIncome: 60000, mhrtcQualifyingExpenditure: 80000 };
+    expect(cents(capped, "ca.federal.mhrtc")).toBe(725000n); // 14.5% x 50,000
+  });
+
+  it("Canada training credit is capped at 50% of tuition", () => {
+    // s. 122.91(1): the lesser of the accumulated limit and half the tuition.
+    const limited = { ...WHO, employmentIncome: 60000, tuitionFees: 1000, trainingAmountLimit: 750 };
+    expect(cents(limited, "ca.federal.canada_training_credit")).toBe(50000n); // 50% x 1,000
+
+    const byLimit = { ...WHO, employmentIncome: 60000, tuitionFees: 4000, trainingAmountLimit: 750 };
+    expect(cents(byLimit, "ca.federal.canada_training_credit")).toBe(75000n); // the limit
+  });
+
+  it("CPP and EI overpayments arise only above the annual maxima", () => {
+    // Over-withholding happens with more than one employer: each applies the
+    // exemption and ceiling independently.
+    const none = { ...WHO, employmentIncome: 60000, cppContributionsPaid: 3000, eiPremiumsPaid: 900 };
+    expect(cents(none, "ca.federal.cpp_overpayment")).toBe(0n);
+    expect(cents(none, "ca.federal.ei_overpayment")).toBe(0n);
+
+    // 2025 maxima: CPP $4,034.10 (T4127 Table 8.24), EI $1,077.48 (Table 8.28).
+    const over = { ...WHO, employmentIncome: 90000, cppContributionsPaid: 4500, eiPremiumsPaid: 1200 };
+    expect(cents(over, "ca.federal.cpp_overpayment")).toBe(450000n - 403410n);
+    expect(cents(over, "ca.federal.ei_overpayment")).toBe(120000n - 107748n);
+  });
+
+  it("the total sums the credits, and does NOT include withholding", () => {
+    // Line 48200 also carries line 43700 income tax deducted. That is not a
+    // credit, and per Jason the refund is computed only when asked for with
+    // withholding supplied — so this rule stays answerable without it.
+    const f = {
+      ...WHO,
+      employmentIncome: 60000,
+      eligibleEducatorSupplies: 1000,
+      taxPaidByInstalments: 2000,
+      incomeTaxDeducted: 9999,
+    };
+    const total = cents(f, "ca.federal.total_refundable_credits");
+    expect(total).toBe(
+      cents(f, "ca.federal.quebec_abatement") +
+        cents(f, "ca.federal.cpp_overpayment") +
+        cents(f, "ca.federal.ei_overpayment") +
+        cents(f, "ca.federal.refundable_medical_expense_supplement") +
+        cents(f, "ca.federal.cwb") +
+        cents(f, "ca.federal.canada_training_credit") +
+        cents(f, "ca.federal.mhrtc") +
+        cents(f, "ca.federal.educator_school_supply_credit") +
+        200000n, // instalments
+    );
+    // Withholding is absent, however large.
+    const more = { ...f, incomeTaxDeducted: 50000 };
+    expect(cents(more, "ca.federal.total_refundable_credits")).toBe(total);
+  });
+
+  it("the refusing Carbon Rebate does not poison the total", () => {
+    // Including a rule that always refuses would make the whole total refuse
+    // for every filer — the refusal spreading rather than being contained.
+    const f = { ...WHO, employmentIncome: 60000 };
+    expect(() => cents(f, "ca.federal.total_refundable_credits")).not.toThrow();
+    expect(() => cents(f, "ca.federal.canada_carbon_rebate")).toThrow(/Carbon Rebate/i);
+  });
+});
