@@ -278,9 +278,30 @@ section above. Method and licensing position:
 - Then the per-component PE-Canada harness (plan and venv ready; note the
   CWB/OAS year-key defect recorded in `harness/vendor/README.md`).
 
+## Step 6 and the wiring — DONE 2026-08-03
+
+T1 STEP 6 WAS ENTIRELY MISSING. The corpus computed net federal tax and
+provincial tax and then stopped, so it could never answer the question a filer
+actually asks. The tell was `incomeTaxDeducted`: a fact in the catalogue with
+nothing consuming it. Lines 43500, 48200, 48400 and 48500 now compute.
+
+THE MCP SERVER was still serving the US corpus — the tax rules were Canadian
+and the oracle exposing them was not. Six US-shaped tools removed (business,
+fiduciary, s. 152 dependent, tipped occupation, filing-status comparison, and
+compute_state_return, which is redundant now that ca.provincial_tax dispatches
+inside one corpus). Nine remain. The fact partition is rebuilt around the T1.
+
+THE PLAYGROUND is retargeted, form and all. Fixing it surfaced a silent wrong
+introduced in the doing: the ledger read the provincial line with `?? 0n`
+against a federal-only target, so a Quebec return rendered "Provincial tax
+$0.00" instead of refusing. Both the target and the fallback are fixed, and the
+page was verified in a browser rather than trusted to compile.
+
+packages/compose and packages/corpus-us-federal stay on disk by Jason's
+decision; the US corpus remains a devDependency of cli and solve for their own
+fixture tests.
+
 ## Not in this queue
 
-MCP server and playground retarget (deferred by Jason until the calculation is
-complete — that condition is now MET, so this is the natural next request),
 TY2026 (blocked until CRA publishes the 2026 T1 package in January
 2027), Quebec provincial tax, and the US corpus, which stays on disk.
