@@ -153,12 +153,6 @@ program
     process.exitCode = runSearch(queryWords, { asOf: flags.asOf, limit: flags.limit, json: flags.json });
   });
 
-// `occupation` (s. 224 tipped-occupation matching) and `state` (US state
-// return composition) are NOT registered: both are US-only and have no
-// Canadian meaning. Their modules remain on disk against the day a
-// provincial Form 428 composer reuses the `state` machinery — the compose
-// architecture fits Canada better than it fits US states, since every
-// province except Quebec is collected on the T1 itself.
 
 program
   .command("signup")
@@ -181,7 +175,7 @@ program
 program
   .command("explain")
   .description("show a rule: citation, effective window, parameters, dependencies")
-  .argument("<ruleId>", "rule id, e.g. us.federal.standard_deduction")
+  .argument("<ruleId>", "rule id, e.g. ca.federal.basic_personal_amount")
   .option("--as-of <date>", "only the version valid on this date")
   .option("--json", "machine-readable output")
   .action((ruleId: string, flags) => {

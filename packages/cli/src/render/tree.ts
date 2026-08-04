@@ -4,7 +4,7 @@
  */
 
 import pc from "picocolors";
-import type { DerivationNode, ProofArtifact } from "@invaro/opentax-core";
+import type { DerivationNode, ProofArtifact } from "@opencantax/opentax-core";
 import { formatAnswer, formatValue } from "./format.js";
 
 export function renderProof(proof: ProofArtifact, opts?: { allAssumptions?: boolean }): string {

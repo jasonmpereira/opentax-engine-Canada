@@ -9,7 +9,7 @@
  * evaluation — the reported cliff is provable, not estimated.
  */
 
-import type { LoadedCorpus, TypedValueJSON } from "@invaro/opentax-core";
+import type { LoadedCorpus, TypedValueJSON } from "@opencantax/opentax-core";
 import { evaluateAt } from "./sweep.js";
 
 export interface CliffOptions {

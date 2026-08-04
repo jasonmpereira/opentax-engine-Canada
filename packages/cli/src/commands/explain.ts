@@ -1,6 +1,6 @@
 import pc from "picocolors";
-import { walkExpr } from "@invaro/opentax-core";
-import type { Expr, Rule } from "@invaro/opentax-core";
+import { walkExpr } from "@opencantax/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 import { getCorpus } from "@opencantax/corpus-ca-federal";
 import { formatMoney } from "../render/format.js";
 import { EXIT, print } from "../render/output.js";

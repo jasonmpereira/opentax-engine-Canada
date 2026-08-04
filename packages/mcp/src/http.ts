@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * @invaro/opentax Streamable HTTP entry — the same tax oracle as a remote MCP
+ * @opencantax/opentax Streamable HTTP entry — the same tax oracle as a remote MCP
  * connector URL (spec 2025-03-26 Streamable HTTP transport, stateless mode).
  *
  * Run:   opentax-mcp-http            (PORT env, default 3411)

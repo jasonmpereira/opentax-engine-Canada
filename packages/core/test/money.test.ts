@@ -7,7 +7,7 @@ import {
   parseDollars,
   roundToDollar,
   stepUnits,
-} from "@invaro/opentax-core";
+} from "@opencantax/opentax-core";
 
 describe("parseDollars", () => {
   it("accepts integer numbers as whole dollars", () => {

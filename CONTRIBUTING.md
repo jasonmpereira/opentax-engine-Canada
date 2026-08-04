@@ -1,6 +1,6 @@
 # Contributing to opentax-engine
 
-The engine (`@invaro/opentax-core`) is domain-general and rarely needs changes. Almost all contributions are **corpus work**: encoding more tax law as cited, tested rule data. You don't need to be a TypeScript expert — a rule is a JSON-shaped object — but you do need to read the statute you're encoding.
+The engine (`@opencantax/opentax-core`) is domain-general and rarely needs changes. Almost all contributions are **corpus work**: encoding more tax law as cited, tested rule data. You don't need to be a TypeScript expert — a rule is a JSON-shaped object — but you do need to read the statute you're encoding.
 
 ## Ground rules
 
@@ -17,7 +17,7 @@ Worked example — suppose you're adding the **saver's credit** (§ 25B).
 
 ```ts
 // saver-credit.ts
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 
 const TY = { effectiveFrom: "2025-01-01", effectiveTo: "2026-01-01" };
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
@@ -86,7 +86,7 @@ Good fixtures pin **boundaries**: the dollar where a phase-out starts, the exact
 
 ```bash
 pnpm test                                       # your fixture fails until the rule is right
-pnpm -F @invaro/opentax-corpus-us-federal gen:lock     # corpus hashes changed — regenerate the lock
+pnpm -F @opencantax/opentax-corpus-us-federal gen:lock     # corpus hashes changed — regenerate the lock
 pnpm test                                       # everything green
 ```
 
@@ -125,7 +125,7 @@ Examples: `feat(corpus): encode § 25B saver's credit` · `fix(compose): VA line
 ## What CI checks on every PR
 
 - **build & test** on Node 22 and 24 — `pnpm build && pnpm test`: the full suite, golden fixtures, and the corpus-lock drift test
-- **generated artifacts in sync** — CI regenerates `corpus.lock.json` and the distributed bundles and fails if the committed copies differ (run `pnpm -F @invaro/opentax-corpus-us-federal gen:lock` and `pnpm -F @invaro/opentax build:hosted` after source changes)
+- **generated artifacts in sync** — CI regenerates `corpus.lock.json` and the distributed bundles and fails if the committed copies differ (run `pnpm -F @opencantax/opentax-corpus-us-federal gen:lock` and `pnpm -F @opencantax/opentax build:hosted` after source changes)
 - **site build** — the Next.js site compiles
 - **pr title** — matches the `type(scope): description` format above
 

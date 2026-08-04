@@ -17,7 +17,7 @@
  * (5000-D1, lines 12000/12010), which prints the combined 138% and 115%.
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });

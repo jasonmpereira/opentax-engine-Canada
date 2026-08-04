@@ -41,7 +41,7 @@
  * boundaries.
  */
 
-import type { BracketRow, Expr, Rule } from "@invaro/opentax-core";
+import type { BracketRow, Expr, Rule } from "@opencantax/opentax-core";
 
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 

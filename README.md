@@ -39,7 +39,7 @@ Money is written in **dollars** (`50000`, `"$50,000"`, `"1234.56"`). Not sure wh
 dependencies, so the whole thing runs in a browser:
 
 ```bash
-pnpm -F @invaro/opentax-playground build && open packages/playground/dist/index.html
+pnpm -F @opencantax/opentax-playground build && open packages/playground/dist/index.html
 ```
 
 One 130 KiB self-contained HTML file: engine + full rule corpus + verifier, no server,
@@ -223,7 +223,7 @@ All tax knowledge is **data** — you add coverage by writing a rule object with
 1. Write the rule (id, citation with statute + excerpt, validity dates, formula).
 2. Statutory exceptions are their own rules that `override` the base with a guard — the proof shows why they did or didn't fire.
 3. Add a golden fixture with expected cents you computed from the statute by hand.
-4. `pnpm test && pnpm -F @invaro/opentax-corpus-us-federal gen:lock`
+4. `pnpm test && pnpm -F @opencantax/opentax-corpus-us-federal gen:lock`
 
 Full walkthrough: **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 

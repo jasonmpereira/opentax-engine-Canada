@@ -18,7 +18,7 @@
  * stops that class of error coming back.
  */
 
-import { NoApplicableRuleError, coerceFacts, evaluate } from "@invaro/opentax-core";
+import { NoApplicableRuleError, coerceFacts, evaluate } from "@opencantax/opentax-core";
 import { describe, expect, it } from "vitest";
 import { getCorpus } from "../src/index.js";
 

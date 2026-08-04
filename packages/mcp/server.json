@@ -7,7 +7,7 @@
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "@invaro/opentax",
+      "identifier": "@opencantax/opentax",
       "version": "0.3.2",
       "transport": {
         "type": "stdio"

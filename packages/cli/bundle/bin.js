@@ -4094,7 +4094,7 @@ function computeArtifactHash(artifact) {
 }
 
 // ../core/dist/evaluate.js
-var ENGINE = { name: "@invaro/opentax-core", version: "0.1.0" };
+var ENGINE = { name: "@opencantax/opentax-core", version: "0.1.0" };
 var POISON = /* @__PURE__ */ Symbol("missing-facts");
 function evaluate(corpus, facts2, options) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(options.asOf)) {
@@ -10375,7 +10375,7 @@ var territoryRules = [
         authority: {
           url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/yt432.html",
           cite: "CRA Form YT432, Yukon First Nations Income Tax Credit",
-          needed: "Model Form YT432. The credit is a stated share of Yukon tax plus a share of federal tax, both set by the individual First Nation's personal income tax agreement, so the shares must be pinned per First Nation rather than as a single territorial parameter."
+          needed: `Read Form YT432 and pin the shares PER FIRST NATION. CRA describes the form as computing "the part of your federal and territorial tax that is transferred to the self-governing Yukon First Nation government responsible for the Settlement Land where you resided" \u2014 a reallocation between governments, which raises the possibility that TOTAL payable is unchanged and only the split differs. That is not a licence to compute it: whether line 63860 leaves total payable unchanged is itself unverified, and the shares are set in each First Nation's own self-government personal income tax agreement, of which there are eleven. CRA's YT432 pages return HTTP 403 from this environment, so the form has not been read.`
         }
       },
       else: excess3({
@@ -14037,96 +14037,43 @@ function centsOf(root, ruleId) {
     return null;
   return BigInt(node.value.value);
 }
-var STATUS_LABEL = {
+var MARITAL_LABEL = {
   single: "Single",
-  mfj: "Married filing jointly",
-  mfs: "Married filing separately",
-  hoh: "Head of household",
-  qss: "Qualifying surviving spouse"
+  married: "Married",
+  "common-law": "Common-law",
+  separated: "Separated",
+  divorced: "Divorced",
+  widowed: "Widowed"
 };
+var LINES = [
+  ["ca.federal.total_income", "Total income", "15000"],
+  ["ca.federal.total_deductions", "\u2212 Deductions", "23300"],
+  ["ca.federal.net_income", "= Net income", "23600"],
+  ["ca.federal.taxable_income", "= Taxable income", "26000"],
+  ["ca.federal.net_tax", "Net federal tax", "42000"],
+  ["ca.provincial_tax", "+ Provincial tax", "42800"],
+  ["ca.federal.total_payable", "Total payable", "43500"],
+  ["ca.federal.total_credits", "\u2212 Credits and tax withheld", "48200"],
+  ["ca.federal.refund", "Refund", "48400"],
+  ["ca.federal.balance_owing", "Balance owing", "48500"]
+];
 function renderSummary(proof) {
-  const withholdingMode = proof.target === "us.federal.balance_due";
-  if (proof.target !== "us.federal.net_tax" && !withholdingMode)
-    return null;
   const root = proof.root;
-  const agi = centsOf(root, "us.federal.agi");
-  const stdDed = centsOf(root, "us.federal.standard_deduction");
-  const senior = centsOf(root, "us.federal.senior_deduction") ?? 0n;
-  const tips = centsOf(root, "us.federal.tips_deduction") ?? 0n;
-  const overtime = centsOf(root, "us.federal.overtime_deduction") ?? 0n;
-  const carLoan = centsOf(root, "us.federal.car_loan_interest_deduction") ?? 0n;
-  const charity = centsOf(root, "us.federal.charitable_deduction_nonitemizer") ?? 0n;
-  const qbi = centsOf(root, "us.federal.qbi_deduction") ?? 0n;
-  const taxable = centsOf(root, "us.federal.taxable_income");
-  const before = centsOf(root, "us.federal.income_tax_before_credits");
-  const amt = centsOf(root, "us.federal.amt") ?? 0n;
-  const ctc = centsOf(root, "us.federal.ctc") ?? 0n;
-  const education = centsOf(root, "us.federal.education.nonrefundable") ?? 0n;
-  const refundable = centsOf(root, "us.federal.refundable_credits") ?? 0n;
-  const otherTaxes = centsOf(root, "us.federal.other_taxes") ?? 0n;
-  const net = withholdingMode ? centsOf(root, "us.federal.net_tax") ?? 0n : BigInt(root.value.value);
-  if (agi === null || stdDed === null || taxable === null || before === null) {
+  const rows = [];
+  for (const [ruleId, label, line] of LINES) {
+    const cents2 = centsOf(root, ruleId);
+    if (cents2 === null)
+      continue;
+    if ((ruleId === "ca.federal.refund" || ruleId === "ca.federal.balance_owing") && cents2 === 0n)
+      continue;
+    rows.push(`  ${label.padEnd(30)} ${import_picocolors4.default.dim(`(line ${line})`)} ${formatMoney(cents2).padStart(14)}`);
+  }
+  if (rows.length === 0)
     return null;
-  }
-  const elected = centsOf(root, "us.federal.deduction_election");
-  const itemized = centsOf(root, "us.federal.itemized_deductions") ?? 0n;
-  const standardSide = stdDed + charity;
-  const itemizing = elected !== null && itemized > standardSide;
-  const deductions = (elected ?? standardSide) + senior + tips + overtime + carLoan + qbi;
-  const dedParts = [
-    itemizing ? "itemized deductions" : null,
-    !itemizing && stdDed > 0n ? "standard deduction" : null,
-    senior > 0n ? "senior deduction" : null,
-    tips > 0n ? "tips deduction" : null,
-    overtime > 0n ? "overtime deduction" : null,
-    carLoan > 0n ? "car loan interest" : null,
-    !itemizing && charity > 0n ? "charitable deduction" : null,
-    qbi > 0n ? "QBI deduction" : null
-  ].filter(Boolean);
-  const creditParts = [
-    education > 0n ? "education credits" : null,
-    ctc > 0n ? "child tax credit" : null,
-    refundable > 0n ? "refundable credits" : null
-  ].filter(Boolean);
-  const statusNode = findNode(root, "us.federal.income_tax_before_credits");
-  const statusTag = statusNode?.inputs?.filingStatus?.value !== void 0 ? STATUS_LABEL[String(statusNode.inputs.filingStatus.value)] : null;
-  const year = proof.asOf.slice(0, 4);
-  const money21 = (c12) => formatMoney(c12).padStart(14);
-  const lines = [];
-  lines.push(import_picocolors4.default.bold(`${statusTag ?? "Taxpayer"} \xB7 tax year ${year}`));
-  lines.push("");
-  lines.push(`  Income               ${money21(agi)}`);
-  lines.push(`  \u2212 Deductions         ${money21(deductions)}${dedParts.length ? import_picocolors4.default.dim(`   (${dedParts.join(" + ")})`) : ""}`);
-  lines.push(`  = Taxable income     ${money21(taxable)}`);
-  lines.push(`  Tax before credits   ${money21(before)}`);
-  if (amt > 0n) {
-    lines.push(`  + Alternative min tax${money21(amt)}${import_picocolors4.default.dim("   (Form 6251)")}`);
-  }
-  lines.push(`  \u2212 Credits            ${money21(education + ctc + refundable)}${creditParts.length ? import_picocolors4.default.dim(`   (${creditParts.join(" + ")})`) : ""}`);
-  if (otherTaxes > 0n) {
-    lines.push(`  + Other taxes        ${money21(otherTaxes)}${import_picocolors4.default.dim("   (SE tax / Add'l Medicare / NIIT)")}`);
-  }
-  const row = (label, amount, paint = (s) => s) => `  ${paint(label.padEnd(21))}${paint(money21(amount))}`;
-  lines.push(import_picocolors4.default.dim("  \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"));
-  if (net < 0n) {
-    lines.push(row("Your refund", -net, (s) => import_picocolors4.default.bold(import_picocolors4.default.green(s))));
-  } else {
-    const rateLabel = agi > 0n ? import_picocolors4.default.dim(`   (${(Number(net * 1000n / agi) / 10).toFixed(1)}% of income)`) : "";
-    lines.push(row(withholdingMode ? "Tax for the year" : "You owe", net, import_picocolors4.default.bold) + rateLabel);
-  }
-  if (withholdingMode) {
-    const balance = BigInt(root.value.value);
-    const withheld = net - balance;
-    const aprilOf = String(Number(year) + 1);
-    lines.push(row("\u2212 Withheld so far", withheld));
-    lines.push(import_picocolors4.default.dim("  \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"));
-    if (balance < 0n) {
-      lines.push(row("Refund expected", -balance, (s) => import_picocolors4.default.bold(import_picocolors4.default.green(s))) + import_picocolors4.default.dim(`   (April ${aprilOf})`));
-    } else {
-      lines.push(row("Balance due", balance, (s) => import_picocolors4.default.bold(import_picocolors4.default.yellow(s))) + import_picocolors4.default.dim(`   (April ${aprilOf})`));
-    }
-  }
-  return lines.join("\n");
+  const marital = MARITAL_LABEL[String(proof.facts.maritalStatus?.value ?? "")] ?? "Taxpayer";
+  const province = String(proof.facts.province?.value ?? "");
+  const header = import_picocolors4.default.bold(`${marital} \xB7 ${province} \xB7 tax year ${proof.asOf.slice(0, 4)}`);
+  return [header, import_picocolors4.default.dim(`  computed under the law in force ${proof.asOf}`), ...rows].join("\n");
 }
 
 // dist/render/tree.js
@@ -15305,7 +15252,7 @@ program2.command("signup").description("get OpenTax updates by email (new featur
 program2.command("verify").description("re-execute a proof artifact and confirm or refute it").argument("<proof>", "proof artifact JSON file").option("--json", "machine-readable output").action((proofPath, flags) => {
   process.exitCode = runVerify(proofPath, { json: flags.json });
 });
-program2.command("explain").description("show a rule: citation, effective window, parameters, dependencies").argument("<ruleId>", "rule id, e.g. us.federal.standard_deduction").option("--as-of <date>", "only the version valid on this date").option("--json", "machine-readable output").action((ruleId, flags) => {
+program2.command("explain").description("show a rule: citation, effective window, parameters, dependencies").argument("<ruleId>", "rule id, e.g. ca.federal.basic_personal_amount").option("--as-of <date>", "only the version valid on this date").option("--json", "machine-readable output").action((ruleId, flags) => {
   process.exitCode = runExplain(ruleId, { asOf: flags.asOf, json: flags.json });
 });
 function solverCommand(name, description) {

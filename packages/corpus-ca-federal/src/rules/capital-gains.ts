@@ -30,7 +30,7 @@
  * listed personal property (s. 41), which has its own netting rule.
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });

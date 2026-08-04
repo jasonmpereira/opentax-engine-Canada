@@ -22,7 +22,7 @@ import {
   NotModeledError,
   OpenTaxError,
   UnhandledEnumCaseError,
-} from "@invaro/opentax-core";
+} from "@opencantax/opentax-core";
 import { flagFor } from "../flags.js";
 
 export const EXIT = {

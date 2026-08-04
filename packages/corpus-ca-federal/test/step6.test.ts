@@ -11,7 +11,7 @@
  * here rather than quietly omitting provincial tax.
  */
 
-import { coerceFacts, evaluate, NotModeledError } from "@invaro/opentax-core";
+import { coerceFacts, evaluate, NotModeledError } from "@opencantax/opentax-core";
 import { describe, expect, it } from "vitest";
 import { getCorpus } from "../src/index.js";
 

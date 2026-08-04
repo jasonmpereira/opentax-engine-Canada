@@ -25,8 +25,8 @@
  */
 
 import { z } from "zod";
-import { coerceFacts } from "@invaro/opentax-core";
-import type { TypedValueJSON } from "@invaro/opentax-core";
+import { coerceFacts } from "@opencantax/opentax-core";
+import type { TypedValueJSON } from "@opencantax/opentax-core";
 // PHASE 4, NOT YET RETARGETED. This server still runs the US corpus, and
 // unlike the CLI that is not an import swap. The domain partition below
 // groups the US fact catalogue, and documents.ts is a transcription compiler
@@ -36,7 +36,6 @@ import type { TypedValueJSON } from "@invaro/opentax-core";
 // stay American would validate Canadian facts against US groupings — worse
 // than either state. Tracked as an open Phase 4 item; the CLI is retargeted.
 import { DEFAULT_TARGET, getCorpus } from "@opencantax/corpus-ca-federal";
-import { compileDocuments, documentsShape } from "./documents.js";
 
 export const corpus = getCorpus();
 
@@ -418,25 +417,12 @@ export function buildFacts(
 export function buildFactsValidated(
   factsArg: unknown,
   defaultTarget?: string,
-): ReturnType<typeof buildFacts> & { documentNotes: string[]; w2Box1Cents?: bigint } {
+): ReturnType<typeof buildFacts> & { documentNotes: string[] } {
   const input =
     factsArg && typeof factsArg === "object" && !Array.isArray(factsArg)
       ? { ...(factsArg as Record<string, unknown>) }
       : {};
-  let documentNotes: string[] = [];
-  let w2Box1Cents: bigint | undefined;
-  const docsRaw = input.documents;
-  delete input.documents;
   const flat = flattenFactsArg(input);
-  if (docsRaw !== undefined) {
-    // Not advertised, and refused by name if passed anyway. The compiler in
-    // documents.ts reads US slips (W-2, the 1099 family, SSA-1099) and emits
-    // US fact names this corpus does not have, so compiling it would produce
-    // a block of facts that all fail validation a moment later.
-    throw new Error(
-      "the documents block is not available on the Canadian corpus — its compiler reads US slips (W-2, 1099, SSA-1099) and produces US fact names. Pass the facts directly; list_input_facts names every one this corpus accepts.",
-    );
-  }
   const parsed = STRICT_FLAT.safeParse(flat);
   if (!parsed.success) {
     const detail = parsed.error.issues
@@ -448,7 +434,6 @@ export function buildFactsValidated(
   }
   return {
     ...buildFacts(parsed.data as Record<string, unknown>, defaultTarget),
-    documentNotes,
-    ...(w2Box1Cents !== undefined ? { w2Box1Cents } : {}),
-  };
+    documentNotes: [],
+      };
 }

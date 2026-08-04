@@ -1,4 +1,4 @@
-import type { TypedValueJSON } from "@invaro/opentax-core";
+import type { TypedValueJSON } from "@opencantax/opentax-core";
 
 /** "396150" (cents) -> "$3,961.50"; negatives -> "-$…". */
 export function formatMoney(cents: string | bigint): string {

@@ -23,7 +23,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { loadCorpus } from "@invaro/opentax-core";
+import { loadCorpus } from "@opencantax/opentax-core";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TARGET, corpusInput, getCorpus } from "../src/index.js";
 

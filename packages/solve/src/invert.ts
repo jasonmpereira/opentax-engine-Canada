@@ -5,7 +5,7 @@
  * error instead of returning a plausible-but-wrong root.
  */
 
-import type { LoadedCorpus, TypedValueJSON } from "@invaro/opentax-core";
+import type { LoadedCorpus, TypedValueJSON } from "@opencantax/opentax-core";
 import { evaluateAt } from "./sweep.js";
 
 export interface InvertOptions {

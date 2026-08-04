@@ -19,7 +19,7 @@
  * Schedule 9 line 6 does. See ca.federal.donations_annual_limit below.
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });

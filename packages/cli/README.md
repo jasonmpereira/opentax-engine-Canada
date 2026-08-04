@@ -1,15 +1,15 @@
-# @invaro/opentax-cli
+# @opencantax/opentax-cli
 
 **Verifiable US tax computation in your terminal** — every answer derived from cited, content-hashed tax rules, with a machine-checkable proof tree.
 
 🌐 **[opentax.invaro.ai](https://opentax.invaro.ai)** · [GitHub](https://github.com/Invaro/opentax-engine) · AGPL-3.0 + commercial dual license
 
 ```bash
-npx -y @invaro/opentax eval --status mfj --wages 120000 --kids 2
+npx -y @opencantax/opentax eval --status mfj --wages 120000 --kids 2
 ```
 
-The `opentax` bin ships in [`@invaro/opentax`](https://www.npmjs.com/package/@invaro/opentax)
-(CLI + MCP server + HTTP host in one package); `@invaro/opentax-cli` is the same CLI as a
+The `opentax` bin ships in [`@opencantax/opentax`](https://www.npmjs.com/package/@opencantax/opentax)
+(CLI + MCP server + HTTP host in one package); `@opencantax/opentax-cli` is the same CLI as a
 standalone package.
 
 ## Commands
@@ -37,4 +37,4 @@ Covers tax years 2025 and 2026 (OBBBA-current), federal Form 1040 + 1120 + 1041,
 
 ## The AI-agent version
 
-This same engine powers [`@invaro/opentax`](https://www.npmjs.com/package/@invaro/opentax), an MCP server for Claude, ChatGPT, and Cursor — hosted connector at `https://opentax.invaro.ai/mcp`. On TaxCalcBench TY25 it lifts a Sonnet agent from 6% to **96% exact returns**.
+This same engine powers [`@opencantax/opentax`](https://www.npmjs.com/package/@opencantax/opentax), an MCP server for Claude, ChatGPT, and Cursor — hosted connector at `https://opentax.invaro.ai/mcp`. On TaxCalcBench TY25 it lifts a Sonnet agent from 6% to **96% exact returns**.

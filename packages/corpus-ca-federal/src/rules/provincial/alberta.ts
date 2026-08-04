@@ -23,7 +23,7 @@
  * $42,355.31 at $362,961.
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 import { c, excess, partB, partBAmountsTotal, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const AB_PART_B_AMOUNTS = {

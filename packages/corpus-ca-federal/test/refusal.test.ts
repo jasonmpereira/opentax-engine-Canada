@@ -39,7 +39,7 @@ import {
   OpenTaxError,
   coerceFacts,
   evaluate,
-} from "@invaro/opentax-core";
+} from "@opencantax/opentax-core";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TARGET, getCorpus } from "../src/index.js";
 

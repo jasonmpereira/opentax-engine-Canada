@@ -16,7 +16,7 @@
  * 9/13 to years after 2018, neither is indexed.
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 

@@ -38,7 +38,7 @@
  * 2026-01-01 rather than left open.
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 

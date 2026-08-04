@@ -3,7 +3,7 @@
  * full rule corpus, and the verifier bundled and inlined — no network, no
  * server, no external assets. `dist/index.html` opens from a file:// URL.
  *
- *   pnpm -F @invaro/opentax-playground build
+ *   pnpm -F @opencantax/opentax-playground build
  */
 
 import { build } from "esbuild";

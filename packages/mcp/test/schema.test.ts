@@ -17,7 +17,7 @@
 
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { evaluate } from "@invaro/opentax-core";
+import { evaluate } from "@opencantax/opentax-core";
 import {
   buildFacts,
   buildFactsValidated,

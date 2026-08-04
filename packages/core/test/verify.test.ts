@@ -5,8 +5,8 @@ import {
   evaluate,
   loadCorpus,
   verifyProof,
-} from "@invaro/opentax-core";
-import type { CorpusInput, ProofArtifact } from "@invaro/opentax-core";
+} from "@opencantax/opentax-core";
+import type { CorpusInput, ProofArtifact } from "@opencantax/opentax-core";
 
 const cite = { source: "Test Act", section: "§ 1" };
 

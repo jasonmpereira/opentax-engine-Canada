@@ -18,8 +18,8 @@
  * of the US corpus. Optional in the engine, mandatory here.
  */
 
-import { NotModeledError, coerceFacts, evaluate, walkExpr } from "@invaro/opentax-core";
-import type { Expr } from "@invaro/opentax-core";
+import { NotModeledError, coerceFacts, evaluate, walkExpr } from "@opencantax/opentax-core";
+import type { Expr } from "@opencantax/opentax-core";
 import { describe, expect, it } from "vitest";
 import { getCorpus } from "../src/index.js";
 

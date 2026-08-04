@@ -17,7 +17,7 @@
  * second-bracket threshold in the country.
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 import { c, excess, hasSpouse, lowIncomeReduction, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });

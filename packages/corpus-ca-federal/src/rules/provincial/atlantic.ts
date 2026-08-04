@@ -22,7 +22,7 @@
  * Canada, running to a top rate of 21.8% above $1,128,858.
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 import { adjustedFamilyIncome, c, excess, hasSpouse, lowIncomeReduction, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });

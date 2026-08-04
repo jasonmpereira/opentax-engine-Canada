@@ -13,7 +13,7 @@
  * point of s. 63(2) is that the lower earner must claim.
  */
 
-import { coerceFacts, evaluate } from "@invaro/opentax-core";
+import { coerceFacts, evaluate } from "@opencantax/opentax-core";
 import { describe, expect, it } from "vitest";
 import { getCorpus } from "../src/index.js";
 

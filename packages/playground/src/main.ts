@@ -12,8 +12,8 @@ import {
   NotModeledError,
   NoApplicableRuleError,
   UnhandledEnumCaseError,
-} from "@invaro/opentax-core";
-import type { DerivationNode, ProofArtifact, TypedValueJSON } from "@invaro/opentax-core";
+} from "@opencantax/opentax-core";
+import type { DerivationNode, ProofArtifact, TypedValueJSON } from "@opencantax/opentax-core";
 // RETARGETED TO CANADA 2026-08-03. The note that stood here said swapping the
 // import alone would put a Canadian engine behind an American questionnaire —
 // which was right, so the form was rewritten with it: province and marital

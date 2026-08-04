@@ -109,7 +109,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             Don&apos;t want to trust that? The engine is AGPL — run{" "}
-            <code className="font-mono text-xs">npx -y @invaro/opentax</code> locally or self-host the
+            <code className="font-mono text-xs">npx -y @opencantax/opentax</code> locally or self-host the
             HTTP server, and nothing touches our infrastructure at all.
           </p>
         </Section>

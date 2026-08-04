@@ -1,5 +1,5 @@
 /**
- * @invaro/opentax-solve — the reasoning layer.
+ * @opencantax/opentax-solve — the reasoning layer.
  *
  * The engine's rules are pure functions, which makes "solver" questions
  * cheap and exact: sweep an input, differentiate the answer, find the
@@ -8,7 +8,7 @@
  * regression, the actual law.
  *
  * Domain-general: this package knows nothing about tax. It depends only on
- * @invaro/opentax-core and works with any corpus.
+ * @opencantax/opentax-core and works with any corpus.
  */
 
 export type { SweepOptions, SweepPoint, SweepResult } from "./sweep.js";

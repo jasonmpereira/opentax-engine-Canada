@@ -1,5 +1,5 @@
 {
-  "name": "@invaro/opentax-cli",
+  "name": "@opencantax/opentax-cli",
   "version": "0.1.2",
   "private": true,
   "description": "opentax \u2014 evaluate US tax questions and print machine-checkable proof trees",
@@ -22,10 +22,8 @@
   "devDependencies": {
     "@types/node": "^26.1.0",
     "typescript": "^5.8.3",
-    "@invaro/opentax-compose": "workspace:*",
-    "@invaro/opentax-core": "workspace:*",
-    "@invaro/opentax-corpus-us-federal": "workspace:*",
-    "@invaro/opentax-solve": "workspace:^",
+    "@opencantax/opentax-core": "workspace:*",
+    "@opencantax/opentax-solve": "workspace:^",
     "commander": "^13.1.0",
     "picocolors": "^1.1.1",
     "zod": "^3.24.0"

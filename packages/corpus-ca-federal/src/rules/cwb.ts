@@ -80,7 +80,7 @@
  * enters the base.
  */
 
-import type { Expr, RateLit, Rule } from "@invaro/opentax-core";
+import type { Expr, RateLit, Rule } from "@opencantax/opentax-core";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });

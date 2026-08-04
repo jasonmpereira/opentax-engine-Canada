@@ -1,5 +1,5 @@
 {
-  "name": "@invaro/opentax",
+  "name": "@opencantax/opentax",
   "version": "0.4.0",
   "description": "The verifiable US tax oracle: MCP server for AI agents + full CLI in one self-contained package \u2014 every answer cited to statute and machine-checkable",
   "license": "AGPL-3.0-only",
@@ -26,12 +26,11 @@
   "devDependencies": {
     "@types/node": "^26.1.0",
     "typescript": "^5.8.3",
-    "@invaro/opentax-compose": "workspace:*",
-    "@invaro/opentax-core": "workspace:*",
-    "@invaro/opentax-solve": "workspace:*",
+    "@opencantax/opentax-core": "workspace:*",
+    "@opencantax/opentax-solve": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.12.0",
     "zod": "^3.24.0",
-    "@invaro/opentax-cli": "workspace:*"
+    "@opencantax/opentax-cli": "workspace:*"
   },
   "repository": {
     "type": "git",

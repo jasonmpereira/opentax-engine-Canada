@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * @invaro/opentax stdio entry — the tax oracle for AI agents over the Model
+ * @opencantax/opentax stdio entry — the tax oracle for AI agents over the Model
  * Context Protocol.
  *
- *   claude mcp add opentax -- npx -y @invaro/opentax
+ *   claude mcp add opentax -- npx -y @opencantax/opentax
  */
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";

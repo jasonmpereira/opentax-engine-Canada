@@ -6,9 +6,9 @@
 
 import { readFileSync } from "node:fs";
 import pc from "picocolors";
-import { coerceFacts, parseDollars } from "@invaro/opentax-core";
-import type { LoadedCorpus, TypedValueJSON } from "@invaro/opentax-core";
-import { compareAcross, findCliffs, invert, marginal, sweep } from "@invaro/opentax-solve";
+import { coerceFacts, parseDollars } from "@opencantax/opentax-core";
+import type { LoadedCorpus, TypedValueJSON } from "@opencantax/opentax-core";
+import { compareAcross, findCliffs, invert, marginal, sweep } from "@opencantax/opentax-solve";
 import { DEFAULT_TARGET, getCorpus } from "@opencantax/corpus-ca-federal";
 import { factsFromOptions } from "../flags.js";
 import { formatMoney } from "../render/format.js";

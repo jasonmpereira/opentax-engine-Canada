@@ -17,7 +17,7 @@
  * like every provincial table it needs accumulate "exact".
  */
 
-import type { Expr, Rule } from "@invaro/opentax-core";
+import type { Expr, Rule } from "@opencantax/opentax-core";
 import { c, excess, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });

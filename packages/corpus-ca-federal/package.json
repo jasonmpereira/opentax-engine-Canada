@@ -33,7 +33,7 @@
     "gen:lock": "tsc -p tsconfig.json && node scripts/gen-lock.mjs"
   },
   "dependencies": {
-    "@invaro/opentax-core": "workspace:*"
+    "@opencantax/opentax-core": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.3"

@@ -1,4 +1,4 @@
-import { FactValidationError } from "@invaro/opentax-core";
+import { FactValidationError } from "@opencantax/opentax-core";
 import { MARITAL_STATUSES, PROVINCES } from "@opencantax/corpus-ca-federal";
 
 /**

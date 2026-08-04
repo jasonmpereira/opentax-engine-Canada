@@ -31,16 +31,10 @@ importers:
         specifier: workspace:*
         version: link:../corpus-ca-federal
     devDependencies:
-      '@invaro/opentax-compose':
-        specifier: workspace:*
-        version: link:../compose
-      '@invaro/opentax-core':
+      '@opencantax/opentax-core':
         specifier: workspace:*
         version: link:../core
-      '@invaro/opentax-corpus-us-federal':
-        specifier: workspace:*
-        version: link:../corpus-us-federal
-      '@invaro/opentax-solve':
+      '@opencantax/opentax-solve':
         specifier: workspace:^
         version: link:../solve
       '@types/node':
@@ -59,19 +53,6 @@ importers:
         specifier: ^3.24.0
         version: 3.25.76
 
-  packages/compose:
-    dependencies:
-      zod:
-        specifier: ^3.24.0
-        version: 3.25.76
-    devDependencies:
-      '@types/node':
-        specifier: ^26.1.0
-        version: 26.1.0
-      typescript:
-        specifier: ^5.8.3
-        version: 5.9.3
-
   packages/core:
     devDependencies:
       '@types/node':
@@ -83,17 +64,7 @@ importers:
 
   packages/corpus-ca-federal:
     dependencies:
-      '@invaro/opentax-core':
-        specifier: workspace:*
-        version: link:../core
-    devDependencies:
-      typescript:
-        specifier: ^5.8.3
-        version: 5.9.3
-
-  packages/corpus-us-federal:
-    dependencies:
-      '@invaro/opentax-core':
+      '@opencantax/opentax-core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -107,21 +78,18 @@ importers:
         specifier: workspace:*
         version: link:../corpus-ca-federal
     devDependencies:
-      '@invaro/opentax-cli':
-        specifier: workspace:*
-        version: link:../cli
-      '@invaro/opentax-compose':
-        specifier: workspace:*
-        version: link:../compose
-      '@invaro/opentax-core':
-        specifier: workspace:*
-        version: link:../core
-      '@invaro/opentax-solve':
-        specifier: workspace:*
-        version: link:../solve
       '@modelcontextprotocol/sdk':
         specifier: ^1.12.0
         version: 1.29.0(zod@3.25.76)
+      '@opencantax/opentax-cli':
+        specifier: workspace:*
+        version: link:../cli
+      '@opencantax/opentax-core':
+        specifier: workspace:*
+        version: link:../core
+      '@opencantax/opentax-solve':
+        specifier: workspace:*
+        version: link:../solve
       '@types/node':
         specifier: ^26.1.0
         version: 26.1.0
@@ -134,12 +102,12 @@ importers:
 
   packages/playground:
     dependencies:
-      '@invaro/opentax-core':
-        specifier: workspace:*
-        version: link:../core
       '@opencantax/corpus-ca-federal':
         specifier: workspace:*
         version: link:../corpus-ca-federal
+      '@opencantax/opentax-core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       esbuild:
         specifier: ^0.28.1
@@ -147,13 +115,13 @@ importers:
 
   packages/solve:
     dependencies:
-      '@invaro/opentax-core':
+      '@opencantax/opentax-core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@invaro/opentax-corpus-us-federal':
-        specifier: workspace:^
-        version: link:../corpus-us-federal
+      '@opencantax/corpus-ca-federal':
+        specifier: workspace:*
+        version: link:../corpus-ca-federal
       typescript:
         specifier: ^5.8.3
         version: 5.9.3

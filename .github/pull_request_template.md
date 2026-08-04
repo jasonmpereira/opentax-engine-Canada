@@ -12,7 +12,7 @@
 - [ ] Dollar amounts come from the primary source text and are hand-derived in the fixture description — never from memory, a blog post, or any test suite's expected output
 - [ ] Golden fixture(s) with hand-computed exact cents; boundaries pinned (phase-out edges, bracket flips, step fractions)
 - [ ] Uncovered branches fail loud — no `else` that guesses
-- [ ] `corpus.lock.json` regenerated if rule content changed: `pnpm -F @invaro/opentax-corpus-us-federal gen:lock`
-- [ ] Bundles rebuilt if package source changed: `pnpm build && pnpm -F @invaro/opentax build:hosted`
+- [ ] `corpus.lock.json` regenerated if rule content changed: `pnpm -F @opencantax/opentax-corpus-us-federal gen:lock`
+- [ ] Bundles rebuilt if package source changed: `pnpm build && pnpm -F @opencantax/opentax build:hosted`
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full rule-writing loop.

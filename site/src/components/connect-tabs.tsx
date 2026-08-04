@@ -99,17 +99,17 @@ const CLI_STEPS: Step[] = [
   {
     title: "Run it from the terminal",
     desc: "One self-contained npm package: CLI, MCP server, and HTTP host.",
-    code: "npx -y @invaro/opentax eval --status mfj --wages 120000 --kids 2",
+    code: "npx -y @opencantax/opentax eval --status mfj --wages 120000 --kids 2",
   },
   {
     title: "Wire it into Claude Code",
-    desc: "Hosted HTTP shown here; swap in `npx -y @invaro/opentax` for local stdio.",
+    desc: "Hosted HTTP shown here; swap in `npx -y @opencantax/opentax` for local stdio.",
     code: `claude mcp add --transport http opentax ${MCP_URL}`,
   },
   {
     title: "Save a proof, verify it offline",
     desc: "Every answer re-derives byte for byte — or fails loudly.",
-    code: "npx -y @invaro/opentax eval --wages 50000 --proof proof.json && npx -y @invaro/opentax verify proof.json",
+    code: "npx -y @opencantax/opentax eval --wages 50000 --proof proof.json && npx -y @opencantax/opentax verify proof.json",
   },
 ];
 

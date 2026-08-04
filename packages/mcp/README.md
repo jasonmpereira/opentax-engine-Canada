@@ -1,4 +1,4 @@
-# @invaro/opentax
+# @opencantax/opentax
 
 **The verifiable US tax oracle for AI agents** — a Model Context Protocol (MCP) server where every answer is computed from a content-addressed corpus of cited tax rules, ships its assumptions, and is independently re-verifiable. Never let a model guess at tax law again.
 
@@ -19,7 +19,7 @@ https://opentax.invaro.ai/mcp
 ## Or run it locally (stdio)
 
 ```bash
-claude mcp add opentax -- npx -y @invaro/opentax
+claude mcp add opentax -- npx -y @opencantax/opentax
 ```
 
 Claude Desktop / Cursor config:
@@ -27,7 +27,7 @@ Claude Desktop / Cursor config:
 ```json
 {
   "mcpServers": {
-    "opentax": { "command": "npx", "args": ["-y", "@invaro/opentax"] }
+    "opentax": { "command": "npx", "args": ["-y", "@opencantax/opentax"] }
   }
 }
 ```
@@ -35,10 +35,10 @@ Claude Desktop / Cursor config:
 The same binary is also the full CLI and the self-hostable connector:
 
 ```bash
-npx -y @invaro/opentax eval --status mfj --wages 120000 --kids 2   # terminal CLI
-npx -y @invaro/opentax check --wages 120000 --expect 5746          # verify a claimed number
-npx -y @invaro/opentax lookup standard deduction                   # citations behind an amount
-npx -y @invaro/opentax mcp-http                                    # self-host /mcp on $PORT
+npx -y @opencantax/opentax eval --status mfj --wages 120000 --kids 2   # terminal CLI
+npx -y @opencantax/opentax check --wages 120000 --expect 5746          # verify a claimed number
+npx -y @opencantax/opentax lookup standard deduction                   # citations behind an amount
+npx -y @opencantax/opentax mcp-http                                    # self-host /mcp on $PORT
 ```
 
 One package: run with no arguments from an MCP client and it's the stdio server; give it a command and it's the CLI.

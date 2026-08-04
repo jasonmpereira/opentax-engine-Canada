@@ -7,8 +7,8 @@ import {
   UnhandledEnumCaseError,
   evaluate,
   loadCorpus,
-} from "@invaro/opentax-core";
-import type { CorpusInput, Expr, Rule, TypedValueJSON } from "@invaro/opentax-core";
+} from "@opencantax/opentax-core";
+import type { CorpusInput, Expr, Rule, TypedValueJSON } from "@opencantax/opentax-core";
 
 /** A tiny synthetic (non-tax) corpus exercising every engine feature. */
 const cite = { source: "Test Act", section: "§ 1" };

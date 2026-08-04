@@ -3,8 +3,8 @@
  * The primitive underneath marginal rates, cliff detection, and inversion.
  */
 
-import { evaluate } from "@invaro/opentax-core";
-import type { LoadedCorpus, TypedValueJSON } from "@invaro/opentax-core";
+import { evaluate } from "@opencantax/opentax-core";
+import type { LoadedCorpus, TypedValueJSON } from "@opencantax/opentax-core";
 
 export interface SweepOptions {
   /** Money fact id to vary (e.g. "wages"). */

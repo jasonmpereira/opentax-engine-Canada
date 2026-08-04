@@ -20,7 +20,7 @@
  * benefit repayment, the Schedule 8 shared ceiling and capital losses. In
  * every case the law was clear and the only thing missing was an input.
  *
- * THREE refusals now exist, and none is a missing fact. Two closed on
+ * TWO refusals now exist, and neither is a missing fact. THREE closed on
  * 2026-08-03. Adoption expenses needed one number — the TY2025 indexed cap of
  * $19,580 per eligible child, which CRA does not publish and which three
  * independent sources state identically. The ALLOWABLE BUSINESS INVESTMENT
@@ -31,7 +31,13 @@
  * a filer with a business LOSS cannot be modelled — but it was never what the
  * ABIL needed.
  *
- * The three that remain, in order of how close each is to closing:
+ * The Canada Carbon Rebate was the third, and the only UNCONDITIONAL refusal
+ * this corpus ever had. It closed the same day: the fuel charge was removed on
+ * 1 April 2025 and CRA's final payment, from 22 April 2025, drew on the 2024
+ * base taxation year, so no specified month draws on 2025 and nil became an
+ * answer rather than a guess. The figure did not change; the evidence did.
+ *
+ * The two that remain, in order of how close each is to closing:
  *
  *   YUKON FIRST NATIONS CREDIT (Form YT432) — abates a SHARE of both Yukon and
  *     federal tax, set by each First Nation's own agreement, so the shares
@@ -39,9 +45,6 @@
  *   QUEBEC provincial tax — out of scope by design. Quebec files a TP-1, so
  *     there is no Form 428 and no line 42800 amount. That arrangement is why
  *     the federal abatement exists, and this corpus computes that.
- *   CANADA CARBON REBATE (s. 122.8) — unresolvable. The section is in force
- *     but carries no amounts, and the fuel charge was removed in 2025, so
- *     neither nil nor a figure is supportable.
  *
  * EVERY refusal in this corpus carries a LINK to what would close it (Jason's
  * rule, 2026-08-01): a resolvable URL, what it points at, and what would have
@@ -64,8 +67,8 @@
  * will not be.
  */
 
-import { loadCorpus } from "@invaro/opentax-core";
-import type { CorpusInput, LoadedCorpus, Rule } from "@invaro/opentax-core";
+import { loadCorpus } from "@opencantax/opentax-core";
+import type { CorpusInput, LoadedCorpus, Rule } from "@opencantax/opentax-core";
 import { facts } from "./facts.js";
 import { amtRules } from "./rules/amt.js";
 import { capitalGainsRules } from "./rules/capital-gains.js";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { canonical, hashOf, merkleRoot, sha256Hex } from "@invaro/opentax-core";
-import type { Rule } from "@invaro/opentax-core";
+import { canonical, hashOf, merkleRoot, sha256Hex } from "@opencantax/opentax-core";
+import type { Rule } from "@opencantax/opentax-core";
 
 describe("canonical JSON", () => {
   it("sorts object keys at every level and strips whitespace", () => {

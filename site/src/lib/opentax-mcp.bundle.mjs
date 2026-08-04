@@ -21772,7 +21772,7 @@ function computeArtifactHash(artifact) {
 }
 
 // ../core/dist/evaluate.js
-var ENGINE = { name: "@invaro/opentax-core", version: "0.1.0" };
+var ENGINE = { name: "@opencantax/opentax-core", version: "0.1.0" };
 var POISON = /* @__PURE__ */ Symbol("missing-facts");
 function evaluate(corpus2, facts2, options) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(options.asOf)) {
@@ -36222,7 +36222,7 @@ var tipsOvertimeRules = [
 
 // ../corpus-us-federal/dist/index.js
 var corpusInput = {
-  name: "@invaro/opentax-corpus-us-federal",
+  name: "@opencantax/opentax-corpus-us-federal",
   version: "0.37.0",
   rules: [
     ...corporateRules,

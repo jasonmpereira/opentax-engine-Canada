@@ -4,7 +4,7 @@
  * approximations, because the underlying function is exact.
  */
 
-import type { LoadedCorpus, TypedValueJSON } from "@invaro/opentax-core";
+import type { LoadedCorpus, TypedValueJSON } from "@opencantax/opentax-core";
 import { evaluateAt } from "./sweep.js";
 
 export interface MarginalOptions {

@@ -14,7 +14,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { FactSpec } from "@invaro/opentax-core";
+import type { FactSpec } from "@opencantax/opentax-core";
 import { facts, getCorpus, MARITAL_STATUSES, PROVINCES } from "../src/index.js";
 
 /**

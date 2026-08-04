@@ -46,7 +46,7 @@ opentax check --status mfj --wages 120000 --kids 2 --expect 5640 --json
 
 ## MCP server (preferred integration)
 
-`@invaro/opentax` exposes the engine as MCP tools over stdio: `calculate_tax`,
+`@opencantax/opentax` exposes the engine as MCP tools over stdio: `calculate_tax`,
 `verify_tax_claim`, `search_tax_rules`, `lookup_tax_parameter`, `verify_fact`,
 `list_input_facts`, `explain_rule`, `find_tax_cliffs`, `compare_filing_statuses`,
 and the domain tools (`compute_return`, `compute_state_return`,

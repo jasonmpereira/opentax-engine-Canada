@@ -4,8 +4,8 @@
  * (missing facts, not covered) are reported as such rather than dropped.
  */
 
-import { evaluate, OpenTaxError } from "@invaro/opentax-core";
-import type { LoadedCorpus, TypedValueJSON } from "@invaro/opentax-core";
+import { evaluate, OpenTaxError } from "@opencantax/opentax-core";
+import type { LoadedCorpus, TypedValueJSON } from "@opencantax/opentax-core";
 
 export interface CompareOptions {
   /** Enum fact to vary (e.g. "filingStatus"). */

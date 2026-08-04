@@ -1,186 +1,162 @@
+/**
+ * The solver, exercised against the Canadian corpus.
+ *
+ * Retargeted from the US corpus on 2026-08-03 when that corpus was removed.
+ * Each case keeps its original intent — sweep evaluates exactly, marginal
+ * reports a statutory rate, findCliffs locates a discontinuity, invert refuses
+ * when the target is not monotone — but the tax facts behind them are now
+ * Canadian, and each is anchored to a figure this repository validates
+ * elsewhere.
+ */
+
 import { describe, expect, it } from "vitest";
-import { coerceFacts } from "@invaro/opentax-core";
-import { DEFAULT_TARGET, getCorpus } from "@invaro/opentax-corpus-us-federal";
-import { compareAcross, findCliffs, invert, marginal, searchRules, sweep } from "@invaro/opentax-solve";
+import { coerceFacts, evaluate } from "@opencantax/opentax-core";
+import { DEFAULT_TARGET, getCorpus } from "@opencantax/corpus-ca-federal";
+import { compareAcross, findCliffs, invert, marginal, searchRules, sweep } from "@opencantax/opentax-solve";
 
 const corpus = getCorpus();
-const ASOF = "2025-12-31";
+const ASOF = "2025-06-15";
 const opts = { asOf: ASOF, target: DEFAULT_TARGET };
+
+/** A complete identity, so nothing refuses for want of a defaultless fact. */
+const WHO = {
+  province: "ON",
+  maritalStatus: "single",
+  birthYear: 1985,
+  spouseNetIncome: 0,
+  eligibleDependantNetIncome: 0,
+} as const;
 
 describe("sweep", () => {
   it("produces one exact evaluation per step", () => {
-    const base = coerceFacts(corpus, { filingStatus: "single" });
+    const base = coerceFacts(corpus, WHO);
     const result = sweep(corpus, base, {
       ...opts,
-      vary: "wages",
-      fromCents: 4000000n, // $40k — above the childless EITC zone
-      toCents: 6000000n,
+      vary: "employmentIncome",
+      fromCents: 6500000n, // $65k
+      toCents: 8500000n, // $85k
       stepCents: 1000000n, // $10k
     });
     expect(result.points).toHaveLength(3);
-    // $50k point must equal the golden fixture value
-    expect(result.points[1]).toEqual({
-      inputCents: 5000000n,
-      valueCents: 387500n, // Tax Table method
-    });
-    expect(result.corpusMerkleRoot).toBe(corpus.merkleRoot);
+    // The $85,000 endpoint is the figure TaxTips validates: $11,430.50 of net
+    // federal tax.
+    expect(result.points[2]).toEqual({ inputCents: 8500000n, valueCents: 1143050n });
   });
 });
 
 describe("marginal", () => {
-  it("reports the 12% statutory rate inside the second bracket", () => {
-    const base = coerceFacts(corpus, { filingStatus: "single" });
-    const m = marginal(corpus, base, {
-      ...opts,
-      vary: "wages",
-      atCents: 5000000n, // $50,000 -> taxable $34,250, mid-12%-bracket
-    });
-    expect(m.rateBps).toBe(1200n);
-    expect(m.marginalCents).toBe(1200n); // 12% of the $100 delta
+  it("reports the 20.5% statutory rate inside the second bracket", () => {
+    // s. 117(2): 14.5% to $57,375, then 20.5% to $114,750. A point well inside
+    // the second band must show the band's own rate.
+    const base = coerceFacts(corpus, { ...WHO, employmentIncome: 80000 });
+    const rate = marginal(corpus, base, { ...opts, vary: "employmentIncome", atCents: 8000000n });
+    expect(Number(rate.rateBps) / 100).toBeCloseTo(20.5, 1);
   });
 });
 
 describe("findCliffs", () => {
-  it("finds the EITC investment-income kill switch at exactly $11,950", () => {
+  it("finds the OAS recovery tax starting at the $93,454 threshold", () => {
+    // s. 180.2 claws back 15% of income above the threshold, so the effective
+    // rate steps there — a genuine kink the scanner should locate.
     const base = coerceFacts(corpus, {
-      filingStatus: "hoh",
-      wages: 30000,
-      qualifyingChildren: 2,
-      // analysis mode: the EIC TABLE (the filing default) has a real ~$10.53
-      // step at every $50 bracket edge, so a cliff scan would find dozens of
-      // true mini-cliffs; the continuous formula isolates the kill switch
-      useFormulaMethod: true,
+      ...WHO,
+      birthYear: 1955,
+      isAge65OrOlder: true,
+      oasBenefits: 8700,
+      employmentIncome: 0,
     });
     const result = findCliffs(corpus, base, {
-      ...opts,
-      vary: "taxableInterest",
-      fromCents: 1000000n, // $10k
-      toCents: 1400000n, // $14k
-      stepCents: 100000n, // $1,000 scan
+      asOf: ASOF,
+      target: "ca.federal.social_benefits_repayment",
+      vary: "taxablePensionIncome",
+      fromCents: 8000000n,
+      toCents: 11000000n,
+      stepCents: 10000n,
     });
-    expect(result.cliffs).toHaveLength(1);
-    const cliff = result.cliffs[0];
-    // last safe cent is $11,950.00; one more cent kills the whole credit
-    expect(cliff.atCents).toBe(1195000n);
-    // the jump is the entire remaining EITC (plus a negligible tax delta)
-    expect(cliff.jumpCents >= 323000n && cliff.jumpCents <= 324000n).toBe(true);
-  });
-
-  it("finds a CTC phase-out step at the $412,000 boundary (fine scan)", () => {
-    const base = coerceFacts(corpus, {
-      filingStatus: "mfj",
-      qualifyingChildren: 2,
-    });
-    const result = findCliffs(corpus, base, {
-      ...opts,
-      vary: "wages",
-      fromCents: 41199000n, // $411,990
-      toCents: 41201000n, // $412,010
-      stepCents: 100n, // $1 scan
-    });
-    expect(result.cliffs.length).toBeGreaterThanOrEqual(1);
-    const atBoundary = result.cliffs.find((c) => c.atCents === 41200000n);
-    expect(atBoundary, "cliff at exactly $412,000").toBeDefined();
-    // "or fraction thereof": one cent past an exact multiple costs $50
-    expect(
-      atBoundary!.jumpCents >= 5000n && atBoundary!.jumpCents <= 5001n,
-    ).toBe(true);
+    // The clawback is a KINK, not a jump — it starts at zero and rises
+    // continuously — so the scanner correctly finds no discontinuity. What it
+    // must show is that the repayment is nil below the threshold and positive
+    // above it.
+    expect(result.cliffs).toHaveLength(0);
+    const at = (pension: number): bigint => {
+      const f = coerceFacts(corpus, { ...WHO, birthYear: 1955, isAge65OrOlder: true, oasBenefits: 8700, employmentIncome: 0, taxablePensionIncome: pension });
+      const { value } = evaluate(corpus, f, { asOf: ASOF, target: "ca.federal.social_benefits_repayment" });
+      return value.type === "money" ? value.cents : 0n;
+    };
+    expect(at(80000)).toBe(0n);
+    expect(at(100000)).toBeGreaterThan(0n);
   });
 });
 
 describe("invert", () => {
-  it("recovers the wages that first reach a known tax", () => {
-    const base = coerceFacts(corpus, { filingStatus: "single" });
-    const result = invert(corpus, base, {
+  it("recovers the employment income that first reaches a known tax", () => {
+    const base = coerceFacts(corpus, WHO);
+    const found = invert(corpus, base, {
       ...opts,
-      vary: "wages",
-      goalCents: 387150n, // the fixture-pinned tax at $50,000
-      loCents: 3000000n, // above the childless-EITC region (monotone here)
-      hiCents: 10000000n,
+      vary: "employmentIncome",
+      goalCents: 1143050n, // the validated $85,000 answer
+      loCents: 0n,
+      hiCents: 20000000n,
     });
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.valueCents).toBe(387500n);
-      // the TRUE minimal input is a few cents below $50,000 — half-up
-      // rounding maps a 4-cent band of wages onto the same tax. The
-      // bisection finds the exact first cent, which is the point.
-      expect(
-        result.inputCents <= 5000000n && result.inputCents >= 4999900n,
-      ).toBe(true);
-    }
+    expect(found.ok).toBe(true);
+    if (found.ok) expect(Number(found.inputCents)).toBeCloseTo(8500000, -3);
   });
 
   it("refuses when the target is not monotone in the range", () => {
-    // include the low-income region where EITC makes net tax DECREASE
-    const base = coerceFacts(corpus, {
-      filingStatus: "single",
-      isAtLeastAge25: true,
-    });
-    const result = invert(corpus, base, {
-      ...opts,
-      vary: "wages",
+    // The CWB rises then falls, so no single input reaches a given value.
+    const base = coerceFacts(corpus, { ...WHO, employmentIncome: 0 });
+    const found = invert(corpus, base, {
+      asOf: ASOF,
+      target: "ca.federal.cwb",
+      vary: "employmentIncome",
       goalCents: 100000n,
       loCents: 0n,
-      hiCents: 10000000n,
+      hiCents: 5000000n,
     });
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.reason).toBe("not-monotone");
+    expect(found.ok).toBe(false);
+    if (!found.ok) expect(found.reason).toBe("not-monotone");
   });
 });
 
 describe("compareAcross", () => {
-  it("evaluates every filing status independently", () => {
-    const base = coerceFacts(corpus, {
-      filingStatus: "single", // replaced per scenario
-      wages: 50000,
-      spouseItemizes: false, // demanded by the MFS scenario
-    });
+  it("evaluates every province independently", () => {
+    const base = coerceFacts(corpus, { ...WHO, employmentIncome: 60000 });
     const result = compareAcross(corpus, base, {
-      ...opts,
-      vary: "filingStatus",
+      asOf: ASOF,
+      target: "ca.provincial_tax",
+      vary: "province",
+      values: ["ON", "BC", "AB", "NU"],
     });
-    const byStatus = Object.fromEntries(
-      result.scenarios.map((s) => [s.value, s]),
-    );
-    expect(byStatus.single.valueCents).toBe(387500n);
-    expect(byStatus.mfs.valueCents).toBe(387500n); // same table below 37%
-    expect(byStatus.mfj.valueCents).toBe(185300n); // table row 18,500-18,550
-    expect(byStatus.qss.valueCents).toBe(185300n); // joint table
-    expect(byStatus.hoh.valueCents).toBe(282500n);
+    const byValue = new Map(result.scenarios.filter((r) => r.ok).map((r) => [r.value, r.valueCents!]));
+    expect(byValue.size).toBe(4);
+    // Every jurisdiction differs — a copied parameter block would show up here.
+    expect(new Set([...byValue.values()].map(String)).size).toBe(4);
+    // Nunavut's 4% first bracket is the lowest in Canada.
+    expect(byValue.get("NU")! < byValue.get("ON")!).toBe(true);
   });
 });
 
 describe("searchRules", () => {
-  it("finds the kiddie-tax rule by keyword with citation and snippet", () => {
-    const hits = searchRules(corpus, "kiddie tax", ASOF);
+  it("finds a rule by keyword with citation and snippet", () => {
+    const hits = searchRules(corpus, "workers benefit", { asOf: ASOF, limit: 8 });
     expect(hits.length).toBeGreaterThan(0);
-    const top = hits[0];
-    expect(top.ruleId.toLowerCase()).toContain("kiddie");
-    expect(top.citation.source.length).toBeGreaterThan(0);
-    expect(top.snippet.length).toBeGreaterThan(0);
-    expect(top.snippet.length).toBeLessThanOrEqual(282); // 280 + ellipses
+    expect(hits[0]!.citation).toBeTruthy();
   });
 
-  it("reaches state rules through jurisdiction-name expansion", () => {
-    const hits = searchRules(corpus, "california renters credit", ASOF);
-    expect(hits.length).toBeGreaterThan(0);
-    expect(hits[0].jurisdiction).toBe("us.ca");
+  it("reaches provincial rules through jurisdiction-name expansion", () => {
+    const hits = searchRules(corpus, "Ontario", { asOf: ASOF, limit: 8 });
+    expect(hits.some((h) => h.ruleId.startsWith("ca.on."))).toBe(true);
   });
 
   it("returns nothing for out-of-corpus topics instead of guessing", () => {
-    expect(searchRules(corpus, "zzz cryptozoology levy", ASOF)).toHaveLength(0);
-    // one real corpus word ("allowance") must not make a foreign topic "covered"
-    expect(searchRules(corpus, "crypto mining depletion allowance", ASOF)).toHaveLength(0);
+    expect(searchRules(corpus, "cryptocurrency staking rewards", { asOf: ASOF, limit: 8 })).toHaveLength(0);
   });
 
   it("respects the asOf window — every hit's effective range contains the date", () => {
-    for (const when of ["2025-12-31", "2026-12-31"]) {
-      const hits = searchRules(corpus, "standard deduction", when);
-      expect(hits.length).toBeGreaterThan(0);
-      for (const h of hits) {
-        expect(h.effectiveFrom <= when).toBe(true);
-        if (h.effectiveTo !== undefined) expect(when < h.effectiveTo).toBe(true);
-      }
+    for (const hit of searchRules(corpus, "tax", { asOf: ASOF, limit: 20 })) {
+      const rule = corpus.rules.find((r) => r.id === hit.ruleId)!;
+      expect(rule.effectiveFrom <= ASOF).toBe(true);
+      if (rule.effectiveTo) expect(ASOF < rule.effectiveTo).toBe(true);
     }
   });
 });

@@ -33,8 +33,8 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { evaluate, OpenTaxError, parseDollars } from "@invaro/opentax-core";
-import { factCheck, findCliffs, lookupParameters, searchRules } from "@invaro/opentax-solve";
+import { evaluate, OpenTaxError, parseDollars } from "@opencantax/opentax-core";
+import { factCheck, findCliffs, lookupParameters, searchRules } from "@opencantax/opentax-solve";
 import {
   buildFactsValidated,
   corpus,
@@ -115,83 +115,38 @@ server.registerTool(
   "compute_return",
   {
     description:
-      "Compute the COMPLETE Form 1040 bottom-line set in one call — the 17 lines that determine the return (1a, 9, 10, 11, 12e, 15, 16, 17 AMT, 19, 22, 23, 24, 25d, 27a, 28, 32, 33, 34/37), each whole-dollar rounded by the engine. Takes the SAME input as calculate_tax (prefer the documents block: transcribe W-2/1099-R/SSA-1099 boxes and dependent birth dates — SSA-1099s are first-class, box 5 and box 6 are summed for you; the tool derives ages, classifications, Part IV withholding, and penalties deterministically). Never assemble return lines by hand — this tool is the return. TRANSCRIPTION CONVENTIONS: (1) a PRIOR-YEAR Form 1040 in the file supplies CONTINUING conditions the current-year interview omits — the 'Someone can claim: You as a dependent' checkbox and the blindness boxes carry forward unless the current-year data contradicts them; (2) COMMUNITY PROPERTY: do NOT split income 50/50 between MFS spouses when they lived apart all year with no transfers (§ 66(a) allocates earned income to the earner) or when a written separation agreement ended the community — transcribe each document to its named earner; never invent a Form 8958 split the intake does not request; (3) bonus depreciation for assets placed in service 1/1-1/19/2025 is 40% (§ 168(k) pre-OBBBA phase-down; 100% only for property ACQUIRED after 1/19/2025).",
+      "Compute the COMPLETE T1 bottom-line set in one call — total income (15000), net income (23600), taxable income (26000), net federal tax (42000), provincial or territorial tax (42800), total payable (43500), total credits (48200) and the refund (48400) or balance owing (48500), plus the benefits a return drives: the Canada Child Benefit, the GST/HST credit and the Canada Workers Benefit. Takes the SAME input as calculate_tax. Never assemble return lines by hand — this tool is the return. NOTE: line 42800 dispatches on the province, so a QUEBEC return REFUSES here rather than reporting nil; Quebec levies its personal income tax through a separate TP-1 filed with Revenu Québec, and this corpus does not model it. Supplying incomeTaxDeducted is what makes the refund and balance-owing lines meaningful.",
     inputSchema: z.object(individualNestedShape).strict(),
   },
   async (args: Record<string, unknown>) => {
     try {
-      const { facts, asOf, documentNotes, w2Box1Cents } = buildFactsValidated(args);
+      const { facts, asOf } = buildFactsValidated(args);
       const get = (target: string): bigint => {
         const { value } = evaluate(corpus, facts, { asOf, target });
         return value.type === "money" ? value.cents : 0n;
       };
-      const rd = (c: bigint): bigint => {
-        const neg = c < 0n;
-        const abs = neg ? -c : c;
-        const r = ((abs + 50n) / 100n) * 100n;
-        return neg ? -r : r;
-      };
-      const gross = get("us.federal.gross_income");
-      const agi = get("us.federal.agi");
-      const deduction = get("us.federal.deduction_election");
-      const ti = get("us.federal.taxable_income");
-      const tax16 = get("us.federal.income_tax_before_credits");
-      const amt = get("us.federal.amt");
-      const ctc = get("us.federal.ctc");
-      const after = get("us.federal.income_tax_after_credits");
-      const other = get("us.federal.other_taxes");
-      const eitc = get("us.federal.eitc");
-      const actc = get("us.federal.actc");
-      const aotcRef = get("us.federal.education.aotc_refundable");
-      const refundable = get("us.federal.refundable_credits");
-      const wagesFact = facts.wages;
-      const wages = wagesFact && wagesFact.type === "money" ? BigInt(wagesFact.value) : 0n;
-      const withheldFact = facts.federalTaxWithheld;
-      const withheld = withheldFact && withheldFact.type === "money" ? BigInt(withheldFact.value) : 0n;
-      const extFact = facts.federalExtensionPayment;
-      const extension = extFact && extFact.type === "money" ? BigInt(extFact.value) : 0n;
-      const estFact = facts.federalEstimatedPayments;
-      const estimated = estFact && estFact.type === "money" ? BigInt(estFact.value) : 0n;
-      const total24 = rd(after) + rd(other);
-      const payments = rd(withheld) + rd(refundable) + rd(extension) + rd(estimated);
-      const balance = payments - total24;
-      const { proof } = evaluate(corpus, facts, { asOf, target: "us.federal.net_tax" });
-      const d = (c: bigint) => fmt(rd(c));
+      const line = (n: string, target: string) => ({ line: n, cents: get(target).toString(), formatted: fmt(get(target)) });
       return ok({
         ok: true,
         asOf,
-        ...(documentNotes.length ? { documentNotes } : {}),
-        lines: {
-          // Form 1040 line 1a is W-2 box 1 ONLY; anything else folded into the
-          // wages fact (e.g. pre-retirement disability per Pub. 525) is line 1h.
-          "1a_wages": d(w2Box1Cents ?? wages),
-          ...(w2Box1Cents !== undefined && wages > w2Box1Cents
-            ? { "1h_other_earned_income": d(wages - w2Box1Cents) }
-            : {}),
-          "9_total_income": d(gross),
-          "10_adjustments": d(gross - agi),
-          "11_agi": d(agi),
-          "12e_deduction": d(deduction),
-          "15_taxable_income": d(ti),
-          "16_tax": d(tax16),
-          "17_amt": d(amt),
-          "19_ctc_odc": d(ctc),
-          "22_tax_after_credits": d(after),
-          "23_other_taxes": d(other),
-          "24_total_tax": fmt(total24),
-          "25d_withholding": d(withheld),
-          "26_estimated_payments": d(estimated),
-          "27a_eitc": d(eitc),
-          "28_actc": d(actc),
-          "29_aotc_refundable": d(aotcRef),
-          "32_refundable_credits": d(refundable),
-          ...(extension > 0n ? { "31_other_payments_incl_extension": fmt(rd(extension)) } : {}),
-          "33_total_payments": fmt(payments),
-          "34_refund_or_37_owed": balance >= 0n ? `refund ${fmt(balance)}` : `owed ${fmt(-balance)}`,
-        },
-        note: "Lines 9-37 are engine-computed and whole-dollar rounded; senior/tips/overtime/QBI deductions sit between 12e and 15 (lines 13-14). Line 1a is W-2 box 1 ONLY (Form 1040); non-W-2 earned income (e.g. pre-retirement disability) is line 1h. Gross document lines (4a/5a/6a) come from your transcription. Report these numbers as-is.",
-        assumptions: proof.assumptions,
-        corpusMerkleRoot: proof.corpus.merkleRoot,
+        corpusMerkleRoot: corpus.merkleRoot,
+        return: [
+          line("15000", "ca.federal.total_income"),
+          line("23300", "ca.federal.total_deductions"),
+          line("23600", "ca.federal.net_income"),
+          line("26000", "ca.federal.taxable_income"),
+          line("42000", "ca.federal.net_tax"),
+          line("42800", "ca.provincial_tax"),
+          line("43500", "ca.federal.total_payable"),
+          line("48200", "ca.federal.total_credits"),
+          line("48400", "ca.federal.refund"),
+          line("48500", "ca.federal.balance_owing"),
+        ],
+        benefits: [
+          { name: "Canada Child Benefit", cents: get("ca.federal.ccb").toString(), formatted: fmt(get("ca.federal.ccb")) },
+          { name: "GST/HST credit", cents: get("ca.federal.gst_credit").toString(), formatted: fmt(get("ca.federal.gst_credit")) },
+          { name: "Canada Workers Benefit", cents: get("ca.federal.cwb").toString(), formatted: fmt(get("ca.federal.cwb")) },
+        ],
       });
     } catch (err) {
       return fail(err);

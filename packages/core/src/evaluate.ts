@@ -41,7 +41,7 @@ import type {
 } from "./proof.js";
 import type { FactSpec, Rule } from "./rule.js";
 
-export const ENGINE = { name: "@invaro/opentax-core", version: "0.1.0" } as const;
+export const ENGINE = { name: "@opencantax/opentax-core", version: "0.1.0" } as const;
 
 export interface EvaluateOptions {
   /** ISO date the rules are evaluated as of (temporal rule selection). */

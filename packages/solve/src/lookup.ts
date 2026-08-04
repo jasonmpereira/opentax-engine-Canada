@@ -9,8 +9,8 @@
  * like the standard deduction actually live).
  */
 
-import { walkExpr } from "@invaro/opentax-core";
-import type { Citation, LoadedCorpus, Rule } from "@invaro/opentax-core";
+import { walkExpr } from "@opencantax/opentax-core";
+import type { Citation, LoadedCorpus, Rule } from "@opencantax/opentax-core";
 
 export interface LookupHit {
   ruleId: string;

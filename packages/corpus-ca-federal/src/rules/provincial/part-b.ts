@@ -28,8 +28,8 @@
  * that moves.
  */
 
-import type { Expr } from "@invaro/opentax-core";
-import type { RateLit } from "@invaro/opentax-core";
+import type { Expr } from "@opencantax/opentax-core";
+import type { RateLit } from "@opencantax/opentax-core";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });

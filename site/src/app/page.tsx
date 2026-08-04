@@ -480,15 +480,15 @@ export default function Page() {
               </div>
               <div className="flex items-stretch gap-1.5 mb-1.5 min-w-0">
                 <code className="flex-1 min-w-0 block font-mono text-[10px] md:text-[11px] bg-accent px-3 py-2 overflow-x-auto whitespace-nowrap">
-                  claude mcp add opentax -- npx -y @invaro/opentax
+                  claude mcp add opentax -- npx -y @opencantax/opentax
                 </code>
-                <CopyButton text="claude mcp add opentax -- npx -y @invaro/opentax" className="shrink-0" />
+                <CopyButton text="claude mcp add opentax -- npx -y @opencantax/opentax" className="shrink-0" />
               </div>
               <div className="flex items-stretch gap-1.5 min-w-0">
                 <code className="flex-1 min-w-0 block font-mono text-[10px] md:text-[11px] bg-accent px-3 py-2 overflow-x-auto whitespace-nowrap">
-                  npx -y @invaro/opentax eval --status mfj --wages 120000 --kids 2
+                  npx -y @opencantax/opentax eval --status mfj --wages 120000 --kids 2
                 </code>
-                <CopyButton text="npx -y @invaro/opentax eval --status mfj --wages 120000 --kids 2" className="shrink-0" />
+                <CopyButton text="npx -y @opencantax/opentax eval --status mfj --wages 120000 --kids 2" className="shrink-0" />
               </div>
             </div>
             <div className="border-b border-r border-border p-5 md:p-6">
@@ -509,10 +509,10 @@ export default function Page() {
                   github.com/Invaro/opentax-engine
                 </Link>
                 <Link
-                  href="https://www.npmjs.com/package/@invaro/opentax"
+                  href="https://www.npmjs.com/package/@opencantax/opentax"
                   className="font-mono text-[11px] underline underline-offset-2 text-muted-foreground hover:text-foreground"
                 >
-                  npmjs.com/package/@invaro/opentax
+                  npmjs.com/package/@opencantax/opentax
                 </Link>
               </div>
             </div>
@@ -564,7 +564,7 @@ export default function Page() {
           </span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href="https://github.com/Invaro/opentax-engine" className="hover:text-foreground">github</Link>
-            <Link href="https://www.npmjs.com/package/@invaro/opentax" className="hover:text-foreground">npm</Link>
+            <Link href="https://www.npmjs.com/package/@opencantax/opentax" className="hover:text-foreground">npm</Link>
             <Link href="https://registry.modelcontextprotocol.io/v0.1/servers?search=opentax" className="hover:text-foreground">mcp registry</Link>
             <Link href="https://github.com/column-tax/tax-calc-bench" className="hover:text-foreground">the benchmark</Link>
             <Link href="https://cal.com/invaro/15min" className="hover:text-foreground">talk to us</Link>

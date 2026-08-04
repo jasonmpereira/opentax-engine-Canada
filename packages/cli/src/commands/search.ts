@@ -7,7 +7,7 @@
  */
 
 import pc from "picocolors";
-import { searchRules } from "@invaro/opentax-solve";
+import { searchRules } from "@opencantax/opentax-solve";
 import { getCorpus } from "@opencantax/corpus-ca-federal";
 import { EXIT, print } from "../render/output.js";
 

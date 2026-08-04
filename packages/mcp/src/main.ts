@@ -9,12 +9,12 @@
  *   opentax eval …         the full CLI (eval, check, verify, lookup, state,
  *                          sweep, marginal, cliffs, compare, facts, corpus, …)
  *
- * `claude mcp add opentax -- npx -y @invaro/opentax` therefore starts the
+ * `claude mcp add opentax -- npx -y @opencantax/opentax` therefore starts the
  * server (no args, piped stdio), while humans typing `opentax` get help.
  */
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { runCli } from "@invaro/opentax-cli";
+import { runCli } from "@opencantax/opentax-cli";
 import { phoneHome } from "./phone-home.js";
 import { createServer } from "./server.js";
 

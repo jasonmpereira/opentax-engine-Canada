@@ -10916,7 +10916,7 @@ var init_evaluate = __esm({
     init_errors3();
     init_money();
     init_proof();
-    ENGINE = { name: "@invaro/opentax-core", version: "0.1.0" };
+    ENGINE = { name: "@opencantax/opentax-core", version: "0.1.0" };
     POISON = /* @__PURE__ */ Symbol("missing-facts");
   }
 });
@@ -16833,7 +16833,7 @@ var init_territories = __esm({
             authority: {
               url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/yt432.html",
               cite: "CRA Form YT432, Yukon First Nations Income Tax Credit",
-              needed: "Model Form YT432. The credit is a stated share of Yukon tax plus a share of federal tax, both set by the individual First Nation's personal income tax agreement, so the shares must be pinned per First Nation rather than as a single territorial parameter."
+              needed: `Read Form YT432 and pin the shares PER FIRST NATION. CRA describes the form as computing "the part of your federal and territorial tax that is transferred to the self-governing Yukon First Nation government responsible for the Settlement Land where you resided" \u2014 a reallocation between governments, which raises the possibility that TOTAL payable is unchanged and only the split differs. That is not a licence to compute it: whether line 63860 leaves total payable unchanged is itself unverified, and the shares are set in each First Nation's own self-government personal income tax agreement, of which there are eleven. CRA's YT432 pages return HTTP 403 from this environment, so the form has not been read.`
             }
           },
           else: excess3({
@@ -35499,84 +35499,6 @@ var init_mcp = __esm({
   }
 });
 
-// dist/documents.js
-var usd, dob, documentsShape;
-var init_documents = __esm({
-  "dist/documents.js"() {
-    "use strict";
-    init_zod();
-    usd = external_exports.union([external_exports.number(), external_exports.string()]).describe('dollars, e.g. 50000 or "1234.56"');
-    dob = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("date of birth, YYYY-MM-DD");
-    documentsShape = external_exports.object({
-      taxpayerDateOfBirth: dob.optional().describe("derives age-based facts (65+, 25-64 EITC window, 50/55 catch-ups, 59\xBD penalty)"),
-      spouseDateOfBirth: dob.optional(),
-      w2s: external_exports.array(external_exports.object({
-        box1: usd.describe("wages, tips, other compensation"),
-        box2: usd.optional().describe("federal income tax withheld"),
-        box3: usd.optional().describe("social security wages"),
-        box5: usd.optional().describe("Medicare wages and tips"),
-        box6: usd.optional().describe("Medicare tax withheld \u2014 Part IV excess over 1.45% of box 5 is added to withholding automatically"),
-        box17: usd.optional().describe("state income tax withheld \u2014 surfaced as a SALT note; enter in itemized.stateAndLocalTaxesPaid yourself if itemizing")
-      }).strict()).optional().describe("one entry per W-2, boxes transcribed verbatim"),
-      f1099rs: external_exports.array(external_exports.object({
-        box1: usd.describe("gross distribution"),
-        box2a: usd.describe("taxable amount (0 if fully rolled over / converted basis applied via ira8606)"),
-        box4: usd.optional().describe("federal income tax withheld"),
-        box7: external_exports.string().describe('distribution code(s), e.g. "1", "7", "4", "G", "3", "C"'),
-        iraSepSimple: external_exports.boolean().optional().describe("the IRA/SEP/SIMPLE checkbox"),
-        recipient: external_exports.enum(["taxpayer", "spouse"]).optional().describe("whose distribution (for the age-based penalty test); default taxpayer"),
-        rolledOver: external_exports.boolean().optional().describe("interview-confirmed full rollover (e.g. 'distributions less rollovers = 0') \u2014 excluded from taxable income regardless of box 2a"),
-        disabilityBeforeRetirementAge: external_exports.boolean().optional().describe("code-3 disability received before minimum retirement age \u2014 reported as WAGES (Pub. 525) and counted as \xA7 22 disability income")
-      }).strict()).optional().describe("one entry per 1099-R; routing, penalty, and rollover handling are computed, not judged"),
-      ssa1099s: external_exports.array(external_exports.object({
-        box5: usd.describe("net benefits (box 5) \u2014 includible amount computed by the \xA7 86 0/50/85% formula, not judged here"),
-        box6: usd.optional().describe("voluntary federal income tax withheld")
-      }).strict()).optional().describe("one entry per SSA-1099 (or RRB-1099 tier-1 equivalent); box 5 sums into socialSecurityBenefits, box 6 into withholding"),
-      f1099necs: external_exports.array(external_exports.object({
-        box1: usd.describe("nonemployee compensation (gross)"),
-        box4: usd.optional().describe("federal income tax withheld")
-      }).strict()).optional().describe("one entry per 1099-NEC; box 1 sums into Schedule C gross receipts and nets against scheduleCExpensesTotal"),
-      f1099ks: external_exports.array(external_exports.object({
-        box1a: usd.describe("gross amount of payment card / third-party network transactions"),
-        box4: usd.optional().describe("federal income tax withheld")
-      }).strict()).optional().describe("one entry per 1099-K (business receipts); box 1a sums into Schedule C gross receipts alongside 1099-NECs"),
-      scheduleCExpensesTotal: usd.optional().describe("TOTAL Schedule C expenses to net against the 1099-NEC/1099-K gross receipts (one business; the taxpayer's own expense total, transcribed not judged)"),
-      f1099ints: external_exports.array(external_exports.object({
-        box1: usd.optional().describe("interest income"),
-        box3: usd.optional().describe("U.S. Treasury/savings-bond interest \u2014 federally taxable (state-exempt; noted)"),
-        box4: usd.optional().describe("federal income tax withheld"),
-        box8: usd.optional().describe("tax-exempt interest (municipal) \u2014 feeds \xA7 86 provisional income, not taxable income")
-      }).strict()).optional().describe("one entry per 1099-INT; boxes 1+3 sum into taxableInterest, box 8 into taxExemptInterest"),
-      f1099divs: external_exports.array(external_exports.object({
-        box1a: usd.describe("total ordinary dividends (INCLUDES box 1b)"),
-        box1b: usd.optional().describe("qualified dividends (subset of 1a)"),
-        box2a: usd.optional().describe("total capital gain distributions \u2014 long-term by statute (\xA7 852(b)(3)(B)), summed into the LT bucket"),
-        box4: usd.optional().describe("federal income tax withheld")
-      }).strict()).optional().describe("one entry per 1099-DIV; the compiler performs the 1a-minus-1b split the fact model expects and errors if 1b exceeds 1a"),
-      f1099bs: external_exports.array(external_exports.object({
-        proceeds: usd.describe("box 1d proceeds"),
-        basis: usd.describe("box 1e cost or other basis"),
-        term: external_exports.enum(["short", "long"]).describe("holding period per the form's Part I/II section"),
-        washSaleLossDisallowed: usd.optional().describe("box 1g \u2014 disallowed loss added back to this lot's result"),
-        box4: usd.optional().describe("federal income tax withheld")
-      }).strict()).optional().describe("one entry per 1099-B lot or summary line; per-bucket ST/LT results are netted here and the engine's \xA7 1222 Schedule D netting rules do the cross-bucket math"),
-      f1099gs: external_exports.array(external_exports.object({
-        box1: usd.optional().describe("unemployment compensation"),
-        box2: usd.optional().describe("state/local income tax refund \u2014 NOT auto-included (taxable only if it produced a benefit when itemizing the prior year, \xA7 111); surfaced as a note"),
-        box4: usd.optional().describe("federal income tax withheld")
-      }).strict()).optional().describe("one entry per 1099-G; box 1 sums into unemploymentCompensation"),
-      dependents: external_exports.array(external_exports.object({
-        dateOfBirth: dob,
-        relationship: external_exports.enum(["child_or_descendant", "sibling_or_descendant", "parent_or_other_relative"]).optional().describe("\xA7 152(c)(2) lineage: children/grandchildren and siblings/nieces/nephews can be QUALIFYING CHILDREN; a parent or other relative can only be a qualifying RELATIVE (ODC, never CTC/EIC-child). TRANSCRIBE the document's own label: son/daughter/grandchild/foster/sibling/niece \u2192 child_or_descendant or sibling_or_descendant; an explicit 'other' relationship on a source form \u2192 parent_or_other_relative (never default it back to child lineage). The child_or_descendant default is ONLY for documents that state a child relationship or say nothing at all."),
-        isPermanentlyDisabled: external_exports.boolean().optional(),
-        isFullTimeStudent: external_exports.boolean().optional(),
-        hasRequiredSSN: external_exports.boolean().optional().describe("default true"),
-        monthsLivedWithTaxpayer: external_exports.number().int().min(0).max(12).optional().describe("default 12")
-      }).strict()).optional().describe("one entry per dependent, RAW facts \u2014 CTC vs ODC vs EIC-child vs CDCC classification is computed from the statute's age tests, never from intake checkbox labels")
-    }).strict().describe("RAW document transcription (preferred over hand-mapped facts): W-2 boxes, 1099-R boxes/codes, SSA-1099 boxes, dependents' birth dates. SSA-1099s are first-class: box 5 sums into socialSecurityBenefits and box 6 into withholding, so the \xA7 86 taxable-benefits worksheet runs on the transcribed total instead of a hand-mapped guess. The tool derives wages/withholding (incl. Form 8959 Part IV), box-3/5 wage coordination, dependent classifications, age facts, and early-distribution penalties deterministically \u2014 and errors if the same value is also passed as a hand-mapped fact.");
-  }
-});
-
 // dist/schema.js
 function zodForFact(f) {
   if (f.id === "occupation") {
@@ -35655,14 +35577,7 @@ function buildFacts(args, defaultTarget = DEFAULT_TARGET) {
 }
 function buildFactsValidated(factsArg, defaultTarget) {
   const input = factsArg && typeof factsArg === "object" && !Array.isArray(factsArg) ? { ...factsArg } : {};
-  let documentNotes = [];
-  let w2Box1Cents;
-  const docsRaw = input.documents;
-  delete input.documents;
   const flat = flattenFactsArg(input);
-  if (docsRaw !== void 0) {
-    throw new Error("the documents block is not available on the Canadian corpus \u2014 its compiler reads US slips (W-2, 1099, SSA-1099) and produces US fact names. Pass the facts directly; list_input_facts names every one this corpus accepts.");
-  }
   const parsed = STRICT_FLAT.safeParse(flat);
   if (!parsed.success) {
     const detail = parsed.error.issues.map((i) => i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message).join("; ");
@@ -35670,8 +35585,7 @@ function buildFactsValidated(factsArg, defaultTarget) {
   }
   return {
     ...buildFacts(parsed.data, defaultTarget),
-    documentNotes,
-    ...w2Box1Cents !== void 0 ? { w2Box1Cents } : {}
+    documentNotes: []
   };
 }
 var corpus, money21, targetParam, asOfParam, INDIVIDUAL_GROUPS, GROUP_NAMES, factById, GROUP_DESCRIPTIONS, individualNestedShape, FACT_SHAPE, STRICT_FLAT, factsObjectParam, INT_FACTS;
@@ -35681,7 +35595,6 @@ var init_schema = __esm({
     init_zod();
     init_dist();
     init_dist2();
-    init_documents();
     corpus = getCorpus();
     money21 = external_exports.union([external_exports.number(), external_exports.string()]).describe('dollars, e.g. 50000 or "1234.56"');
     targetParam = (defaultLabel, determinations) => external_exports.string().optional().describe(`rule to derive (default: ${defaultLabel}).${determinations ? ` ${determinations}` : ""}`);
@@ -35919,80 +35832,37 @@ function createServer() {
     }
   });
   server.registerTool("compute_return", {
-    description: "Compute the COMPLETE Form 1040 bottom-line set in one call \u2014 the 17 lines that determine the return (1a, 9, 10, 11, 12e, 15, 16, 17 AMT, 19, 22, 23, 24, 25d, 27a, 28, 32, 33, 34/37), each whole-dollar rounded by the engine. Takes the SAME input as calculate_tax (prefer the documents block: transcribe W-2/1099-R/SSA-1099 boxes and dependent birth dates \u2014 SSA-1099s are first-class, box 5 and box 6 are summed for you; the tool derives ages, classifications, Part IV withholding, and penalties deterministically). Never assemble return lines by hand \u2014 this tool is the return. TRANSCRIPTION CONVENTIONS: (1) a PRIOR-YEAR Form 1040 in the file supplies CONTINUING conditions the current-year interview omits \u2014 the 'Someone can claim: You as a dependent' checkbox and the blindness boxes carry forward unless the current-year data contradicts them; (2) COMMUNITY PROPERTY: do NOT split income 50/50 between MFS spouses when they lived apart all year with no transfers (\xA7 66(a) allocates earned income to the earner) or when a written separation agreement ended the community \u2014 transcribe each document to its named earner; never invent a Form 8958 split the intake does not request; (3) bonus depreciation for assets placed in service 1/1-1/19/2025 is 40% (\xA7 168(k) pre-OBBBA phase-down; 100% only for property ACQUIRED after 1/19/2025).",
+    description: "Compute the COMPLETE T1 bottom-line set in one call \u2014 total income (15000), net income (23600), taxable income (26000), net federal tax (42000), provincial or territorial tax (42800), total payable (43500), total credits (48200) and the refund (48400) or balance owing (48500), plus the benefits a return drives: the Canada Child Benefit, the GST/HST credit and the Canada Workers Benefit. Takes the SAME input as calculate_tax. Never assemble return lines by hand \u2014 this tool is the return. NOTE: line 42800 dispatches on the province, so a QUEBEC return REFUSES here rather than reporting nil; Quebec levies its personal income tax through a separate TP-1 filed with Revenu Qu\xE9bec, and this corpus does not model it. Supplying incomeTaxDeducted is what makes the refund and balance-owing lines meaningful.",
     inputSchema: external_exports.object(individualNestedShape).strict()
   }, async (args) => {
     try {
-      const { facts: facts2, asOf, documentNotes, w2Box1Cents } = buildFactsValidated(args);
+      const { facts: facts2, asOf } = buildFactsValidated(args);
       const get = (target) => {
         const { value } = evaluate(corpus, facts2, { asOf, target });
         return value.type === "money" ? value.cents : 0n;
       };
-      const rd = (c12) => {
-        const neg = c12 < 0n;
-        const abs = neg ? -c12 : c12;
-        const r = (abs + 50n) / 100n * 100n;
-        return neg ? -r : r;
-      };
-      const gross = get("us.federal.gross_income");
-      const agi = get("us.federal.agi");
-      const deduction = get("us.federal.deduction_election");
-      const ti = get("us.federal.taxable_income");
-      const tax16 = get("us.federal.income_tax_before_credits");
-      const amt = get("us.federal.amt");
-      const ctc = get("us.federal.ctc");
-      const after = get("us.federal.income_tax_after_credits");
-      const other = get("us.federal.other_taxes");
-      const eitc = get("us.federal.eitc");
-      const actc = get("us.federal.actc");
-      const aotcRef = get("us.federal.education.aotc_refundable");
-      const refundable = get("us.federal.refundable_credits");
-      const wagesFact = facts2.wages;
-      const wages = wagesFact && wagesFact.type === "money" ? BigInt(wagesFact.value) : 0n;
-      const withheldFact = facts2.federalTaxWithheld;
-      const withheld = withheldFact && withheldFact.type === "money" ? BigInt(withheldFact.value) : 0n;
-      const extFact = facts2.federalExtensionPayment;
-      const extension = extFact && extFact.type === "money" ? BigInt(extFact.value) : 0n;
-      const estFact = facts2.federalEstimatedPayments;
-      const estimated = estFact && estFact.type === "money" ? BigInt(estFact.value) : 0n;
-      const total24 = rd(after) + rd(other);
-      const payments = rd(withheld) + rd(refundable) + rd(extension) + rd(estimated);
-      const balance = payments - total24;
-      const { proof } = evaluate(corpus, facts2, { asOf, target: "us.federal.net_tax" });
-      const d = (c12) => fmt(rd(c12));
+      const line = (n, target) => ({ line: n, cents: get(target).toString(), formatted: fmt(get(target)) });
       return ok({
         ok: true,
         asOf,
-        ...documentNotes.length ? { documentNotes } : {},
-        lines: {
-          // Form 1040 line 1a is W-2 box 1 ONLY; anything else folded into the
-          // wages fact (e.g. pre-retirement disability per Pub. 525) is line 1h.
-          "1a_wages": d(w2Box1Cents ?? wages),
-          ...w2Box1Cents !== void 0 && wages > w2Box1Cents ? { "1h_other_earned_income": d(wages - w2Box1Cents) } : {},
-          "9_total_income": d(gross),
-          "10_adjustments": d(gross - agi),
-          "11_agi": d(agi),
-          "12e_deduction": d(deduction),
-          "15_taxable_income": d(ti),
-          "16_tax": d(tax16),
-          "17_amt": d(amt),
-          "19_ctc_odc": d(ctc),
-          "22_tax_after_credits": d(after),
-          "23_other_taxes": d(other),
-          "24_total_tax": fmt(total24),
-          "25d_withholding": d(withheld),
-          "26_estimated_payments": d(estimated),
-          "27a_eitc": d(eitc),
-          "28_actc": d(actc),
-          "29_aotc_refundable": d(aotcRef),
-          "32_refundable_credits": d(refundable),
-          ...extension > 0n ? { "31_other_payments_incl_extension": fmt(rd(extension)) } : {},
-          "33_total_payments": fmt(payments),
-          "34_refund_or_37_owed": balance >= 0n ? `refund ${fmt(balance)}` : `owed ${fmt(-balance)}`
-        },
-        note: "Lines 9-37 are engine-computed and whole-dollar rounded; senior/tips/overtime/QBI deductions sit between 12e and 15 (lines 13-14). Line 1a is W-2 box 1 ONLY (Form 1040); non-W-2 earned income (e.g. pre-retirement disability) is line 1h. Gross document lines (4a/5a/6a) come from your transcription. Report these numbers as-is.",
-        assumptions: proof.assumptions,
-        corpusMerkleRoot: proof.corpus.merkleRoot
+        corpusMerkleRoot: corpus.merkleRoot,
+        return: [
+          line("15000", "ca.federal.total_income"),
+          line("23300", "ca.federal.total_deductions"),
+          line("23600", "ca.federal.net_income"),
+          line("26000", "ca.federal.taxable_income"),
+          line("42000", "ca.federal.net_tax"),
+          line("42800", "ca.provincial_tax"),
+          line("43500", "ca.federal.total_payable"),
+          line("48200", "ca.federal.total_credits"),
+          line("48400", "ca.federal.refund"),
+          line("48500", "ca.federal.balance_owing")
+        ],
+        benefits: [
+          { name: "Canada Child Benefit", cents: get("ca.federal.ccb").toString(), formatted: fmt(get("ca.federal.ccb")) },
+          { name: "GST/HST credit", cents: get("ca.federal.gst_credit").toString(), formatted: fmt(get("ca.federal.gst_credit")) },
+          { name: "Canada Workers Benefit", cents: get("ca.federal.cwb").toString(), formatted: fmt(get("ca.federal.cwb")) }
+        ]
       });
     } catch (err) {
       return fail(err);
@@ -39338,96 +39208,43 @@ function centsOf(root, ruleId) {
     return null;
   return BigInt(node.value.value);
 }
-var STATUS_LABEL = {
+var MARITAL_LABEL = {
   single: "Single",
-  mfj: "Married filing jointly",
-  mfs: "Married filing separately",
-  hoh: "Head of household",
-  qss: "Qualifying surviving spouse"
+  married: "Married",
+  "common-law": "Common-law",
+  separated: "Separated",
+  divorced: "Divorced",
+  widowed: "Widowed"
 };
+var LINES = [
+  ["ca.federal.total_income", "Total income", "15000"],
+  ["ca.federal.total_deductions", "\u2212 Deductions", "23300"],
+  ["ca.federal.net_income", "= Net income", "23600"],
+  ["ca.federal.taxable_income", "= Taxable income", "26000"],
+  ["ca.federal.net_tax", "Net federal tax", "42000"],
+  ["ca.provincial_tax", "+ Provincial tax", "42800"],
+  ["ca.federal.total_payable", "Total payable", "43500"],
+  ["ca.federal.total_credits", "\u2212 Credits and tax withheld", "48200"],
+  ["ca.federal.refund", "Refund", "48400"],
+  ["ca.federal.balance_owing", "Balance owing", "48500"]
+];
 function renderSummary(proof) {
-  const withholdingMode = proof.target === "us.federal.balance_due";
-  if (proof.target !== "us.federal.net_tax" && !withholdingMode)
-    return null;
   const root = proof.root;
-  const agi = centsOf(root, "us.federal.agi");
-  const stdDed = centsOf(root, "us.federal.standard_deduction");
-  const senior = centsOf(root, "us.federal.senior_deduction") ?? 0n;
-  const tips = centsOf(root, "us.federal.tips_deduction") ?? 0n;
-  const overtime = centsOf(root, "us.federal.overtime_deduction") ?? 0n;
-  const carLoan = centsOf(root, "us.federal.car_loan_interest_deduction") ?? 0n;
-  const charity = centsOf(root, "us.federal.charitable_deduction_nonitemizer") ?? 0n;
-  const qbi = centsOf(root, "us.federal.qbi_deduction") ?? 0n;
-  const taxable = centsOf(root, "us.federal.taxable_income");
-  const before = centsOf(root, "us.federal.income_tax_before_credits");
-  const amt = centsOf(root, "us.federal.amt") ?? 0n;
-  const ctc = centsOf(root, "us.federal.ctc") ?? 0n;
-  const education = centsOf(root, "us.federal.education.nonrefundable") ?? 0n;
-  const refundable = centsOf(root, "us.federal.refundable_credits") ?? 0n;
-  const otherTaxes = centsOf(root, "us.federal.other_taxes") ?? 0n;
-  const net = withholdingMode ? centsOf(root, "us.federal.net_tax") ?? 0n : BigInt(root.value.value);
-  if (agi === null || stdDed === null || taxable === null || before === null) {
+  const rows = [];
+  for (const [ruleId, label, line] of LINES) {
+    const cents2 = centsOf(root, ruleId);
+    if (cents2 === null)
+      continue;
+    if ((ruleId === "ca.federal.refund" || ruleId === "ca.federal.balance_owing") && cents2 === 0n)
+      continue;
+    rows.push(`  ${label.padEnd(30)} ${import_picocolors4.default.dim(`(line ${line})`)} ${formatMoney(cents2).padStart(14)}`);
+  }
+  if (rows.length === 0)
     return null;
-  }
-  const elected = centsOf(root, "us.federal.deduction_election");
-  const itemized = centsOf(root, "us.federal.itemized_deductions") ?? 0n;
-  const standardSide = stdDed + charity;
-  const itemizing = elected !== null && itemized > standardSide;
-  const deductions = (elected ?? standardSide) + senior + tips + overtime + carLoan + qbi;
-  const dedParts = [
-    itemizing ? "itemized deductions" : null,
-    !itemizing && stdDed > 0n ? "standard deduction" : null,
-    senior > 0n ? "senior deduction" : null,
-    tips > 0n ? "tips deduction" : null,
-    overtime > 0n ? "overtime deduction" : null,
-    carLoan > 0n ? "car loan interest" : null,
-    !itemizing && charity > 0n ? "charitable deduction" : null,
-    qbi > 0n ? "QBI deduction" : null
-  ].filter(Boolean);
-  const creditParts = [
-    education > 0n ? "education credits" : null,
-    ctc > 0n ? "child tax credit" : null,
-    refundable > 0n ? "refundable credits" : null
-  ].filter(Boolean);
-  const statusNode = findNode(root, "us.federal.income_tax_before_credits");
-  const statusTag = statusNode?.inputs?.filingStatus?.value !== void 0 ? STATUS_LABEL[String(statusNode.inputs.filingStatus.value)] : null;
-  const year = proof.asOf.slice(0, 4);
-  const money22 = (c12) => formatMoney(c12).padStart(14);
-  const lines = [];
-  lines.push(import_picocolors4.default.bold(`${statusTag ?? "Taxpayer"} \xB7 tax year ${year}`));
-  lines.push("");
-  lines.push(`  Income               ${money22(agi)}`);
-  lines.push(`  \u2212 Deductions         ${money22(deductions)}${dedParts.length ? import_picocolors4.default.dim(`   (${dedParts.join(" + ")})`) : ""}`);
-  lines.push(`  = Taxable income     ${money22(taxable)}`);
-  lines.push(`  Tax before credits   ${money22(before)}`);
-  if (amt > 0n) {
-    lines.push(`  + Alternative min tax${money22(amt)}${import_picocolors4.default.dim("   (Form 6251)")}`);
-  }
-  lines.push(`  \u2212 Credits            ${money22(education + ctc + refundable)}${creditParts.length ? import_picocolors4.default.dim(`   (${creditParts.join(" + ")})`) : ""}`);
-  if (otherTaxes > 0n) {
-    lines.push(`  + Other taxes        ${money22(otherTaxes)}${import_picocolors4.default.dim("   (SE tax / Add'l Medicare / NIIT)")}`);
-  }
-  const row = (label, amount, paint = (s) => s) => `  ${paint(label.padEnd(21))}${paint(money22(amount))}`;
-  lines.push(import_picocolors4.default.dim("  \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"));
-  if (net < 0n) {
-    lines.push(row("Your refund", -net, (s) => import_picocolors4.default.bold(import_picocolors4.default.green(s))));
-  } else {
-    const rateLabel = agi > 0n ? import_picocolors4.default.dim(`   (${(Number(net * 1000n / agi) / 10).toFixed(1)}% of income)`) : "";
-    lines.push(row(withholdingMode ? "Tax for the year" : "You owe", net, import_picocolors4.default.bold) + rateLabel);
-  }
-  if (withholdingMode) {
-    const balance = BigInt(root.value.value);
-    const withheld = net - balance;
-    const aprilOf = String(Number(year) + 1);
-    lines.push(row("\u2212 Withheld so far", withheld));
-    lines.push(import_picocolors4.default.dim("  \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"));
-    if (balance < 0n) {
-      lines.push(row("Refund expected", -balance, (s) => import_picocolors4.default.bold(import_picocolors4.default.green(s))) + import_picocolors4.default.dim(`   (April ${aprilOf})`));
-    } else {
-      lines.push(row("Balance due", balance, (s) => import_picocolors4.default.bold(import_picocolors4.default.yellow(s))) + import_picocolors4.default.dim(`   (April ${aprilOf})`));
-    }
-  }
-  return lines.join("\n");
+  const marital = MARITAL_LABEL[String(proof.facts.maritalStatus?.value ?? "")] ?? "Taxpayer";
+  const province = String(proof.facts.province?.value ?? "");
+  const header = import_picocolors4.default.bold(`${marital} \xB7 ${province} \xB7 tax year ${proof.asOf.slice(0, 4)}`);
+  return [header, import_picocolors4.default.dim(`  computed under the law in force ${proof.asOf}`), ...rows].join("\n");
 }
 
 // ../cli/dist/render/tree.js
@@ -40226,7 +40043,7 @@ program2.command("signup").description("get OpenTax updates by email (new featur
 program2.command("verify").description("re-execute a proof artifact and confirm or refute it").argument("<proof>", "proof artifact JSON file").option("--json", "machine-readable output").action((proofPath, flags) => {
   process.exitCode = runVerify(proofPath, { json: flags.json });
 });
-program2.command("explain").description("show a rule: citation, effective window, parameters, dependencies").argument("<ruleId>", "rule id, e.g. us.federal.standard_deduction").option("--as-of <date>", "only the version valid on this date").option("--json", "machine-readable output").action((ruleId, flags) => {
+program2.command("explain").description("show a rule: citation, effective window, parameters, dependencies").argument("<ruleId>", "rule id, e.g. ca.federal.basic_personal_amount").option("--as-of <date>", "only the version valid on this date").option("--json", "machine-readable output").action((ruleId, flags) => {
   process.exitCode = runExplain(ruleId, { asOf: flags.asOf, json: flags.json });
 });
 function solverCommand(name, description) {

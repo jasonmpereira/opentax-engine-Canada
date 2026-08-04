@@ -11,7 +11,7 @@
  * written out so a future reader can re-check it without rebuilding it.
  */
 
-import { coerceFacts, evaluate } from "@invaro/opentax-core";
+import { coerceFacts, evaluate } from "@opencantax/opentax-core";
 import { describe, expect, it } from "vitest";
 import { getCorpus } from "../src/index.js";
 

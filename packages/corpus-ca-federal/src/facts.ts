@@ -31,7 +31,7 @@
  *     parameter pack and must not be introduced here without a citation.
  */
 
-import type { FactSpec } from "@invaro/opentax-core";
+import type { FactSpec } from "@opencantax/opentax-core";
 
 /**
  * The 13 Canadian jurisdictions (10 provinces + 3 territories), CRA

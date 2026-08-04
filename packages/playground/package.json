@@ -1,5 +1,5 @@
 {
-  "name": "@invaro/opentax-playground",
+  "name": "@opencantax/opentax-playground",
   "version": "0.1.0",
   "private": true,
   "description": "The opentax engine running entirely in the browser \u2014 evaluate, read the proof tree, verify a proof in your own tab.",
@@ -8,7 +8,7 @@
     "build": "node scripts/build.mjs"
   },
   "dependencies": {
-    "@invaro/opentax-core": "workspace:*",
+    "@opencantax/opentax-core": "workspace:*",
     "@opencantax/corpus-ca-federal": "workspace:*"
   },
   "devDependencies": {

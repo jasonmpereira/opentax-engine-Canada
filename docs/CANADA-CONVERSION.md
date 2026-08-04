@@ -36,7 +36,7 @@ Decisions (settled 2026-07-26):
 - [ ] **Scope of v1**: federal T1 for individuals, TY2025 first (CRA's 2025
       figures are final). TY2026 versions follow. Corporate (T2) and trust
       (T3) out of scope.
-- [ ] **Package naming**: `@invaro/opentax-corpus-ca-federal`, rule id
+- [ ] **Package naming**: `@opencantax/opentax-corpus-ca-federal`, rule id
       prefix `ca.federal.*`, currency CAD. Decide whether the npm scope and
       repo name change too.
 
@@ -194,7 +194,7 @@ engine **refuses** (`NO_APPLICABLE_RULE`) instead of silently ignoring.
 
 ## Phase 4 — Retarget the toolchain
 
-Files currently importing `@invaro/opentax-corpus-us-federal` (all must
+Files currently importing `@opencantax/opentax-corpus-us-federal` (all must
 switch): `cli/src/{index,flags}.ts`, `cli/src/commands/{eval,check,lookup,
 explain,search}.ts`, `cli/src/render/summary.ts`, `mcp/src/server.ts`,
 `playground/src/main.ts`, `solve/src/lookup.ts`.

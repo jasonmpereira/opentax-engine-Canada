@@ -1,5 +1,5 @@
 /**
- * @invaro/opentax-core — a domain-general, verifiable rules engine.
+ * @opencantax/opentax-core — a domain-general, verifiable rules engine.
  *
  * The engine knows nothing about tax. Domains are corpora of typed, cited,
  * temporally-versioned rules; the engine evaluates them exactly (bigint

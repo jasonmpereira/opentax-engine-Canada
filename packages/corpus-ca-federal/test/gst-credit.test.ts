@@ -11,7 +11,7 @@
  * it, not read off an implementation.
  */
 
-import { coerceFacts, evaluate } from "@invaro/opentax-core";
+import { coerceFacts, evaluate } from "@opencantax/opentax-core";
 import { describe, expect, it } from "vitest";
 import { getCorpus } from "../src/index.js";
 
