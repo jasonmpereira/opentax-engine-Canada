@@ -635,6 +635,38 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no spousal working income absent contrary input" },
   },
   {
+    id: "politicalContributionsFederal",
+    type: "money",
+    min: "0",
+    description:
+      "Total contributions to a registered federal political party, a registered association or a candidate in a federal election, in dollars — T1 line 40900. The credit at line 41000 is computed from it: 75% of the first $400, 50% of the next $350 and 33.33% of the rest, capped at $650.",
+    default: { value: "0", rationale: "Assumed no federal political contributions absent contrary input" },
+  },
+  {
+    id: "provincialPoliticalContributionCredit",
+    type: "money",
+    min: "0",
+    description:
+      "The provincial or territorial political contribution TAX CREDIT from the filer's own Form 428 worksheet, in dollars — not the contributions themselves. ATTESTED because the tier thresholds and the maximum differ in every jurisdiction: the cap is $500 in BC, New Brunswick, PEI and the Northwest Territories, $650 in Saskatchewan and Yukon, $750 in Nova Scotia and $1,000 in Alberta and Manitoba. A Part C credit against tax, so it is worth its face value rather than the province's credit rate.",
+    default: { value: "0", rationale: "Assumed no provincial political contributions absent contrary input" },
+  },
+  {
+    id: "provincialLabourSponsoredCredit",
+    type: "money",
+    min: "0",
+    description:
+      "Labour-sponsored, venture capital, employee share ownership, stock savings or equivalent provincial investment TAX CREDIT claimed on Form 428, in dollars — Saskatchewan's T2C slip credit (maximum $875), Nova Scotia's Form NSLSV credit (maximum $2,000), BC's employee share ownership and venture capital credits, Manitoba's Form T1256-1 credit, and their equivalents elsewhere. ATTESTED: each rests on a slip or a provincial form that is not modelled here.",
+    default: { value: "0", rationale: "Assumed no labour-sponsored or venture capital credit absent contrary input" },
+  },
+  {
+    id: "provincialForeignTaxCredit",
+    type: "money",
+    min: "0",
+    description:
+      "Provincial or territorial foreign tax credit from Form T2036, in dollars. ATTESTED: T2036 apportions foreign non-business tax between the federal s. 126 credit and the province, and the provincial share depends on the federal credit already claimed, which makes it a form of its own rather than a parameter.",
+    default: { value: "0", rationale: "Assumed no provincial foreign tax credit absent contrary input" },
+  },
+  {
     id: "provincialCaregiverAmount",
     type: "money",
     min: "0",

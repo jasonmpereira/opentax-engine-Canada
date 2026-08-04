@@ -36,7 +36,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, partB } from "./part-b.js";
+import { c, excess, partB , partCCredits } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -373,8 +373,16 @@ export const ontarioRules: Rule[] = [
       kind: "add",
       args: [
         excess(
-          excess(rule("ca.on.tax_after_dividend_credit"), rule("ca.on.tax_reduction")),
-          rule("ca.on.lift_credit"),
+          excess(
+            excess(rule("ca.on.tax_after_dividend_credit"), rule("ca.on.tax_reduction")),
+            rule("ca.on.lift_credit"),
+          ),
+          // Part C credits go INSIDE the health premium, never against it.
+          // The premium is added after every reduction and is not itself
+          // reducible — a filer whose Ontario tax is nil still pays it — so
+          // wrapping the whole sum would let a political contribution credit
+          // erase part of a premium the province still charges.
+          partCCredits({ num: "2463", den: "10000" }),
         ),
         rule("ca.on.health_premium"),
       ],

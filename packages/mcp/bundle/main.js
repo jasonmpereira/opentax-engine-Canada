@@ -44942,6 +44942,41 @@ var facts = [
   },
   // ---- Canada Child Benefit (s. 122.6, 122.61) ----
   {
+    id: "spouseWorkingIncome",
+    type: "money",
+    min: "0",
+    description: "The eligible spouse's WORKING income for the Canada Workers Benefit (ITA s. 122.7(1)) \u2014 their employment and business income, Schedule 6 line 5 column 2 \u2014 in dollars. Distinct from spouseNetIncome, which is line 23600 and includes pensions, investment income and benefits. Both are needed: Schedule 6 line 14 picks the LOWER-earning spouse by comparing WORKING incomes, then exempts the lesser of that person's working income and their net income.",
+    default: { value: "0", rationale: "Assumed no spousal working income absent contrary input" }
+  },
+  {
+    id: "politicalContributionsFederal",
+    type: "money",
+    min: "0",
+    description: "Total contributions to a registered federal political party, a registered association or a candidate in a federal election, in dollars \u2014 T1 line 40900. The credit at line 41000 is computed from it: 75% of the first $400, 50% of the next $350 and 33.33% of the rest, capped at $650.",
+    default: { value: "0", rationale: "Assumed no federal political contributions absent contrary input" }
+  },
+  {
+    id: "provincialPoliticalContributionCredit",
+    type: "money",
+    min: "0",
+    description: "The provincial or territorial political contribution TAX CREDIT from the filer's own Form 428 worksheet, in dollars \u2014 not the contributions themselves. ATTESTED because the tier thresholds and the maximum differ in every jurisdiction: the cap is $500 in BC, New Brunswick, PEI and the Northwest Territories, $650 in Saskatchewan and Yukon, $750 in Nova Scotia and $1,000 in Alberta and Manitoba. A Part C credit against tax, so it is worth its face value rather than the province's credit rate.",
+    default: { value: "0", rationale: "Assumed no provincial political contributions absent contrary input" }
+  },
+  {
+    id: "provincialLabourSponsoredCredit",
+    type: "money",
+    min: "0",
+    description: "Labour-sponsored, venture capital, employee share ownership, stock savings or equivalent provincial investment TAX CREDIT claimed on Form 428, in dollars \u2014 Saskatchewan's T2C slip credit (maximum $875), Nova Scotia's Form NSLSV credit (maximum $2,000), BC's employee share ownership and venture capital credits, Manitoba's Form T1256-1 credit, and their equivalents elsewhere. ATTESTED: each rests on a slip or a provincial form that is not modelled here.",
+    default: { value: "0", rationale: "Assumed no labour-sponsored or venture capital credit absent contrary input" }
+  },
+  {
+    id: "provincialForeignTaxCredit",
+    type: "money",
+    min: "0",
+    description: "Provincial or territorial foreign tax credit from Form T2036, in dollars. ATTESTED: T2036 apportions foreign non-business tax between the federal s. 126 credit and the province, and the provincial share depends on the federal credit already claimed, which makes it a form of its own rather than a parameter.",
+    default: { value: "0", rationale: "Assumed no provincial foreign tax credit absent contrary input" }
+  },
+  {
     id: "provincialCaregiverAmount",
     type: "money",
     min: "0",
@@ -46008,6 +46043,21 @@ var HAS_SPOUSE = {
 };
 var HAS_DEPENDANT = fact4("hasEligibleDependant");
 var HAS_FAMILY = { kind: "or", args: [HAS_SPOUSE, HAS_DEPENDANT] };
+var SECONDARY_EARNER_MAX = "1638600";
+var CWB_ADJUSTED_FAMILY_NET_INCOME = {
+  kind: "max0",
+  arg: {
+    kind: "sub",
+    left: {
+      kind: "add",
+      args: [
+        { kind: "rule", ruleId: "ca.federal.net_income" },
+        { kind: "if", cond: HAS_SPOUSE, then: fact4("spouseNetIncome"), else: { kind: "money", cents: "0" } }
+      ]
+    },
+    right: { kind: "rule", ruleId: "ca.federal.cwb_secondary_earner_exemption" }
+  }
+};
 var excess = (left, right) => ({
   kind: "max0",
   arg: { kind: "sub", left, right }
@@ -46036,7 +46086,7 @@ function schedule6Step(opts) {
 }
 function twoCatFormula(cfg, workingIncome) {
   const maximum = typeof cfg.maximum === "string" ? money2(cfg.maximum) : pick2(HAS_FAMILY, money2(cfg.maximum.family), money2(cfg.maximum.single));
-  const reductionExcess = excess(rule4("ca.federal.net_income"), pick2(HAS_FAMILY, money2(cfg.reductionBase.family), money2(cfg.reductionBase.single)));
+  const reductionExcess = excess(rule4("ca.federal.cwb_adjusted_family_net_income"), pick2(HAS_FAMILY, money2(cfg.reductionBase.family), money2(cfg.reductionBase.single)));
   const reduction = "num" in cfg.reductionRate ? at2(reductionExcess, cfg.reductionRate) : pick2(HAS_FAMILY, at2(reductionExcess, cfg.reductionRate.family), at2(reductionExcess, cfg.reductionRate.single));
   return schedule6Step({
     incomeBase: money2(cfg.incomeBase),
@@ -46154,7 +46204,7 @@ function qcBasicFormula(workingIncome) {
     incomeBase: qcPick(QC_BASIC.incomeBase, money2),
     rate: rateTerm,
     maximum: qcPick(QC_BASIC.maximum, money2),
-    reduction: at2(excess(rule4("ca.federal.net_income"), qcPick(QC_BASIC.reductionBase, money2)), QC_BASIC.reductionRate)
+    reduction: at2(excess(rule4("ca.federal.cwb_adjusted_family_net_income"), qcPick(QC_BASIC.reductionBase, money2)), QC_BASIC.reductionRate)
   });
 }
 function qcDisabilityFormula(workingIncome) {
@@ -46164,7 +46214,7 @@ function qcDisabilityFormula(workingIncome) {
     // Line 32: 20% with an eligible spouse, 40% without.
     rate: pick2(HAS_SPOUSE, at2(gained, QC_DISABILITY.rateWithSpouse), at2(gained, QC_DISABILITY.rateWithoutSpouse)),
     maximum: money2(QC_DISABILITY.maximum),
-    reduction: at2(excess(rule4("ca.federal.net_income"), qcPick(QC_DISABILITY.reductionBase, money2)), QC_DISABILITY.reductionRate)
+    reduction: at2(excess(rule4("ca.federal.cwb_adjusted_family_net_income"), qcPick(QC_DISABILITY.reductionBase, money2)), QC_DISABILITY.reductionRate)
   });
 }
 var WORKING_INCOME = rule4("ca.federal.cwb_working_income");
@@ -46198,6 +46248,68 @@ var byProvince = (step) => ({
   else: rule4(`ca.federal.cwb_${step}_standard`)
 });
 var cwbRules = [
+  {
+    id: "ca.federal.cwb_secondary_earner_exemption",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Secondary earner exemption (Schedule 6 line 14)",
+    citation: {
+      ...CITE2,
+      section: "s. 122.7(1)",
+      excerpt: "Secondary earner exemption: If your working income (line 5) is less than your eligible spouse's working income, enter whichever is less from column 1: amount from line 5 or line 12. If your working income (line 5) is equal to or more than your eligible spouse's working income, enter whichever is less from column 2: amount from line 5 or line 12. (maximum $16,386) [CRA Schedule 6, line 14]"
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    // Takes the LOWER EARNER, chosen by comparing WORKING incomes, and exempts
+    // the lesser of that person's working income and their own adjusted net
+    // income — so a spouse with $20,000 of working income but only $12,000 of
+    // net income after deductions exempts $12,000, not $20,000.
+    //
+    // Nil without an eligible spouse: the form says "if you had an eligible
+    // spouse, continue at line 14; if not, continue at line 15".
+    //
+    // $16,386 is the same in every jurisdiction, including the three whose
+    // other amounts are set by federal-provincial agreement rather than
+    // legislation.
+    formula: {
+      kind: "if",
+      cond: HAS_SPOUSE,
+      then: {
+        kind: "min",
+        args: [
+          money2(SECONDARY_EARNER_MAX),
+          {
+            kind: "if",
+            cond: {
+              kind: "cmp",
+              op: "lt",
+              left: rule4("ca.federal.cwb_working_income"),
+              right: fact4("spouseWorkingIncome")
+            },
+            then: { kind: "min", args: [rule4("ca.federal.cwb_working_income"), rule4("ca.federal.net_income")] },
+            else: { kind: "min", args: [fact4("spouseWorkingIncome"), fact4("spouseNetIncome")] }
+          }
+        ]
+      },
+      else: money2("0")
+    }
+  },
+  {
+    id: "ca.federal.cwb_adjusted_family_net_income",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Adjusted family net income for the CWB (Schedule 6 line 15)",
+    citation: {
+      ...CITE2,
+      section: "s. 122.7(1)",
+      excerpt: "Add the amounts from line 12 in columns 1 and 2. If you had an eligible spouse, continue at line 14; if not, continue at line 15. \u2026 Adjusted family net income: Line 13 minus line 14 [CRA Schedule 6, lines 13 to 15]"
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    formula: CWB_ADJUSTED_FAMILY_NET_INCOME
+  },
   {
     id: "ca.federal.cwb_working_income",
     version: 1,
@@ -46867,6 +46979,38 @@ var dependantCreditRules = [
       cond: hasSpouse,
       then: fact6("amountsTransferredFromSpouse"),
       else: money4("0")
+    }
+  }
+];
+var politicalContributionRules = [
+  {
+    id: "ca.federal.political_contribution_credit",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Federal political contribution tax credit (line 41000)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 127(3); CRA Federal Worksheet (5000-D1, 2025) line 41000",
+      section: "s. 127(3)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-127.html",
+      excerpt: "Line 41000. Line 2. Line 40900 is $400 or less [rate] 75% \u2026 Line 40900 is more than $400 but not more than $750 [base] $400 [rate] 50% [plus] $300 \u2026 Line 40900 is more than $750 [base] $750 [rate] 33.33% [plus] $475 [CRA Federal Worksheet]"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    formula: {
+      kind: "min",
+      args: [
+        money4(c3(650)),
+        {
+          kind: "brackets",
+          base: fact6("politicalContributionsFederal"),
+          accumulate: "exact",
+          table: [
+            { threshold: "0", rate: { num: "75", den: "100" } },
+            { threshold: c3(400), rate: { num: "50", den: "100" } },
+            { threshold: c3(750), rate: { num: "3333", den: "10000" } }
+          ]
+        }
+      ]
     }
   }
 ];
@@ -48011,7 +48155,17 @@ var netTaxRules = [
           arg: {
             kind: "sub",
             left: rule13("ca.federal.basic_federal_tax"),
-            right: rule13("ca.federal.foreign_tax_credit")
+            right: {
+              kind: "add",
+              args: [
+                rule13("ca.federal.foreign_tax_credit"),
+                // Line 41000, one of the line 41600 credits CRA subtracts
+                // between line 40600 and line 41700. A Part C credit against
+                // tax, so it is worth its face value rather than the
+                // appropriate percentage of an amount.
+                rule13("ca.federal.political_contribution_credit")
+              ]
+            }
           }
         },
         // s. 127.5 replaces the ordinary computation when the minimum amount
@@ -48185,6 +48339,22 @@ function lowIncomeReduction(opts) {
     ]
   };
 }
+function partCCredits(minimumTaxCarryoverRate) {
+  return {
+    kind: "add",
+    args: [
+      {
+        kind: "mulRate",
+        base: rule14("ca.federal.minimum_tax_carryover"),
+        rate: minimumTaxCarryoverRate,
+        round: "half-up"
+      },
+      fact14("provincialPoliticalContributionCredit"),
+      fact14("provincialLabourSponsoredCredit"),
+      fact14("provincialForeignTaxCredit")
+    ]
+  };
+}
 
 // ../corpus-ca-federal/dist/rules/provincial/alberta.js
 var AB_PART_B_AMOUNTS = {
@@ -48302,7 +48472,11 @@ var albertaRules = [
       args: [
         rule15("ca.ab.non_refundable_credits"),
         { kind: "mulRate", base: rule15("ca.federal.taxable_eligible_dividends"), rate: { num: "812", den: "10000" }, round: "half-up" },
-        { kind: "mulRate", base: rule15("ca.federal.taxable_non_eligible_dividends"), rate: { num: "218", den: "10000" }, round: "half-up" }
+        { kind: "mulRate", base: rule15("ca.federal.taxable_non_eligible_dividends"), rate: { num: "218", den: "10000" }, round: "half-up" },
+        // Part C: the minimum tax carryover at this jurisdiction's own
+        // percentage of federal line 40427, plus the attested political,
+        // labour-sponsored and provincial foreign tax credits.
+        partCCredits({ num: "35", den: "100" })
       ]
     }), rule15("ca.ab.supplemental_tax_credit"))
   }
@@ -48442,7 +48616,11 @@ var britishColumbiaRules = [
     // employee share ownership and venture capital credits, the farmers' food
     // donation credit, the provincial foreign tax credit, and the BC minimum
     // tax carryover.
-    formula: excess3(rule16("ca.bc.tax_before_reduction"), rule16("ca.bc.tax_reduction"))
+    formula: excess3(
+      excess3(rule16("ca.bc.tax_before_reduction"), rule16("ca.bc.tax_reduction")),
+      // Part C credits, subtracted after the reduction as the form does.
+      partCCredits({ num: "349", den: "1000" })
+    )
   }
 ];
 
@@ -48530,7 +48708,11 @@ var saskatchewanRules = [
       args: [
         rule17("ca.sk.non_refundable_credits"),
         { kind: "mulRate", base: rule17("ca.federal.taxable_eligible_dividends"), rate: { num: "11", den: "100" }, round: "half-up" },
-        { kind: "mulRate", base: rule17("ca.federal.taxable_non_eligible_dividends"), rate: { num: "2519", den: "100000" }, round: "half-up" }
+        { kind: "mulRate", base: rule17("ca.federal.taxable_non_eligible_dividends"), rate: { num: "2519", den: "100000" }, round: "half-up" },
+        // Part C: the minimum tax carryover at this jurisdiction's own
+        // percentage of federal line 40427, plus the attested political,
+        // labour-sponsored and provincial foreign tax credits.
+        partCCredits({ num: "50", den: "100" })
       ]
     })
   }
@@ -48720,7 +48902,11 @@ var manitobaRules = [
       args: [
         rule18("ca.mb.non_refundable_credits"),
         { kind: "mulRate", base: rule18("ca.federal.taxable_eligible_dividends"), rate: { num: "8", den: "100" }, round: "half-up" },
-        { kind: "mulRate", base: rule18("ca.federal.taxable_non_eligible_dividends"), rate: { num: "7835", den: "1000000" }, round: "half-up" }
+        { kind: "mulRate", base: rule18("ca.federal.taxable_non_eligible_dividends"), rate: { num: "7835", den: "1000000" }, round: "half-up" },
+        // Part C: the minimum tax carryover at this jurisdiction's own
+        // percentage of federal line 40427, plus the attested political,
+        // labour-sponsored and provincial foreign tax credits.
+        partCCredits({ num: "50", den: "100" })
       ]
     })
   }
@@ -48838,7 +49024,11 @@ var newBrunswickRules = [
     // Not modelled: the political contribution credit, the labour-sponsored
     // venture capital and small business investor credits, the provincial
     // foreign tax credit, and the 57% minimum tax carryover.
-    formula: excess3(rule19("ca.nb.tax_before_reduction"), rule19("ca.nb.low_income_tax_reduction"))
+    formula: excess3(
+      excess3(rule19("ca.nb.tax_before_reduction"), rule19("ca.nb.low_income_tax_reduction")),
+      // Part C credits, subtracted after the reduction as the form does.
+      partCCredits({ num: "57", den: "100" })
+    )
   }
 ];
 
@@ -48956,7 +49146,11 @@ var novaScotiaRules = [
     // food bank tax credit for farmers, the labour-sponsored venture capital
     // credit (maximum $2,000), the provincial foreign tax credit, and the
     // 57.5% minimum tax carryover.
-    formula: excess3(rule20("ca.ns.tax_before_reduction"), rule20("ca.ns.low_income_tax_reduction"))
+    formula: excess3(
+      excess3(rule20("ca.ns.tax_before_reduction"), rule20("ca.ns.low_income_tax_reduction")),
+      // Part C credits, subtracted after the reduction as the form does.
+      partCCredits({ num: "575", den: "1000" })
+    )
   }
 ];
 
@@ -49038,7 +49232,11 @@ var territoryRules = [
       args: [
         rule21("ca.nt.non_refundable_credits"),
         { kind: "mulRate", base: rule21("ca.federal.taxable_eligible_dividends"), rate: { num: "115", den: "1000" }, round: "half-up" },
-        { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "6", den: "100" }, round: "half-up" }
+        { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "6", den: "100" }, round: "half-up" },
+        // Part C: the minimum tax carryover at this jurisdiction's own
+        // percentage of federal line 40427, plus the attested political,
+        // labour-sponsored and provincial foreign tax credits.
+        partCCredits({ num: "45", den: "100" })
       ]
     })
   },
@@ -49107,7 +49305,11 @@ var territoryRules = [
       args: [
         rule21("ca.nu.non_refundable_credits"),
         { kind: "mulRate", base: rule21("ca.federal.taxable_eligible_dividends"), rate: { num: "551", den: "10000" }, round: "half-up" },
-        { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "261", den: "10000" }, round: "half-up" }
+        { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "261", den: "10000" }, round: "half-up" },
+        // Part C: the minimum tax carryover at this jurisdiction's own
+        // percentage of federal line 40427, plus the attested political,
+        // labour-sponsored and provincial foreign tax credits.
+        partCCredits({ num: "45", den: "100" })
       ]
     }), {
       kind: "if",
@@ -49241,7 +49443,11 @@ var territoryRules = [
       args: [
         rule21("ca.yt.non_refundable_credits"),
         { kind: "mulRate", base: rule21("ca.federal.taxable_eligible_dividends"), rate: { num: "1202", den: "10000" }, round: "half-up" },
-        { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "67", den: "10000" }, round: "half-up" }
+        { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "67", den: "10000" }, round: "half-up" },
+        // Part C: the minimum tax carryover at this jurisdiction's own
+        // percentage of federal line 40427, plus the attested political,
+        // labour-sponsored and provincial foreign tax credits.
+        partCCredits({ num: "4414", den: "10000" })
       ]
     })
   }
@@ -49367,7 +49573,11 @@ var atlanticRules = [
     output: { type: "money" },
     // Not modelled: the political contribution credit, the provincial foreign
     // tax credit and the 57.5% minimum tax carryover.
-    formula: excess3(rule22("ca.pe.tax_before_reduction"), rule22("ca.pe.low_income_tax_reduction"))
+    formula: excess3(
+      excess3(rule22("ca.pe.tax_before_reduction"), rule22("ca.pe.low_income_tax_reduction")),
+      // Part C credits, subtracted after the reduction as the form does.
+      partCCredits({ num: "575", den: "1000" })
+    )
   },
   // ── Newfoundland and Labrador ────────────────────────────────────────────
   {
@@ -49494,7 +49704,11 @@ var atlanticRules = [
     // Not modelled: the political contribution credit, the direct equity and
     // resort property investment credits, the venture capital credit, the
     // provincial foreign tax credit and the 60% minimum tax carryover.
-    formula: excess3(rule22("ca.nl.tax_before_reduction"), rule22("ca.nl.low_income_tax_reduction"))
+    formula: excess3(
+      excess3(rule22("ca.nl.tax_before_reduction"), rule22("ca.nl.low_income_tax_reduction")),
+      // Part C credits, subtracted after the reduction as the form does.
+      partCCredits({ num: "60", den: "100" })
+    )
   }
 ];
 
@@ -49861,7 +50075,15 @@ var ontarioRules = [
     formula: {
       kind: "add",
       args: [
-        excess3(excess3(rule24("ca.on.tax_after_dividend_credit"), rule24("ca.on.tax_reduction")), rule24("ca.on.lift_credit")),
+        excess3(
+          excess3(excess3(rule24("ca.on.tax_after_dividend_credit"), rule24("ca.on.tax_reduction")), rule24("ca.on.lift_credit")),
+          // Part C credits go INSIDE the health premium, never against it.
+          // The premium is added after every reduction and is not itself
+          // reducible — a filer whose Ontario tax is nil still pays it — so
+          // wrapping the whole sum would let a political contribution credit
+          // erase part of a premium the province still charges.
+          partCCredits({ num: "2463", den: "10000" })
+        ),
         rule24("ca.on.health_premium")
       ]
     }
@@ -51105,6 +51327,7 @@ var rules = [
   ...taxableIncomeRules,
   ...taxBracketRules,
   ...dependantCreditRules,
+  ...politicalContributionRules,
   ...nonRefundableCreditRules,
   ...donationRules,
   ...dividendTaxCreditRules,
@@ -51231,6 +51454,38 @@ var FACT_FLAGS = [
     option: "--spouse-working-income <dollars>",
     key: "spouseWorkingIncome",
     help: "eligible spouse's employment and business income for the CWB (Schedule 6 line 5)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "politicalContributionsFederal",
+    option: "--federal-political-contributions <dollars>",
+    key: "federalPoliticalContributions",
+    help: "federal political contributions, T1 line 40900 (credit capped at $650)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "provincialPoliticalContributionCredit",
+    option: "--prov-political-credit <dollars>",
+    key: "provPoliticalCredit",
+    help: "provincial political contribution TAX CREDIT from Form 428 (attested)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "provincialLabourSponsoredCredit",
+    option: "--prov-labour-sponsored-credit <dollars>",
+    key: "provLabourSponsoredCredit",
+    help: "provincial labour-sponsored / venture capital tax credit (attested)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "provincialForeignTaxCredit",
+    option: "--prov-foreign-tax-credit <dollars>",
+    key: "provForeignTaxCredit",
+    help: "provincial foreign tax credit from Form T2036 (attested)",
     boolean: false,
     group: G_FAMILY
   },

@@ -20,7 +20,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, partB } from "./part-b.js";
+import { c, excess, partB , partCCredits } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -108,6 +108,10 @@ export const saskatchewanRules: Rule[] = [
         rule("ca.sk.non_refundable_credits"),
         { kind: "mulRate", base: rule("ca.federal.taxable_eligible_dividends"), rate: { num: "11", den: "100" }, round: "half-up" },
         { kind: "mulRate", base: rule("ca.federal.taxable_non_eligible_dividends"), rate: { num: "2519", den: "100000" }, round: "half-up" },
+        // Part C: the minimum tax carryover at this jurisdiction's own
+        // percentage of federal line 40427, plus the attested political,
+        // labour-sponsored and provincial foreign tax credits.
+        partCCredits({ num: "50", den: "100" }),
       ],
     }),
   },

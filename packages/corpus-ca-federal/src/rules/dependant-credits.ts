@@ -389,3 +389,55 @@ export const dependantCreditRules: Rule[] = [
     },
   },
 ];
+
+/**
+ * The federal political contribution tax credit — T1 lines 40900 and 41000.
+ *
+ * A Part C credit against tax, so unlike everything above it is worth its face
+ * value rather than the appropriate percentage of an amount.
+ *
+ * THE TIER TABLE SELF-VALIDATES. CRA's Federal Worksheet states each tier
+ * twice over — as a rate AND as a running total: 75% from nil, then $300 plus
+ * 50% above $400, then $475 plus 33.33% above $750. Those cumulative figures
+ * are exactly what `brackets` with accumulate "exact" produces, which is the
+ * same check the provincial rate tables get: 75% x $400 = $300, and
+ * $300 + 50% x $350 = $475.
+ *
+ * The rate is 33.33%, not one third. CRA prints two decimal places and the
+ * difference is real — at the $1,275 of contributions that reaches the cap,
+ * a true third gives $650.00 and 33.33% gives $649.98. The $650 maximum
+ * settles it either way, which is presumably why CRA can round the rate.
+ */
+export const politicalContributionRules: Rule[] = [
+  {
+    id: "ca.federal.political_contribution_credit",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Federal political contribution tax credit (line 41000)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 127(3); CRA Federal Worksheet (5000-D1, 2025) line 41000",
+      section: "s. 127(3)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-127.html",
+      excerpt:
+        "Line 41000. Line 2. Line 40900 is $400 or less [rate] 75% … Line 40900 is more than $400 but not more than $750 [base] $400 [rate] 50% [plus] $300 … Line 40900 is more than $750 [base] $750 [rate] 33.33% [plus] $475 [CRA Federal Worksheet]",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    formula: {
+      kind: "min",
+      args: [
+        money(c(650)),
+        {
+          kind: "brackets",
+          base: fact("politicalContributionsFederal"),
+          accumulate: "exact",
+          table: [
+            { threshold: "0", rate: { num: "75", den: "100" } },
+            { threshold: c(400), rate: { num: "50", den: "100" } },
+            { threshold: c(750), rate: { num: "3333", den: "10000" } },
+          ],
+        },
+      ],
+    },
+  },
+];

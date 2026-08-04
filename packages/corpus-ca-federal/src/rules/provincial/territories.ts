@@ -22,7 +22,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, hasSpouse, partB } from "./part-b.js";
+import { c, excess, hasSpouse, partB, partCCredits } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -104,6 +104,10 @@ export const territoryRules: Rule[] = [
         rule("ca.nt.non_refundable_credits"),
         { kind: "mulRate", base: rule("ca.federal.taxable_eligible_dividends"), rate: { num: "115", den: "1000" }, round: "half-up" },
         { kind: "mulRate", base: rule("ca.federal.taxable_non_eligible_dividends"), rate: { num: "6", den: "100" }, round: "half-up" },
+        // Part C: the minimum tax carryover at this jurisdiction's own
+        // percentage of federal line 40427, plus the attested political,
+        // labour-sponsored and provincial foreign tax credits.
+        partCCredits({ num: "45", den: "100" }),
       ],
     }),
   },
@@ -175,6 +179,10 @@ export const territoryRules: Rule[] = [
           rule("ca.nu.non_refundable_credits"),
           { kind: "mulRate", base: rule("ca.federal.taxable_eligible_dividends"), rate: { num: "551", den: "10000" }, round: "half-up" },
           { kind: "mulRate", base: rule("ca.federal.taxable_non_eligible_dividends"), rate: { num: "261", den: "10000" }, round: "half-up" },
+          // Part C: the minimum tax carryover at this jurisdiction's own
+          // percentage of federal line 40427, plus the attested political,
+          // labour-sponsored and provincial foreign tax credits.
+          partCCredits({ num: "45", den: "100" }),
         ],
       }),
       {
@@ -304,14 +312,21 @@ export const territoryRules: Rule[] = [
     // which can be substantial for a resident of a self-governing First
     // Nation's settlement land; the political contribution credit; the
     // small business investment and research credits; the children's fitness
-    // and arts credits; the provincial foreign tax credit; and the 43.9%
-    // minimum tax carryover.
+    // and arts credits. The provincial foreign tax credit, the political
+    // contribution credit and the minimum tax carryover ARE now modelled —
+    // the carryover at 44.14%, which is Yukon's line 40427 percentage. The
+    // 43.9% that appears elsewhere on the form is the T691 additional tax for
+    // minimum tax purposes, a different line.
     formula: excess(rule("ca.yt.tax_on_taxable_income"), {
       kind: "add",
       args: [
         rule("ca.yt.non_refundable_credits"),
         { kind: "mulRate", base: rule("ca.federal.taxable_eligible_dividends"), rate: { num: "1202", den: "10000" }, round: "half-up" },
         { kind: "mulRate", base: rule("ca.federal.taxable_non_eligible_dividends"), rate: { num: "67", den: "10000" }, round: "half-up" },
+        // Part C: the minimum tax carryover at this jurisdiction's own
+        // percentage of federal line 40427, plus the attested political,
+        // labour-sponsored and provincial foreign tax credits.
+        partCCredits({ num: "4414", den: "10000" }),
       ],
     }),
   },

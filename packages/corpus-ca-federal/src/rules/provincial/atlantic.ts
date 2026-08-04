@@ -23,7 +23,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { adjustedFamilyIncome, c, excess, hasSpouse, lowIncomeReduction, partB } from "./part-b.js";
+import { adjustedFamilyIncome, c, excess, hasSpouse, lowIncomeReduction, partB, partCCredits } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -141,7 +141,11 @@ export const atlanticRules: Rule[] = [
     output: { type: "money" },
     // Not modelled: the political contribution credit, the provincial foreign
     // tax credit and the 57.5% minimum tax carryover.
-    formula: excess(rule("ca.pe.tax_before_reduction"), rule("ca.pe.low_income_tax_reduction")),
+    formula: excess(
+      excess(rule("ca.pe.tax_before_reduction"), rule("ca.pe.low_income_tax_reduction")),
+      // Part C credits, subtracted after the reduction as the form does.
+      partCCredits({ num: "575", den: "1000" }),
+    ),
   },
 
   // ── Newfoundland and Labrador ────────────────────────────────────────────
@@ -272,6 +276,10 @@ export const atlanticRules: Rule[] = [
     // Not modelled: the political contribution credit, the direct equity and
     // resort property investment credits, the venture capital credit, the
     // provincial foreign tax credit and the 60% minimum tax carryover.
-    formula: excess(rule("ca.nl.tax_before_reduction"), rule("ca.nl.low_income_tax_reduction")),
+    formula: excess(
+      excess(rule("ca.nl.tax_before_reduction"), rule("ca.nl.low_income_tax_reduction")),
+      // Part C credits, subtracted after the reduction as the form does.
+      partCCredits({ num: "60", den: "100" }),
+    ),
   },
 ];

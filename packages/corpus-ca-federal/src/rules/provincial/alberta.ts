@@ -24,7 +24,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, partB, partBAmountsTotal } from "./part-b.js";
+import { c, excess, partB, partBAmountsTotal , partCCredits } from "./part-b.js";
 
 const AB_PART_B_AMOUNTS = {
   basicPersonal: 22323,
@@ -149,6 +149,10 @@ export const albertaRules: Rule[] = [
           rule("ca.ab.non_refundable_credits"),
           { kind: "mulRate", base: rule("ca.federal.taxable_eligible_dividends"), rate: { num: "812", den: "10000" }, round: "half-up" },
           { kind: "mulRate", base: rule("ca.federal.taxable_non_eligible_dividends"), rate: { num: "218", den: "10000" }, round: "half-up" },
+          // Part C: the minimum tax carryover at this jurisdiction's own
+          // percentage of federal line 40427, plus the attested political,
+          // labour-sponsored and provincial foreign tax credits.
+          partCCredits({ num: "35", den: "100" }),
         ],
       }),
       rule("ca.ab.supplemental_tax_credit"),

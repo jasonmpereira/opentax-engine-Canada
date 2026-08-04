@@ -18,7 +18,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, partB } from "./part-b.js";
+import { c, excess, partB , partCCredits } from "./part-b.js";
 
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 
@@ -159,6 +159,10 @@ export const britishColumbiaRules: Rule[] = [
     // employee share ownership and venture capital credits, the farmers' food
     // donation credit, the provincial foreign tax credit, and the BC minimum
     // tax carryover.
-    formula: excess(rule("ca.bc.tax_before_reduction"), rule("ca.bc.tax_reduction")),
+    formula: excess(
+      excess(rule("ca.bc.tax_before_reduction"), rule("ca.bc.tax_reduction")),
+      // Part C credits, subtracted after the reduction as the form does.
+      partCCredits({ num: "349", den: "1000" }),
+    ),
   },
 ];

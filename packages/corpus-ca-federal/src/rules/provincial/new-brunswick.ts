@@ -16,7 +16,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, hasSpouse, lowIncomeReduction, partB } from "./part-b.js";
+import { c, excess, hasSpouse, lowIncomeReduction, partB , partCCredits } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -131,6 +131,10 @@ export const newBrunswickRules: Rule[] = [
     // Not modelled: the political contribution credit, the labour-sponsored
     // venture capital and small business investor credits, the provincial
     // foreign tax credit, and the 57% minimum tax carryover.
-    formula: excess(rule("ca.nb.tax_before_reduction"), rule("ca.nb.low_income_tax_reduction")),
+    formula: excess(
+      excess(rule("ca.nb.tax_before_reduction"), rule("ca.nb.low_income_tax_reduction")),
+      // Part C credits, subtracted after the reduction as the form does.
+      partCCredits({ num: "57", den: "100" }),
+    ),
   },
 ];

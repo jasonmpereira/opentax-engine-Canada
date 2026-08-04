@@ -96,7 +96,17 @@ export const netTaxRules: Rule[] = [
           arg: {
             kind: "sub",
             left: rule("ca.federal.basic_federal_tax"),
-            right: rule("ca.federal.foreign_tax_credit"),
+            right: {
+              kind: "add",
+              args: [
+                rule("ca.federal.foreign_tax_credit"),
+                // Line 41000, one of the line 41600 credits CRA subtracts
+                // between line 40600 and line 41700. A Part C credit against
+                // tax, so it is worth its face value rather than the
+                // appropriate percentage of an amount.
+                rule("ca.federal.political_contribution_credit"),
+              ],
+            },
           },
         },
         // s. 127.5 replaces the ordinary computation when the minimum amount

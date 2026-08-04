@@ -260,3 +260,43 @@ export function lowIncomeReduction(opts: {
     ],
   };
 }
+
+/**
+ * The Part C credits every Form 428 applies AFTER the Part B credit total —
+ * against tax itself, so each is worth its face value rather than the
+ * province's credit rate.
+ *
+ * THE MINIMUM TAX CARRYOVER IS THE ONLY ONE THAT CAN BE COMPUTED. Every
+ * jurisdiction takes a stated percentage of the SAME federal figure, T1 line
+ * 40427, and the percentages are all over the place: Ontario 24.63%, BC 34.9%,
+ * Alberta 35%, Yukon 44.14%, NT and Nunavut 45%, Saskatchewan and Manitoba
+ * 50%, New Brunswick 57%, Nova Scotia and PEI 57.5%, Newfoundland 60%. They
+ * are read from each form, never inferred from the province's tax rates.
+ *
+ * The other three are ATTESTED. The political contribution credit has
+ * different tier thresholds AND a different maximum in every jurisdiction
+ * ($500 to $1,000); the labour-sponsored and venture capital credits each rest
+ * on a slip or a provincial form; and the provincial foreign tax credit comes
+ * from Form T2036, whose apportionment depends on the federal s. 126 credit
+ * already claimed.
+ *
+ * Subtracting the total once and flooring once is equivalent to the form's
+ * sequence of floored subtractions, because max0(max0(x − a) − b) is
+ * max0(x − a − b) whenever a and b are non-negative — which they are.
+ */
+export function partCCredits(minimumTaxCarryoverRate: RateLit): Expr {
+  return {
+    kind: "add",
+    args: [
+      {
+        kind: "mulRate",
+        base: rule("ca.federal.minimum_tax_carryover"),
+        rate: minimumTaxCarryoverRate,
+        round: "half-up",
+      },
+      fact("provincialPoliticalContributionCredit"),
+      fact("provincialLabourSponsoredCredit"),
+      fact("provincialForeignTaxCredit"),
+    ],
+  };
+}
