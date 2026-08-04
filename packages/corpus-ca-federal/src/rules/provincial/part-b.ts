@@ -214,14 +214,17 @@ export function partB(a: PartBAmounts): Expr {
  * measure their reductions on this rather than on line 23600 alone, which is
  * why a single filer and a one-earner couple on the same income get different
  * answers. The forms then subtract the universal child care benefit and
- * registered disability savings plan income; neither is modelled or
- * expressible in this corpus, so they are omitted, which can only OVERSTATE
- * the adjusted income and therefore UNDERSTATE the reduction.
+ * registered disability savings plan income. BOTH ARE NOW MODELLED, as of
+ * 2026-08-03 — `ca.federal.adjusted_income` applies the s. 122.6 exclusions,
+ * so a filer with either gets the reduction the form gives them. This helper
+ * previously read line 23600 directly and carried a note claiming the omission
+ * could only understate the reduction; that was wrong in both directions,
+ * because neither amount was representable as income at all.
  */
 export const adjustedFamilyIncome: Expr = {
   kind: "add",
   args: [
-    rule("ca.federal.net_income"),
+    rule("ca.federal.adjusted_income"),
     { kind: "if", cond: hasSpouse, then: fact("spouseNetIncome"), else: money("0") },
   ],
 };

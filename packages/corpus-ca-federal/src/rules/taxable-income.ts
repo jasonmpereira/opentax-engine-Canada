@@ -151,3 +151,54 @@ export const taxableIncomeRules: Rule[] = [
     },
   },
 ];
+
+/**
+ * "Adjusted income" as ITA s. 122.6 defines it — net income with the amounts
+ * that definition strips out removed again.
+ *
+ * This is the base for EVERY income-tested benefit in the corpus: the Canada
+ * Child Benefit (s. 122.6), the GST/HST credit (s. 122.5(1) adopts the same
+ * definition), the Canada Workers Benefit (s. 122.7(1)'s "adjusted net
+ * income") and the provincial low-income tax reductions, all of which used
+ * line 23600 directly before 2026-08-03.
+ *
+ * Of the items s. 122.6 excludes, TWO are now modelled: the universal child
+ * care benefit under s. 56(6) and RDSP income under para. 56(1)(q.1). Both are
+ * taxable and enter total income, and both come back out here — so they raise
+ * tax without reducing a benefit, which is exactly what the Act intends and
+ * the opposite of what a single "net income" figure would do.
+ *
+ * STILL NOT MODELLED, and unchanged: the s. 79 surrender gains, the
+ * ss. 40(3.21) gain, and the paras. 20(1)(ww) / 60(y) / 60(z) deductions.
+ * None is expressible in this fact catalogue.
+ */
+export const adjustedIncomeRules: Rule[] = [
+  {
+    id: "ca.federal.adjusted_income",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Adjusted income (s. 122.6)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.6",
+      section: "s. 122.6 “adjusted income”",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.6.html",
+      excerpt:
+        "adjusted income, of an individual for a taxation year, means the total of all amounts each of which would be the income for the year of the individual or of the person who was the individual's cohabiting spouse or common-law partner at the end of the year if in computing that income no amount were (a) included (i) under paragraph 56(1)(q.1) or subsection 56(6), (ii) in respect of any gain from a disposition of property to which section 79 applies, or (iii) in respect of a gain described in subsection 40(3.21), or (b) deductible under paragraph 20(1)(ww) or 60(y) or (z)",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // The INDIVIDUAL's limb only. s. 122.6 totals the individual and their
+    // cohabiting partner, but each benefit picks its own partner test — the
+    // CCB at the beginning of the benefit month, the GST credit up to sixteen
+    // months later, the CWB by "eligible spouse" — so the family aggregation
+    // stays in each benefit's own rule and this supplies the per-person base.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: rule("ca.federal.net_income"),
+        right: { kind: "add", args: [{ kind: "fact", factId: "uccbIncome" }, { kind: "fact", factId: "rdspIncome" }] },
+      },
+    },
+  },
+];

@@ -144,6 +144,13 @@ export const incomeRules: Rule[] = [
         // s. 56(1)(a.2): the transferee INCLUDES the elected split-pension
         // amount the pensioner deducts under s. 60(c).
         rule("ca.federal.split_pension_inclusion"),
+        // Lines 11700 and 12500. Both are TAXABLE and belong in total income,
+        // and both are stripped out again by the s. 122.6 "adjusted income"
+        // definition — see ca.federal.adjusted_income. So they raise tax
+        // without reducing the CCB, the GST/HST credit, the CWB or the
+        // provincial low-income reductions.
+        fact("uccbIncome"),
+        fact("rdspIncome"),
       ],
     },
   },

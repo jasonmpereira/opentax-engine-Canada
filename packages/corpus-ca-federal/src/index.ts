@@ -82,7 +82,7 @@ import { refundableCreditRules } from "./rules/refundable-credits.js";
 import { socialBenefitsRepaymentRules } from "./rules/social-benefits-repayment.js";
 import { taxBracketRules } from "./rules/tax-brackets.js";
 import { topupCreditRules } from "./rules/topup-credit.js";
-import { taxableIncomeRules } from "./rules/taxable-income.js";
+import { adjustedIncomeRules, taxableIncomeRules } from "./rules/taxable-income.js";
 
 /**
  * Phase 2 rule files (docs/CANADA-CONVERSION.md), in dependency order.
@@ -176,6 +176,7 @@ export const rules: Rule[] = [
   ...capitalGainsRules,
   ...deductionRules,
   ...taxableIncomeRules,
+  ...adjustedIncomeRules,
   ...taxBracketRules,
   ...dependantCreditRules,
   ...politicalContributionRules,

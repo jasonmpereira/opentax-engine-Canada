@@ -635,6 +635,22 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no spousal working income absent contrary input" },
   },
   {
+    id: "uccbIncome",
+    type: "money",
+    min: "0",
+    description:
+      "Universal child care benefit included in income under ITA s. 56(6), T1 line 11700, in dollars. TAXABLE, so it enters total income — but s. 122.6 'adjusted income' excludes it, which means it raises tax while NOT reducing the Canada Child Benefit, the GST/HST credit, the Canada Workers Benefit or the provincial low-income reductions. The UCCB was replaced by the CCB in 2016, so a 2025 amount here would be arrears or a reassessment.",
+    default: { value: "0", rationale: "Assumed no universal child care benefit absent contrary input" },
+  },
+  {
+    id: "rdspIncome",
+    type: "money",
+    min: "0",
+    description:
+      "Registered disability savings plan income included under ITA para. 56(1)(q.1), T1 line 12500, in dollars. Taxable, and excluded from s. 122.6 'adjusted income' on the same footing as the UCCB — so it raises tax without reducing the income-tested benefits.",
+    default: { value: "0", rationale: "Assumed no RDSP income absent contrary input" },
+  },
+  {
     id: "politicalContributionsFederal",
     type: "money",
     min: "0",

@@ -145,6 +145,22 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   {
+    factId: "uccbIncome",
+    option: "--uccb <dollars>",
+    key: "uccb",
+    help: "universal child care benefit, T1 line 11700 (taxable, but excluded from adjusted income)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
+    factId: "rdspIncome",
+    option: "--rdsp-income <dollars>",
+    key: "rdspIncome",
+    help: "RDSP income, T1 line 12500 (taxable, but excluded from adjusted income)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
     factId: "politicalContributionsFederal",
     option: "--federal-political-contributions <dollars>",
     key: "federalPoliticalContributions",

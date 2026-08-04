@@ -122,7 +122,7 @@ export const ccbRules: Rule[] = [
     formula: {
       kind: "add",
       args: [
-        rule("ca.federal.net_income"),
+        rule("ca.federal.adjusted_income"),
         {
           kind: "if",
           cond: {

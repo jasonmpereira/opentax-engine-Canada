@@ -159,7 +159,7 @@ const CWB_ADJUSTED_FAMILY_NET_INCOME: Expr = {
     left: {
       kind: "add",
       args: [
-        { kind: "rule", ruleId: "ca.federal.net_income" },
+        { kind: "rule", ruleId: "ca.federal.adjusted_income" },
         { kind: "if", cond: HAS_SPOUSE, then: fact("spouseNetIncome"), else: { kind: "money", cents: "0" } },
       ],
     },
@@ -512,7 +512,7 @@ export const cwbRules: Rule[] = [
               left: rule("ca.federal.cwb_working_income"),
               right: fact("spouseWorkingIncome"),
             },
-            then: { kind: "min", args: [rule("ca.federal.cwb_working_income"), rule("ca.federal.net_income")] },
+            then: { kind: "min", args: [rule("ca.federal.cwb_working_income"), rule("ca.federal.adjusted_income")] },
             else: { kind: "min", args: [fact("spouseWorkingIncome"), fact("spouseNetIncome")] },
           },
         ],
