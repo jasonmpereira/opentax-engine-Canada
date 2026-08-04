@@ -5,10 +5,11 @@
  * These are enumerated from CRA form 5006-R (2025) Step 6, so the list is the
  * return's own rather than a recollection of it.
  *
- * KNOWN INTERACTION, NOT MODELLED: claiming the Canada training credit reduces
- * the tuition available for the s. 118.5 non-refundable credit. `tuitionFees`
- * feeds the s. 118.5 amount at full value here, so a filer claiming both is
- * over-credited. Closing it needs the two rules to share a tuition pool.
+ * THE TRAINING CREDIT INTERACTION IS MODELLED as of 2026-08-03.
+ * s. 118.5(1.2) reduces the tuition credit by the appropriate percentage times
+ * the amount deemed paid under s. 122.91(1), so `ca.federal.tuition_amount`
+ * now subtracts this credit before the ladder multiplies. It was the only
+ * approximation in this corpus that erred toward too LITTLE tax.
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";

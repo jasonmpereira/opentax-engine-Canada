@@ -272,7 +272,7 @@ export const nonRefundableCreditRules: Rule[] = [
   },
   {
     id: "ca.federal.tuition_amount",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
     title: "Tuition amount (line 32300)",
     citation: {
@@ -283,11 +283,41 @@ export const nonRefundableCreditRules: Rule[] = [
         "…there may be deducted in computing the individual's tax payable under this Part for the year … the amount determined by the formula A × B where A is the appropriate percentage for the year and B is the total of fees paid in respect of the year…",
     },
     effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Actual eligible fees; no statutory cap. Carryforward and transfer to a
-    // parent or spouse (ss. 118.61, 118.9) are NOT modelled — the fact holds
-    // the current year's fees only.
-    formula: fact("tuitionFees"),
+    // REDUCED BY THE CANADA TRAINING CREDIT, as of 2026-08-03. s. 118.5(1.2)
+    // says the s. 118.5(1) deduction "is to be reduced by the amount
+    // determined by the formula A x B", where A is the appropriate percentage
+    // and B is the amount deemed paid under s. 122.91(1) — the training
+    // credit. Because A is the same appropriate percentage this whole ladder
+    // is multiplied by, reducing the CREDIT by A x B is arithmetically
+    // identical to reducing the AMOUNT by B, which is what this does and what
+    // keeps the rule inside the Part B ladder.
+    //
+    // Until this landed, a filer claiming both was OVER-CREDITED — the only
+    // approximation in this corpus that erred toward too little tax rather
+    // than too much.
+    //
+    // No cycle: the training credit reads the `tuitionFees` FACT directly
+    // (half of it, capped at the training amount limit), never this rule.
+    //
+    // Floored at nil. The training credit is capped at half of eligible fees
+    // by s. 122.91(2), so the subtraction cannot go negative on its own — the
+    // floor guards an attested `trainingAmountLimit` that exceeds the year's
+    // fees.
+    //
+    // Actual eligible fees otherwise; no statutory cap. The carryforward
+    // (s. 118.61) and the transfer OUT to a parent or spouse (s. 118.9) are
+    // still not modelled — the fact holds the current year's fees only. The
+    // receiving side of a s. 118.9 transfer IS modelled, at line 32400.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: fact("tuitionFees"),
+        right: rule("ca.federal.canada_training_credit"),
+      },
+    },
   },
   {
     id: "ca.federal.student_loan_interest_amount",
