@@ -35,7 +35,7 @@ import type { TypedValueJSON } from "@invaro/opentax-core";
 // the schema at the Canadian corpus while the partition and slip compiler
 // stay American would validate Canadian facts against US groupings — worse
 // than either state. Tracked as an open Phase 4 item; the CLI is retargeted.
-import { DEFAULT_TARGET, getCorpus, matchOccupation } from "@invaro/opentax-corpus-us-federal";
+import { DEFAULT_TARGET, getCorpus } from "@opencantax/corpus-ca-federal";
 import { compileDocuments, documentsShape } from "./documents.js";
 
 export const corpus = getCorpus();
@@ -90,245 +90,146 @@ const asOfParam = z
 // one group below (the partition test enforces both directions)
 // ---------------------------------------------------------------------------
 
-const BUSINESS_EXTRAS = new Set([
-  "entityLegalForm",
-  "llcMemberCount",
-  "filedForm8832CorpElection",
-  "filedForm2553SElection",
-  "employeeAnnualWages",
-  "qreCurrentYear",
-  "qreAvgPrior3Years",
-  "generalBusinessCredits",
-]);
-
-const DEPENDENT_EXTRAS = new Set([
-  "taxpayerProvidedOverHalfSupport",
-  "hasMultipleSupportAgreement",
-  "taxpayerProvidedOver10PercentSupport",
-  "taxpayerIsCustodialParent",
-  "custodialParentReleasedClaim",
-]);
-
-export function domainOf(id: string): "business" | "fiduciary" | "dependent" | "individual" {
-  if (id.startsWith("corp") || id.startsWith("sCorp") || BUSINESS_EXTRAS.has(id))
-    return "business";
-  if (id.startsWith("fiduciary")) return "fiduciary";
-  // dep[A-Z]… are the § 152 candidate-person facts; "dependentCareExpenses"
-  // (§ 21 credit input) must NOT match — the partition test caught exactly that
-  if (/^dep[A-Z]/.test(id) || DEPENDENT_EXTRAS.has(id)) return "dependent";
+/**
+ * Every Canadian fact is an INDIVIDUAL fact. The US corpus partitioned facts
+ * across individual, business, fiduciary and s. 152 dependent domains because
+ * it carried four separate returns; this corpus carries the T1 only, so the
+ * function is retained for the callers that still ask and always answers
+ * "individual".
+ */
+export function domainOf(_id: string): "individual" {
   return "individual";
 }
 
-/** Individual facts, grouped for the nested calculate_tax schema. */
+/**
+ * Individual facts, grouped for the nested calculate_tax schema — by the T1's
+ * own structure rather than a US form layout. The partition test asserts every
+ * corpus fact lands in exactly one group, so a new fact cannot be added
+ * without being placed here.
+ */
 export const INDIVIDUAL_GROUPS: Record<string, readonly string[]> = {
-  filing: [
-    "mfsConsideredUnmarried",
-    "mfsLivedApartAllYear",
-    "filingStatus",
+  identification: [
+    "province",
+    "maritalStatus",
+    "birthYear",
     "isAge65OrOlder",
-    "isBlind",
+    "hasDisabilityTaxCert",
+    "hasPermanentEstablishmentOutsideProvince",
+    "incomeEarnedInProvinceOfResidence",
+    "isYukonFirstNationsSettlementLandResident",
+  ],
+  family: [
+    "spouseNetIncome",
+    "spouseWorkingIncome",
     "spouseIsAge65OrOlder",
-    "spouseIsBlind",
-    "isClaimedAsDependent",
-    "isFullTimeStudent",
-    "spouseIsFullTimeStudent",
-    "isAtLeastAge25",
-    "spouseItemizes",
-    "useFormulaMethod",
+    "spouseHasDisabilityTaxCert",
+    "spouseIsDependentDueToInfirmity",
+    "spouseIsEligibleIndividualForCwb",
+    "hasEligibleDependant",
+    "eligibleDependantNetIncome",
+    "eligibleDependantIsInfirm",
+    "eligibleDependantIsAge18OrOlder",
+    "numInfirmChildrenUnder18",
+    "numDisabledDependantsOver18",
+    "numDependentChildrenUnder19",
+    "numDependantsUnder19",
+    "hasNonSpouseSupportingPerson",
+    "nonSpouseSupportingPersonNetIncome",
   ],
   income: [
-    "alimonyReceivedPre2019",
-    "wages",
-    "taxableInterest",
-    "taxExemptInterest",
-    "longTermCapitalGains",
-    "qualifiedDividends",
-    "shortTermCapitalGains",
-    "ordinaryDividends",
-    "netCapitalLoss",
-    "shortTermCapitalLoss",
-    "longTermCapitalLoss",
-    "rentalDepreciableBasis",
-    "rentalPlacedInServiceMonth",
-    "rentalIncomeBeforeDepreciation",
-    "unemploymentCompensation",
-    "otherOrdinaryIncome",
-    "socialSecurityWages",
-    "medicareWages",
-    "foreignEarnedIncome",
+    "employmentIncome",
+    "selfEmploymentIncome",
+    "eligibleDividends",
+    "nonEligibleDividends",
+    "interestIncome",
+    "capitalGains",
+    "capitalLosses",
+    "businessInvestmentLosses",
+    "taxablePensionIncome",
+    "rrspWithdrawals",
+    "cppQppBenefits",
+    "oasBenefits",
+    "eiBenefits",
+    "uccbIncome",
+    "rdspIncome",
+    "foreignNonBusinessIncome",
+    "foreignNonBusinessTaxPaid",
+    "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
+    "pensionableEmploymentEarnings",
   ],
-  tips_overtime: [
-    "qualifiedTips",
-    "occupation",
-    "tipsWereVoluntary",
-    "employerIsSSTB",
-    "qualifiedOvertimePremium",
-  ],
-  retirement: [
-    "hsaDistributions",
-    "hsaQualifiedMedicalExpenses",
-    "hsaDistributionPenaltyExempt",
-    "socialSecurityBenefits",
-    "taxableIraDistributions",
-    "taxablePensionsAndAnnuities",
-    "earlyDistributionSubjectToPenalty",
-    // § 72(d) Simplified Method — the engine computes the taxable portion
-    "pensionGrossPayments",
-    "pensionCostBasis",
-    "pensionAgeAtStart",
-    "pensionIsJointAndSurvivor",
-    "pensionCombinedAgesAtStart",
-    "pensionMonthsThisYear",
-    "pensionBasisPreviouslyRecovered",
-    // Form 8606 basis pro-rata — standalone target us.federal.ira8606.*
-    "ira8606Basis",
-    "ira8606NondeductibleContributions",
-    "ira8606YearEndValue",
-    "ira8606Distributions",
-    "ira8606Conversions",
-  ],
-  self_employment: [
-    "selfEmploymentNetProfit",
-    "scheduleCNetLoss",
-    "k1OrdinaryBusinessIncome",
-    "qbiW2Wages",
-    "qbiUBIA",
-    "businessIsSSTB",
-    "sepContribution",
-    "selfEmployedHealthPremiums",
-    "homeOfficeSquareFeet",
-    "businessMilesDriven",
-    "aggregateBusinessLoss",
-  ],
-  adjustments: [
-    "alimonyPaidPre2019",
-    "spouseEducatorExpenses",
-    "iraContribution",
-    "isActivePlanParticipant",
-    "spouseIsActivePlanParticipant",
-    "isAge50OrOlder",
-    "hsaContribution",
-    "hsaCoverage",
-    "isAge55OrOlder",
-    "studentLoanInterest",
-    "carLoanInterest",
-    "educatorExpenses",
-    "earlyWithdrawalPenaltyPaid",
-    "otherAdjustments",
-  ],
-  itemized: [
-    "stateAndLocalTaxesPaid",
-    "mortgageInterestPaid",
-    "mortgageAverageBalance",
-    "medicalExpenses",
-    "charitableCashContributions",
-    "noncashCharitableContributions",
-    "investmentInterestDeduction",
-    "gamblingLossesItemized",
-    "otherItemizedDeductions",
-    "casualtyFederalDisasterLosses",
-    "casualtyQualifiedDisasterLosses",
-    "forceItemized",
+  deductions: [
+    "rrspDeduction",
+    "unionDues",
+    "childcareExpenses",
+    "numChildrenUnder7",
+    "numOtherEligibleChildren",
+    "numChildrenWithDisabilityCert",
+    "supportingPersonQualifyingWeeks",
+    "movingExpenses",
+    "incomeAtNewWorkLocation",
+    "electedSplitPensionAmount",
+    "isPensionSplitTransferee",
   ],
   credits: [
-    "qualifyingChildren",
-    "otherDependents",
-    "dependentCareExpenses",
-    "careQualifyingIndividuals",
-    "secondaryEarnedIncome",
-    "saversContributions",
-    "saversContributionsSpouse",
-    "qualifiedAdoptionExpenses",
-    "adoptionIsSpecialNeeds",
-    "aotcExpensesStudent1",
-    "aotcExpensesStudent2",
-    "aotcExpensesStudent3",
-    "llcQualifiedExpenses",
-    "eitcAdditionalQualifyingChildren",
-    "isRetiredOnTotalDisability",
-    "scheduleRDisabilityIncome",
-    "nontaxableBenefitsForScheduleR",
+    "tuitionFees",
+    "unusedTuitionCarryforward",
+    "tuitionAmountTransferredFromChild",
+    "studentLoanInterest",
+    "medicalExpenses",
+    "charitableDonations",
+    "cppContributionsPaid",
+    "eiPremiumsPaid",
+    "canadaCaregiverAmountOtherDependants",
+    "disabilityAmountTransferredFromDependant",
+    "amountsTransferredFromSpouse",
+    "claimsHomeBuyersAmount",
+    "homeAccessibilityExpenses",
+    "adoptionExpenses",
+    "numAdoptedChildren",
+    "volunteerFirefighterHours",
+    "searchAndRescueVolunteerHours",
+    "politicalContributionsFederal",
   ],
-  healthcare_ptc: [
-    "mfsAbuseOrAbandonmentException",
-    "slcspAnnualPremium",
-    "marketplacePremiumsPaid",
-    "advancePTC",
-    "ptcHouseholdSize",
+  provincial: [
+    "provincialCaregiverAmount",
+    "provincialInfirmDependantAmount",
+    "provincialDisabilityTransferredAmount",
+    "provincialTuitionTransferredAmount",
+    "provincialAmountsTransferredFromSpouse",
+    "provincialPoliticalContributionCredit",
+    "provincialLabourSponsoredCredit",
+    "provincialForeignTaxCredit",
+    "provincialForm479Credits",
   ],
-  kiddie_tax: [
-    "isSubjectToKiddieTax",
-    "parentTaxableIncome",
-    "parentFilingStatus",
-    "parentHasPreferentialIncome",
+  benefits: [
+    "numCcbChildrenUnder6",
+    "numCcbChildren6to17",
+    "numCcbChildrenWithDisabilityCert",
+    "isSharedCustodyParent",
+    "hasGstcQualifiedRelation",
+    "numGstcQualifiedDependants",
+    "advancedCwbReceived",
+    "eiSpecialBenefits",
+    "paidRegularEiBenefitsInPriorTenYears",
   ],
-  investor_amt: [
-    "amtIsoExerciseSpread",
-    "amtOtherPreferences",
-    "niitInvestmentExpenses",
-    "qsbsGain",
-    "qsbsAcquiredAfterJuly2025",
-    "qsbsAcquiredAfterSept2010",
-    "qsbsHoldingPeriodYears",
+  carryforwards: [
+    "minimumTaxCarryoverAvailable",
+    "nonCapitalLossesOtherYears",
+    "netCapitalLossesOtherYears",
+    "capitalGainsDeduction",
+    "trainingAmountLimit",
   ],
-  rentals_passive: [
-    "scheduleENetIncome",
-    "passiveActivityIncome",
-    "selfRentalNetIncome",
-    "passiveActivityLosses",
-    "rentalActiveParticipationLosses",
-    "nonpassiveScheduleELoss",
-    "qbiLossOffset",
-  ],
-  state: [
-    "stateTaxableIncome",
-    "hasChildUnderSix",
-    "caRentedPrincipalResidence",
-    "caAmti",
-    "caRegularTax",
-    "nyYonkersBase",
-    "nyIt214Fagi",
-    "nyIt214Eligible",
-    "nyIt214TotalRent",
-    "nyIt214RentPercent",
-    "nyIt214MonthsPaid",
-    "nyIt214HomeownerTaxes",
-    "nyIt216StateCredit",
-    "nyIt216Under4Expenses",
-    "nyIt216TotalExpenses",
-    "paCompensationAdjustment",
-    "paUnreimbursedBusinessExpenses",
-    "paInterestIncome",
-    "paDividendIncome",
-    "paBusinessNetIncome",
-    "paSpouseBusinessNetIncome",
-    "paPropertyGainNet",
-    "paSpousePropertyGainNet",
-    "paRentRoyaltyNet",
-    "paSpouseRentRoyaltyNet",
-    "paEstateTrustIncome",
-    "paGamblingWinnings",
-    "pa529Contributions",
-    "paAbleContributions",
-    "paMsaHsaContributions",
-    "paSpDependentChildren",
-    "paEligibilityIncomeAddbacks",
-    "paResidentCredit",
-  ],
-  household_employer: ["householdEmployeeCashWages", "householdFutaTestMet"],
-  payments_estimates: [
-    "federalEstimatedPayments",
-    "federalExtensionPayment",
-    "federalTaxWithheld",
-    "priorYearTax",
-    "priorYearAGI",
-    "isFarmerOrFisherman",
-    "wagesThroughMar31",
-    "wagesThroughMay31",
-    "wagesThroughAug31",
-    "seProfitThroughMar31",
-    "seProfitThroughMay31",
-    "seProfitThroughAug31",
+  refundable_and_payments: [
+    "incomeTaxDeducted",
+    "taxPaidByInstalments",
+    "eligibleEducatorSupplies",
+    "mhrtcQualifyingExpenditure",
+    "investmentTaxCreditRefund",
+    "partXII2TaxCredit",
+    "employeeGstHstRebate",
+    "journalismLabourTaxCredit",
+    "fuelChargeProceedsToFarmers",
+    "eiPremiumsPayableOnSelfEmployment",
   ],
 };
 
@@ -345,30 +246,31 @@ function shapeFor(ids: readonly string[]): Record<string, z.ZodTypeAny> {
   return shape;
 }
 
-export function factIdsForDomain(
-  domain: "business" | "fiduciary" | "dependent" | "individual",
-): string[] {
-  return corpus.facts.filter((f) => domainOf(f.id) === domain).map((f) => f.id);
+export function factIdsForDomain(_domain: "individual" = "individual"): string[] {
+  return corpus.facts.map((f) => f.id);
 }
 
 // --- advertised schemas ------------------------------------------------------
 
 const GROUP_DESCRIPTIONS: Record<string, string> = {
-  filing: "who is filing: status, age/blindness, dependency, student status",
-  income: "wages, interest, capital gains, unemployment, foreign earned income",
-  tips_overtime: "§ 224 tips and § 225 overtime deductions (OBBBA)",
-  retirement: "social security, IRA/pension distributions, early-distribution penalty",
-  self_employment: "Schedule C / K-1, QBI inputs, SE deductions, home office",
-  adjustments: "IRA/HSA contributions, student-loan and car-loan interest",
-  itemized: "Schedule A: SALT, mortgage, medical, charitable",
-  credits: "CTC/ODC counts, dependent care, saver's, adoption, education",
-  healthcare_ptc: "§ 36B premium tax credit / Form 1095-A reconciliation",
-  kiddie_tax: "Form 8615 inputs for a child subject to § 1(g)",
-  investor_amt: "AMT preferences (ISO spread) and § 1202 QSBS exclusion",
-  rentals_passive: "Schedule E rentals/royalties + § 469 passive-loss netting (Form 8582 via us.federal.passive_loss_allowed)",
-  state: "state taxable income for the state tax targets (us.ca/us.va/us.il.income_tax; parameters via lookup_tax_parameter)",
-  household_employer: "Schedule H nanny/household-employee taxes",
-  payments_estimates: "withholding, prior-year safe harbor, annualized installments",
+  identification:
+    "province of residence at 31 December (drives Form 428), marital status, age and disability certificate",
+  family:
+    "spouse and dependant facts — incomes, ages, infirmity and the eligibility flags the credits turn on",
+  income:
+    "T1 Step 2: employment, self-employment, investment, pension and benefit income, plus current-year losses",
+  deductions:
+    "T1 Step 3: RRSP, union dues, child care (s. 63), moving expenses and pension splitting",
+  credits:
+    "T1 Step 5 Part B non-refundable amounts — tuition, medical, donations, caregiver and the transfers in",
+  provincial:
+    "Form 428 amounts computed on the province's own worksheet, and its Part C credits",
+  benefits:
+    "CCB, GST/HST credit and Canada Workers Benefit eligibility counts and flags",
+  carryforwards:
+    "CRA-tracked balances from prior years — attested, not derived, because CRA maintains them",
+  refundable_and_payments:
+    "T1 Step 6: tax withheld, instalments, and the refundable credits",
 };
 
 /** Nested individual schema advertised on calculate_tax. */
@@ -381,40 +283,15 @@ export const individualNestedShape: Record<string, z.ZodTypeAny> = (() => {
       .optional()
       .describe(GROUP_DESCRIPTIONS[group] ?? group);
   }
-  shape.documents = documentsShape.optional();
+  // NO `documents` BLOCK. The compiler in documents.ts transcribes US slips —
+  // W-2, the 1099 family, SSA-1099, 1095-A — and emits US fact names (wages,
+  // federalTaxWithheld, medicareWages) that do not exist in this corpus. It is
+  // left on disk, tested in isolation, and ready to be rewritten for T4/T4A/
+  // T5/T3 slips; it is simply not advertised, because a caller who used it
+  // would have every derived fact rejected by name.
   shape.target = targetParam(
-    "net tax; balance due when payments_estimates.federalTaxWithheld is given",
-    "Determinations: us.federal.eligible.tips_deduction, us.federal.estimated.quarterly_payment, us.federal.estimated.safe_harbor_met",
-  );
-  shape.asOf = asOfParam;
-  return shape;
-})();
-
-/** Flat business-entity schema advertised on calculate_business_tax. */
-export const businessShape: Record<string, z.ZodTypeAny> = (() => {
-  const shape = shapeFor(factIdsForDomain("business"));
-  shape.target = targetParam(
-    "us.federal.corp.entity_level_income_tax — the classification-aware entity income tax",
-    "Other targets: us.federal.corp.entity_classification, .taxable_income, .income_tax_after_credits, .beat, .estimated.quarterly_payment, .stock_buyback_excise, .accumulated_earnings_tax, .phc_tax, .s_corp_entity_taxes",
-  );
-  shape.asOf = asOfParam;
-  return shape;
-})();
-
-/** Flat Form 1041 schema advertised on calculate_fiduciary_tax. */
-export const fiduciaryShape: Record<string, z.ZodTypeAny> = (() => {
-  const shape = shapeFor(factIdsForDomain("fiduciary"));
-  shape.target = targetParam("us.federal.fiduciary.income_tax");
-  shape.asOf = asOfParam;
-  return shape;
-})();
-
-/** Flat § 152 dependent-determination schema advertised on determine_dependent. */
-export const dependentShape: Record<string, z.ZodTypeAny> = (() => {
-  const shape = shapeFor(factIdsForDomain("dependent"));
-  shape.target = targetParam(
-    "us.federal.dependent.is_dependent",
-    "Other targets: us.federal.dependent.qualifying_child, us.federal.dependent.qualifying_relative",
+    "net federal tax (T1 line 42000); refund or balance owing when refundable_and_payments.incomeTaxDeducted is given",
+    "Other useful targets: ca.provincial_tax (line 42800, dispatches on the province), ca.federal.total_payable (43500), ca.federal.refund (48400), ca.federal.balance_owing (48500), ca.federal.ccb, ca.federal.gst_credit, ca.federal.cwb",
   );
   shape.asOf = asOfParam;
   return shape;
@@ -478,17 +355,6 @@ export function buildFacts(
     if (INT_FACTS.has(f.id) && typeof v === "number") {
       v = String(v);
     }
-    if (f.id === "occupation" && typeof v === "string") {
-      const match = matchOccupation(v);
-      if ("slug" in match) v = match.slug;
-      else {
-        throw new Error(
-          match.candidates.length
-            ? `occupation "${v}" matches several listed occupations: ${match.candidates.join(", ")} — pick one`
-            : `occupation "${v}" is not on the Treasury Tipped Occupation list — pass "other" if the job is genuinely unlisted`,
-        );
-      }
-    }
     plain[f.id] = v;
   }
   if (typeof args.asOf !== "string") {
@@ -501,8 +367,13 @@ export function buildFacts(
     asOf: args.asOf,
     target:
       (args.target as string | undefined) ??
-      (defaultTarget === DEFAULT_TARGET && args.federalTaxWithheld !== undefined
-        ? "us.federal.balance_due"
+      // Asking for net federal tax while ALSO supplying withholding almost
+      // always means "what do I owe" — so the target moves to the bottom line
+      // of the return. Jason's rule: do not report tax payable unless asked
+      // for it and given the tax withheld. This is where the second half of
+      // that is honoured.
+      (defaultTarget === DEFAULT_TARGET && args.incomeTaxDeducted !== undefined
+        ? "ca.federal.refund_or_balance_owing"
         : defaultTarget),
   };
 }
@@ -525,29 +396,13 @@ export function buildFactsValidated(
   delete input.documents;
   const flat = flattenFactsArg(input);
   if (docsRaw !== undefined) {
-    const parsedDocs = documentsShape.safeParse(docsRaw);
-    if (!parsedDocs.success) {
-      const detail = parsedDocs.error.issues
-        .map((i) => (i.path.length ? `documents.${i.path.join(".")}: ${i.message}` : i.message))
-        .join("; ");
-      throw new Error(`invalid documents block — ${detail}`);
-    }
-    if (typeof flat.asOf !== "string") {
-      throw new Error(
-        'asOf is required — pass the year-end date of the intended tax year (e.g. "2025-12-31" for TY2025). This tool refuses to default to today: a 2025 return computed under 2026 parameters is a silent wrong answer.',
-      );
-    }
-    const compiled = compileDocuments(parsedDocs.data, flat.asOf);
-    documentNotes = compiled.notes;
-    w2Box1Cents = compiled.w2Box1Cents;
-    for (const [id, v] of Object.entries(compiled.facts)) {
-      if (id in flat) {
-        throw new Error(
-          `fact "${id}" was derived from the documents block AND passed directly — remove the direct value (the compiled document value is authoritative; to override, drop the document entry and disclose)`,
-        );
-      }
-      flat[id] = v;
-    }
+    // Not advertised, and refused by name if passed anyway. The compiler in
+    // documents.ts reads US slips (W-2, the 1099 family, SSA-1099) and emits
+    // US fact names this corpus does not have, so compiling it would produce
+    // a block of facts that all fail validation a moment later.
+    throw new Error(
+      "the documents block is not available on the Canadian corpus — its compiler reads US slips (W-2, 1099, SSA-1099) and produces US fact names. Pass the facts directly; list_input_facts names every one this corpus accepts.",
+    );
   }
   const parsed = STRICT_FLAT.safeParse(flat);
   if (!parsed.success) {

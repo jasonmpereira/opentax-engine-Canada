@@ -1,27 +1,44 @@
 /**
- * @invaro/opentax — the tax oracle for AI agents, over the Model Context
+ * OpenCanTax — the Canadian tax oracle for AI agents, over the Model Context
  * Protocol (transport-agnostic server factory).
  *
  * The contract for the model: NEVER compute tax yourself — call these tools.
  * Every answer is derived from a content-addressed corpus of cited rules,
  * ships its assumptions, and is independently re-verifiable.
  *
- *   claude mcp add opentax -- npx -y @invaro/opentax
+ * RETARGETED TO CANADA on 2026-08-03. Six US-shaped tools were removed rather
+ * than left advertising a capability the corpus no longer has:
+ *
+ *   calculate_business_tax, calculate_fiduciary_tax   no Canadian corpus
+ *   determine_dependent                               the s. 152 tests are US
+ *   is_tipped_occupation                              a US tips deduction
+ *   compare_filing_statuses                           Canada has no filing-
+ *                                                     status election; marital
+ *                                                     status is a fact, not a
+ *                                                     choice between returns
+ *   compute_state_return                              redundant. US states are
+ *                                                     separate corpora that had
+ *                                                     to be composed; Canada's
+ *                                                     provincial tax is IN this
+ *                                                     corpus, and
+ *                                                     ca.provincial_tax
+ *                                                     dispatches on the
+ *                                                     province fact. Ask
+ *                                                     compute_return for it.
+ *
+ * packages/compose (California, Illinois and New York composers — note that
+ * its ca.ts is CALIFORNIA, not Canada) and packages/corpus-us-federal are
+ * left on disk untouched; only this surface changed.
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { evaluate, OpenTaxError, parseDollars } from "@invaro/opentax-core";
-import { compareAcross, factCheck, findCliffs, lookupParameters, searchRules } from "@invaro/opentax-solve";
-import { composeStateReturn, makeStateTaxEvaluator, stateReturnShape } from "@invaro/opentax-compose";
-import { matchOccupation, TIPPED_OCCUPATIONS } from "@invaro/opentax-corpus-us-federal";
+import { factCheck, findCliffs, lookupParameters, searchRules } from "@invaro/opentax-solve";
 import {
   buildFactsValidated,
-  businessShape,
   corpus,
-  dependentShape,
   factsObjectParam,
-  fiduciaryShape,
   individualNestedShape,
   money,
 } from "./schema.js";
@@ -54,7 +71,7 @@ const fmt = (cents: bigint) => {
 
 /** Build a fully-registered opentax MCP server (one per transport/session). */
 export function createServer(): McpServer {
-const server = new McpServer({ name: "opentax", version: "0.1.0" });
+const server = new McpServer({ name: "opencantax", version: "0.1.0" });
 
 server.registerTool(
   "calculate_tax",
@@ -88,126 +105,6 @@ server.registerTool(
         artifactHash: proof.artifactHash,
         note: "Tell the user about any assumptions that may not match their situation. This is computation with citations, not tax advice.",
       });
-    } catch (err) {
-      return fail(err);
-    }
-  },
-);
-
-server.registerTool(
-  "calculate_business_tax",
-  {
-    description:
-      "Compute US federal BUSINESS-ENTITY tax from the same cited corpus: check-the-box entity classification, Form 1120 corporate income tax (§ 179/168(k)/174A/163(j)/DRD/NOL, § 250, GBC/FTC/BEAT), S-corp entity taxes, corporate estimates, the § 4501 buyback excise, AET and PHC taxes. Individual returns → calculate_tax. Unknown keys are rejected; unmodeled territory refuses loudly with the reason.",
-    inputSchema: z.object(businessShape).strict(),
-  },
-  async (args: Record<string, unknown>) => {
-    try {
-      const { facts, asOf, target } = buildFactsValidated(
-        args,
-        "us.federal.corp.entity_level_income_tax",
-      );
-      const { value, proof } = evaluate(corpus, facts, { asOf, target });
-      const cents = value.type === "money" ? value.cents : 0n;
-      return ok({
-        ok: true,
-        target,
-        asOf,
-        answer: fmt(cents),
-        valueCents: cents.toString(),
-        assumptions: proof.assumptions,
-        corpusMerkleRoot: proof.corpus.merkleRoot,
-        artifactHash: proof.artifactHash,
-        note: "Tell the user about any assumptions that may not match their situation. This is computation with citations, not tax advice.",
-      });
-    } catch (err) {
-      return fail(err);
-    }
-  },
-);
-
-server.registerTool(
-  "calculate_fiduciary_tax",
-  {
-    description:
-      "Compute US federal income tax for an ESTATE or TRUST (Form 1041): the § 1(e) compressed brackets and § 642(b) exemption. Input is taxable income before the exemption, after the §§ 651/661 distribution deduction. Retained capital gains refuse loudly (§ 1(h) trust breakpoints not modeled). Grantor trusts belong on the grantor's individual return via calculate_tax.",
-    inputSchema: z.object(fiduciaryShape).strict(),
-  },
-  async (args: Record<string, unknown>) => {
-    try {
-      const { facts, asOf, target } = buildFactsValidated(
-        args,
-        "us.federal.fiduciary.income_tax",
-      );
-      const { value, proof } = evaluate(corpus, facts, { asOf, target });
-      const cents = value.type === "money" ? value.cents : 0n;
-      return ok({
-        ok: true,
-        target,
-        asOf,
-        answer: fmt(cents),
-        valueCents: cents.toString(),
-        assumptions: proof.assumptions,
-        corpusMerkleRoot: proof.corpus.merkleRoot,
-        artifactHash: proof.artifactHash,
-        note: "Tell the user about any assumptions that may not match their situation. This is computation with citations, not tax advice.",
-      });
-    } catch (err) {
-      return fail(err);
-    }
-  },
-);
-
-server.registerTool(
-  "determine_dependent",
-  {
-    description:
-      "Determine whether ONE candidate person is the taxpayer's § 152 dependent — qualifying child or qualifying relative, including multiple-support agreements and the divorced-parents release — as a proof-backed yes/no with citations. Feed the result into calculate_tax's credits group (qualifyingChildren / otherDependents).",
-    inputSchema: z.object(dependentShape).strict(),
-  },
-  async (args: Record<string, unknown>) => {
-    try {
-      const { facts, asOf, target } = buildFactsValidated(
-        args,
-        "us.federal.dependent.is_dependent",
-      );
-      const { value, proof } = evaluate(corpus, facts, { asOf, target });
-      const answer =
-        value.type === "bool" ? (value.value ? "yes" : "no") : fmt(value.type === "money" ? value.cents : 0n);
-      return ok({
-        ok: true,
-        target,
-        asOf,
-        answer,
-        assumptions: proof.assumptions,
-        corpusMerkleRoot: proof.corpus.merkleRoot,
-        artifactHash: proof.artifactHash,
-      });
-    } catch (err) {
-      return fail(err);
-    }
-  },
-);
-
-server.registerTool(
-  "compute_state_return",
-  {
-    description:
-      "Compose a STATE return's printed-form line set deterministically (2025 IL-1040 / VA 760 / CA 540 / NY IT-201 / PA-40) — correct line NUMBERS from the printed forms and whole-dollar rounding, with the state tax computed by the oracle targets internally. PA is CLASS-BASED: transcribe the pa* class fields (Box 16 compensation, per-spouse loss classes) — federalAGI is NOT the PA base; the composer runs the class netting, Schedule O, and Tax Forgiveness targets itself, and reports the WPTC as a note (no printed line). Workflow: run compute_return first for the federal substrate, compute any state-specific components the citations describe (additions, subtractions, credits without targets — disclose each), then call this ONCE and report its line set VERBATIM. Never hand-assemble state line numbers: transposed lines on correct dollars are the dominant state error mode. ALWAYS pass taxableSocialSecurity and unemploymentCompensation when nonzero (VA/CA/NY subtractions are applied by the composer). ALWAYS transcribe the intake's state-specific block (e.g. ca_tax_return.ca_form540_schca: AB 5 employee-classification additions; va_sch_a fields; county/use-tax questions) — those fields drive composer inputs. For VA MFJ, pass vaYourVagi/vaSpouseVagi (the separate-VAGI worksheet) so the composer can run the Spouse Tax Adjustment worksheet itself.",
-    inputSchema: z
-      .object({ ...stateReturnShape, asOf: z.string().describe("year-end date, e.g. 2025-12-31 — REQUIRED"), filingJoint: z.boolean().optional(), filingHoh: z.boolean().optional(), filingHohOrQss: z.boolean().optional() })
-      .strict(),
-  },
-  async (args: Record<string, unknown>) => {
-    try {
-      const asOf = args.asOf as string;
-      if (!asOf) throw new Error("asOf is required — pass the tax year's year-end date");
-      const evalStateTax = makeStateTaxEvaluator((facts, target) => {
-        const { value } = evaluate(corpus, facts as never, { asOf, target });
-        return value.type === "money" ? value.cents : 0n;
-      }, args);
-      const { lines, notes } = composeStateReturn(args as never, evalStateTax);
-      return ok({ ok: true, asOf, jurisdiction: args.jurisdiction, lines, ...(notes.length ? { notes } : {}) });
     } catch (err) {
       return fail(err);
     }
@@ -443,36 +340,6 @@ server.registerTool(
 );
 
 server.registerTool(
-  "compare_filing_statuses",
-  {
-    description:
-      "Compute the answer under every filing status for the same facts — e.g. to answer 'should we file jointly or separately?'. Statuses that need more facts report their error instead of guessing.",
-    inputSchema: z.object({ facts: factsObjectParam }).strict(),
-  },
-  async (args: Record<string, unknown>) => {
-    try {
-      const { facts, asOf, target } = buildFactsValidated(args.facts);
-      const result = compareAcross(corpus, facts, {
-        vary: "filingStatus",
-        asOf,
-        target,
-      });
-      return ok({
-        ok: true,
-        scenarios: result.scenarios.map((s) =>
-          s.ok
-            ? { filingStatus: s.value, result: fmt(s.valueCents!) }
-            : { filingStatus: s.value, error: s.errorCode, message: s.errorMessage },
-        ),
-        corpusMerkleRoot: result.corpusMerkleRoot,
-      });
-    } catch (err) {
-      return fail(err);
-    }
-  },
-);
-
-server.registerTool(
   "lookup_tax_parameter",
   {
     description:
@@ -612,48 +479,6 @@ server.registerTool(
     } catch (err) {
       return fail(err);
     }
-  },
-);
-
-server.registerTool(
-  "is_tipped_occupation",
-  {
-    description:
-      "Determine whether a job is on the Treasury Tipped Occupation list (Treas. Reg. § 1.224-1, final Apr 2026) for the § 224 'no tax on tips' deduction. Fuzzy-matches the job name; returns the official listing (name, TTC code, category) or a definitive 'not listed'.",
-    inputSchema: z
-      .object({ job: z.string().describe('e.g. "bartender", "software engineer", "DJ"') })
-      .strict(),
-  },
-  async ({ job }) => {
-    const match = matchOccupation(job);
-    if ("slug" in match && match.slug !== "other") {
-      const o = TIPPED_OCCUPATIONS.find((t) => t.slug === match.slug)!;
-      return ok({
-        ok: true,
-        listed: true,
-        occupation: o.name,
-        ttcCode: o.code,
-        category: o.category,
-        citation:
-          "Treas. Reg. § 1.224-1 (final rule, IR-2026-49, Apr. 10, 2026)",
-        note: "Listing is necessary but not sufficient — tips must also be voluntary/non-negotiated, not from an SSTB employer, and married taxpayers must file jointly. Use calculate_tax or the eligibility rule for the full determination.",
-      });
-    }
-    if ("candidates" in match && match.candidates.length > 0) {
-      return ok({
-        ok: true,
-        listed: "ambiguous",
-        candidates: match.candidates,
-        note: "Several listed occupations match — ask the user which applies.",
-      });
-    }
-    return ok({
-      ok: true,
-      listed: false,
-      job,
-      citation: "Treas. Reg. § 1.224-1 (final rule, IR-2026-49, Apr. 10, 2026)",
-      note: "Not on the Treasury Tipped Occupation list — tips from this occupation do not qualify for the § 224 deduction.",
-    });
   },
 );
 

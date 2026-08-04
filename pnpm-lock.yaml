@@ -102,6 +102,10 @@ importers:
         version: 5.9.3
 
   packages/mcp:
+    dependencies:
+      '@opencantax/corpus-ca-federal':
+        specifier: workspace:*
+        version: link:../corpus-ca-federal
     devDependencies:
       '@invaro/opentax-cli':
         specifier: workspace:*
@@ -112,9 +116,6 @@ importers:
       '@invaro/opentax-core':
         specifier: workspace:*
         version: link:../core
-      '@invaro/opentax-corpus-us-federal':
-        specifier: workspace:*
-        version: link:../corpus-us-federal
       '@invaro/opentax-solve':
         specifier: workspace:*
         version: link:../solve
