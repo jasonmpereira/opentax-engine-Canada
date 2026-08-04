@@ -159,12 +159,11 @@ import { adjustedIncomeRules, taxableIncomeRules } from "./rules/taxable-income.
  *   settled at 14% — see docs/research/ty2026-readiness.md. What blocks the
  *   year is CRA's 2026 T1 package, which cannot exist before January 2027.
  *   Do not author a PARTIAL 2026 set; §5 of that note says why.
- * TODO(rules/quebec-abatement.ts): D6 CLOSED 2026-08-01 — the abatement
- *   computes. What remains is a stated assumption, not a gap: s. 120(2)
- *   apportions by income earned in the province, and no fact expresses a
- *   multi-jurisdiction allocation (Form T2203), so the ratio is taken as 1.
- *   That is exact for a Quebec resident earning all income in Quebec and
- *   OVERSTATES the abatement for one who is not.
+ * rules/quebec-abatement.ts is COMPLETE. D6 closed 2026-08-01 and the s. 120(2)
+ *   apportionment closed with it: `hasPermanentEstablishmentOutsideProvince`
+ *   and `incomeEarnedInProvinceOfResidence` carry the Form T2203 allocation,
+ *   and the ratio is 1 only for a filer who says they have no out-of-province
+ *   establishment — which is asked, not assumed.
  * rules/amt.ts: the minimum tax CARRYOVER (s. 120.2, line 40427) LANDED
  *   2026-08-03 — the balance is attested (`minimumTaxCarryoverAvailable`), as
  *   every CRA-tracked carryforward in this corpus is, and all twelve
@@ -190,7 +189,16 @@ import { adjustedIncomeRules, taxableIncomeRules } from "./rules/taxable-income.
  *   transfer is modelled, at line 32400.
  * rules/taxable-income.ts: of the s. 122.6 exclusions, the s. 79 surrender
  *   gains, the ss. 40(3.21) gain and the paras. 20(1)(ww) / 60(y) / 60(z)
- *   deductions are not expressible in this catalogue.
+ *   deductions are not expressible in this catalogue. Each would need the
+ *   income or deduction it excludes to be modelled first.
+ * ── THE ONE STRUCTURAL GAP LEFT ──
+ * rules/income.ts: every income fact carries `min: "0"`, so a LOSS from an
+ *   office, employment, business or property cannot be entered at all. That
+ *   is the s. 3(d) loss chain, and it is genuinely absent — a filer whose
+ *   business lost money in the year cannot be modelled. It is NOT what the
+ *   ABIL needed (CRA deducts that at line 21700), but it is real, and it
+ *   would also unlock the s. 111(1)(a) non-capital loss the corpus currently
+ *   only attests.
  */
 export const rules: Rule[] = [
   // Dependency order: income sources, then aggregation, then deductions,
