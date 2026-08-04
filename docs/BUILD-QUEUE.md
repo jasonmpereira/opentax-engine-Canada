@@ -165,16 +165,66 @@ benefit, as the Act intends.
     Yukon and federal tax under each First Nation's self-government agreement,
     and can be a large fraction of the whole liability.
 
+### Step 3 continued — the remaining tax rules, DONE 2026-08-03
+
+Facts 98 -> 103, rules 167 -> 169, tests 950 -> 973, and 102 oracle-validated
+assertions still hold.
+
+**TWO REFUSALS CLOSED.**
+  - ADOPTION EXPENSES needed one number, the TY2025 indexed cap of $19,580 per
+    eligible child. CRA does not publish it on the indexation page and the T1
+    line and guide both omit it, so it could not be pinned from anything in
+    this repository. Three independent sources state it identically. The
+    arithmetic check is why it is trustworthy AND why it was never written
+    from memory: $19,580 / 1.027 is $19,065.2, so TY2024 was $19,065 and not
+    the $19,066 first assumed — which would index to $19,581.
+  - THE ABIL closed for a better reason: the refusal rested on a mistake about
+    where the deduction lives. It claimed para. 3(d) needed a general loss
+    chain, when CRA gives an allowable business investment loss its para. 3(d)
+    effect as an ordinary Step 3 deduction at line 21700.
+
+**FOUR APPROXIMATIONS CLOSED**, one of which was the only place this corpus
+erred toward too LITTLE tax:
+  - THE TRAINING CREDIT now reduces the tuition amount (s. 118.5(1.2)). CRA's
+    Schedule 11 line 6 is "line 1 minus line 5" — the schedule confirms it
+    exactly.
+  - THE VOLUNTEER CREDIT reads HOURS. s. 118.06(2)(a) counts firefighting and
+    search-and-rescue hours TOGETHER toward 200, so a filer with 120 and 90
+    lost the whole $6,000 under the old pair of booleans.
+  - s. 63(2) reaches a NON-SPOUSE supporting person. Keying on marital status
+    alone let two co-resident parents who are neither married nor common-law
+    escape the cap, so the HIGHER earner could take the full deduction.
+  - PARA. 3(d) landed, so a current-year business loss can be entered at all.
+
+**THE TUITION CARRYFORWARD landed with the room that caps it** — Schedule 11
+in full. The claim was previously uncapped, which was wrong in both
+directions: a student at $20,000 with $15,000 of fees can use $2,400 of it,
+and a returning student's assessed balance did nothing. Validated against
+TaxTips on line 32300 ITSELF, 4/4, which checks the room conversion and the
+claim ordering independently of everything downstream.
+
 ### What remains, and why
 
-- CARRYFORWARD BALANCES are attested, not tracked. That is deliberate: this is
-  a single-year T1 engine, and CRA maintains the balances.
-- Not modelled anywhere: the s. 79 surrender gains, the ss. 40(3.21) gain and
-  the paras. 20(1)(ww) / 60(y) / 60(z) deductions in the s. 122.6 definition.
-- STATED APPROXIMATION in the volunteer credit: s. 118.06(2)(a) lets hours of
-  firefighting and search and rescue be ADDED toward the 200-hour test, and
-  the catalogue carries a separate boolean for each, so a filer with 120 and
-  90 hours reads as false for both. Understates.
+THREE REFUSALS, none of them a missing fact:
+  - QUEBEC provincial tax — out of scope by design. Quebec files a TP-1, so
+    there is no Form 428 and no line 42800 amount.
+  - YUKON FIRST NATIONS CREDIT (Form YT432) — abates a SHARE of both Yukon and
+    federal tax, set by each First Nation's own agreement.
+  - CANADA CARBON REBATE (s. 122.8) — unresolvable. In force but carries no
+    amounts, and the fuel charge was removed in 2025.
+
+STATED APPROXIMATIONS, all now understatements of relief:
+  - The s. 118.61 tuition transfer OUT is not modelled. It does not affect
+    this return — Schedule 11 computes it from what is left AFTER line 17 —
+    only next year's carryforward balance.
+  - Of the s. 122.6 exclusions, the s. 79 surrender gains, the ss. 40(3.21)
+    gain and the paras. 20(1)(ww) / 60(y) / 60(z) deductions are not
+    expressible. Each needs the income or deduction it excludes modelled first.
+  - Boarding-school and overnight-camp periodic limits under s. 63 are not
+    distinguished from ordinary child care.
+
+CARRYFORWARD BALANCES stay attested by design — single-year engine, CRA
+maintains them.
 
 ### Earlier status, retained
 
