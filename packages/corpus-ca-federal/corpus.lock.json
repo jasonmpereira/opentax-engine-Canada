@@ -1,10 +1,10 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:fefc5d730467fe2314ae392bc5ce0d490700f1f675b2b517f6cab52240ca8ef5",
+  "merkleRoot": "sha256:25648334655e3ba39950bd7e17fa304056903eef994d63726547c247dd6d3a16",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 169,
-  "factCount": 100,
+  "factCount": 102,
   "rules": {
     "ca.ab.non_refundable_credits@1": "sha256:157207058b914b7733363edd3ed84c3393b60955fdd858b339455dd9d5af4ee0",
     "ca.ab.provincial_tax@1": "sha256:f88b0fba56690c1b48dc314f8ec6cb8f8dd9e44ab5f6aab7f4436a166b607b1e",
@@ -42,7 +42,7 @@
     "ca.federal.ccb_base_benefit@1": "sha256:001da4fe388697c792078d8e641cba403c0dfd2ce0eba91a225d8ca707186343",
     "ca.federal.ccb_reduction@1": "sha256:3847946ebda7d845ef73f1fb5b87f0e0794e979f29473ade6c53cb78ffa20be2",
     "ca.federal.ccb@1": "sha256:841c46e333ae528ad140f8fcd1facdb970767bd5f415ef12849a56d84b4e6178",
-    "ca.federal.child_care_expenses@2": "sha256:7670f5c9a985b938b0f431093eb58573d73d623aea3dd30ddef00d6b3590a7ef",
+    "ca.federal.child_care_expenses@2": "sha256:d324906b839e7e830169e11bca6d79c976d7f0f1f468d575bcdf484af603fe01",
     "ca.federal.child_disability_benefit@1": "sha256:f3c82e58276e92ac2ffa9dce2e06e3e005fc062f4d912e3f80ea154b6fd54fca",
     "ca.federal.cpp_base_self_employment@1": "sha256:11444140331c1483e09aa6db4816f0fbf940fad2ed5e4fe502732205b2f8dfa1",
     "ca.federal.cpp_both_employment_and_self_employment@2": "sha256:6d8ae861034a709d9ec5062e10832f22a9040282ddcc2f6543a3e5c48071f1e7",

@@ -822,6 +822,21 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" },
   },
   {
+    id: "nonSpouseSupportingPersonNetIncome",
+    type: "money",
+    min: "0",
+    description:
+      "Net income of a s. 63(3) SUPPORTING PERSON who is not the taxpayer's spouse or common-law partner, in dollars — enter the LOWEST such person's income where there is more than one, since s. 63(2) turns on whether the taxpayer out-earns a supporting person. s. 63(3) defines a supporting person as someone other than the taxpayer who is (a) a parent of the child, (b) the taxpayer's spouse or common-law partner, or (c) an individual who deducted an amount under s. 118 for the child — provided they resided with the taxpayer at any time in the year or within 60 days after it. Limb (b) is covered by spouseNetIncome; this fact covers (a) and (c). Leave hasNonSpouseSupportingPerson false if there is none.",
+    default: { value: "0", rationale: "Assumed no non-spouse supporting person absent contrary input" },
+  },
+  {
+    id: "hasNonSpouseSupportingPerson",
+    type: "bool",
+    description:
+      "A s. 63(3) supporting person other than a spouse or common-law partner resided with the taxpayer at some time in the year or within 60 days after — a co-resident parent of the child under limb (a), or someone who claimed the child under s. 118 under limb (c). Asked separately because income alone cannot distinguish 'no such person' from 'such a person with nil income', and the two give opposite answers under s. 63(2).",
+    default: { value: false, rationale: "Assumed no non-spouse supporting person absent contrary input" },
+  },
+  {
     id: "unusedTuitionCarryforward",
     type: "money",
     min: "0",

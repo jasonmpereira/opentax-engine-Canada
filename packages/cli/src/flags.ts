@@ -241,6 +241,22 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   {
+    factId: "hasNonSpouseSupportingPerson",
+    option: "--non-spouse-supporting-person",
+    key: "nonSpouseSupportingPerson",
+    help: "a s. 63(3) supporting person other than a spouse resided with you (limbs (a) or (c))",
+    boolean: true,
+    group: G_FAMILY,
+  },
+  {
+    factId: "nonSpouseSupportingPersonNetIncome",
+    option: "--supporting-person-income <dollars>",
+    key: "supportingPersonIncome",
+    help: "net income of the lowest-earning non-spouse s. 63(3) supporting person",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
     factId: "unusedTuitionCarryforward",
     option: "--unused-tuition-carryforward <dollars>",
     key: "unusedTuitionCarryforward",

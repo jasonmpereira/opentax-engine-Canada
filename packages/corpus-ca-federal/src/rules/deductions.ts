@@ -15,6 +15,11 @@
  * are alternatives, not cumulative: para. (b) opens "if the child is not a
  * person referred to in paragraph (a)".
  *
+ * s. 63(2) covers BOTH LIMBS of the s. 63(3) definition as of 2026-08-03 —
+ * a co-resident parent or s. 118 claimant under limbs (a) and (c), not just a
+ * spouse under limb (b). Keying on marital status alone let two co-resident
+ * parents who are neither married nor common-law escape the cap entirely.
+ *
  * s. 63(2) also computes as of 2026-08-01. Where a supporting person exists
  * and the TAXPAYER has the higher income, the deduction is capped at A x C —
  * the total of the per-child PERIODIC amounts (1/40 of each annual amount, so
@@ -235,21 +240,51 @@ export const deductionRules: Rule[] = [
         // s. 63(2) applies only where a supporting person exists AND the
         // taxpayer has the higher income. It is what requires the LOWER
         // earner to make the claim in the ordinary two-parent case.
+        //
+        // BOTH LIMBS OF THE DEFINITION, as of 2026-08-03. s. 63(3) makes a
+        // supporting person anyone other than the taxpayer who is (a) a parent
+        // of the child, (b) the taxpayer's spouse or common-law partner, or
+        // (c) someone who deducted an amount under s. 118 for the child, in
+        // each case having resided with the taxpayer at some point in the year
+        // or within 60 days after. This rule keyed only on limb (b), so two
+        // co-resident parents who are neither married nor common-law escaped
+        // the cap entirely and the higher earner could take the full
+        // deduction.
         cond: {
-          kind: "and",
+          kind: "or",
           args: [
             {
-              kind: "or",
+              kind: "and",
               args: [
-                { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "married" } },
-                { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "common-law" } },
+                {
+                  kind: "or",
+                  args: [
+                    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "married" } },
+                    { kind: "cmp", op: "eq", left: fact("maritalStatus"), right: { kind: "enum", value: "common-law" } },
+                  ],
+                },
+                {
+                  kind: "cmp",
+                  op: "gt",
+                  left: rule("ca.federal.income_without_child_care"),
+                  right: fact("spouseNetIncome"),
+                },
               ],
             },
+            // Limbs (a) and (c). The existence flag is separate from the
+            // income because nil income and "no such person" are different
+            // facts that give opposite answers here.
             {
-              kind: "cmp",
-              op: "gt",
-              left: rule("ca.federal.income_without_child_care"),
-              right: fact("spouseNetIncome"),
+              kind: "and",
+              args: [
+                fact("hasNonSpouseSupportingPerson"),
+                {
+                  kind: "cmp",
+                  op: "gt",
+                  left: rule("ca.federal.income_without_child_care"),
+                  right: fact("nonSpouseSupportingPersonNetIncome"),
+                },
+              ],
             },
           ],
         },

@@ -45112,6 +45112,13 @@ var facts = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" }
   },
   {
+    id: "unusedTuitionCarryforward",
+    type: "money",
+    min: "0",
+    description: "Unused federal tuition amount carried forward from prior years, as shown on the latest notice of assessment \u2014 Schedule 11 line 9, in dollars. ATTESTED, like every CRA-tracked balance in this corpus: s. 118.61(1) accumulates it across every year the individual has filed. Held as an AMOUNT, not a credit, which is how CRA's Schedule 11 tracks it. Pre-2017 education and textbook amounts are already folded into the assessed figure.",
+    default: { value: "0", rationale: "Assumed no unused tuition carried forward absent contrary input" }
+  },
+  {
     id: "volunteerFirefighterHours",
     type: "int",
     min: "0",
@@ -50401,8 +50408,109 @@ var nonRefundableCreditRules = [
     }
   },
   {
+    id: "ca.federal.protected_credit_amounts",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Part B amounts that rank ahead of tuition (line 101)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 118.61(2)(b); CRA Schedule 11 (5000-S11, 2025) line 12",
+      section: "para. 118.61(2)(b)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.61.html",
+      excerpt: "(b) the amount that would be the individual's tax payable under this Part for the year if no amount were deductible under this Division (other than an amount deductible under this section and any of subsections 118(1) to (10) and sections 118.01 to 118.07, 118.3 and 118.7)"
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    // EXACTLY the set para. 118.61(2)(b) protects, and exactly the T1's line
+    // 101: ss. 118(1)-(10), 118.01 to 118.07, 118.3 and 118.7. Everything
+    // BELOW line 101 on the return is excluded — student loan interest,
+    // tuition, the two transfers in, donations and medical — which is what
+    // makes tuition rank last and become carryforwardable.
+    formula: {
+      kind: "add",
+      args: [
+        rule25("ca.federal.basic_personal_amount"),
+        //                     30000
+        rule25("ca.federal.age_amount"),
+        //                                30100
+        rule25("ca.federal.spouse_amount"),
+        //                             30300
+        rule25("ca.federal.eligible_dependant_amount"),
+        //                 30400
+        rule25("ca.federal.canada_caregiver_amount_spouse_or_dependant"),
+        //30425
+        rule25("ca.federal.canada_caregiver_amount_other_dependants"),
+        //  30450
+        rule25("ca.federal.canada_caregiver_amount_infirm_children"),
+        //   30500
+        rule25("ca.federal.cpp_ei_premium_amount"),
+        //              30800-31217
+        rule25("ca.federal.volunteer_service_amount"),
+        //           31220/31240
+        rule25("ca.federal.canada_employment_amount"),
+        //                  31260
+        rule25("ca.federal.home_buyers_amount"),
+        //                        31270
+        rule25("ca.federal.home_accessibility_amount"),
+        //                 31285
+        rule25("ca.federal.adoption_expenses_amount"),
+        //                  31300
+        rule25("ca.federal.pension_income_amount"),
+        //                     31400
+        rule25("ca.federal.disability_amount"),
+        //                         31600
+        rule25("ca.federal.disability_transferred_amount")
+        //             31800
+      ]
+    }
+  },
+  {
+    id: "ca.federal.tuition_room",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Amount of tuition the year's tax can absorb (Schedule 11 line 13)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 118.61(2); CRA Schedule 11 (5000-S11, 2025) lines 11-13",
+      section: "para. 118.61(2)(b)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.61.html",
+      excerpt: 'Enter the amount from line 26000 of your return on line 11 if it is $57,375 or less. If it is more than $57,375, enter the result of the following calculation: Amount from line 76 of your return \xF7 14.5% \u2026 Enter the amount from line 101 of your return \u2026 Line 11 minus line 12 (if negative, enter "0") [CRA Schedule 11]'
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    // CRA'S DIVISION BY 14.5% IS THE WHOLE TRICK. Everything on Schedule 11 is
+    // an AMOUNT, so the tax limb of para. 118.61(2)(b) has to be expressed as
+    // one — dividing federal tax on taxable income by the appropriate
+    // percentage gives the amount of credit that tax could absorb.
+    //
+    // The form states two cases and they are the SAME expression. Below
+    // $57,375 the whole of taxable income sits in the first bracket, so tax is
+    // exactly 14.5% of it and tax / 14.5% IS taxable income. Above it the
+    // higher marginal rates make tax / 14.5% EXCEED taxable income, which is
+    // the point: credits are worth 14.5% while the tax was charged at more, so
+    // more tuition can be absorbed than a naive taxable-income cap would
+    // allow. Written once, as the division.
+    //
+    // mulDiv keeps it exact — tax x 10000 / 1450, with no reciprocal rate to
+    // round.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: {
+          kind: "mulDiv",
+          a: rule25("ca.federal.tax_before_credits"),
+          b: money17("1000000"),
+          c: money17("145000"),
+          round: "half-up"
+        },
+        right: rule25("ca.federal.protected_credit_amounts")
+      }
+    }
+  },
+  {
     id: "ca.federal.tuition_amount",
-    version: 2,
+    version: 3,
     jurisdiction: "ca.federal",
     title: "Tuition amount (line 32300)",
     citation: {
@@ -50435,17 +50543,50 @@ var nonRefundableCreditRules = [
     // floor guards an attested `trainingAmountLimit` that exceeds the year's
     // fees.
     //
-    // Actual eligible fees otherwise; no statutory cap. The carryforward
-    // (s. 118.61) and the transfer OUT to a parent or spouse (s. 118.9) are
-    // still not modelled — the fact holds the current year's fees only. The
-    // receiving side of a s. 118.9 transfer IS modelled, at line 32400.
+    // THE CARRYFORWARD LANDED 2026-08-03, and this rule is now Schedule 11's
+    // line 17 in full: line 14 plus line 16. The order matters and is the
+    // form's, not a choice — the CARRYFORWARD is claimed first against the
+    // available room, and only what it leaves is available for the current
+    // year's fees. Claiming the current year first would waste carryforward
+    // that has nowhere else to go, since this year's excess carries forward
+    // again and the balance does not expire.
+    //
+    // The TRANSFER OUT to a spouse, parent or grandparent (ss. 118.81, 118.9)
+    // still is not modelled, and does not need to be for this return: Schedule
+    // 11 computes it at line 20 onwards from what is left AFTER line 17, so it
+    // never changes the year's own claim. It matters only to next year's
+    // carryforward balance, which this single-year engine does not track. The
+    // RECEIVING side is modelled, at line 32400.
     formula: {
-      kind: "max0",
-      arg: {
-        kind: "sub",
-        left: fact23("tuitionFees"),
-        right: rule25("ca.federal.canada_training_credit")
-      }
+      kind: "add",
+      args: [
+        // Line 14: the carryforward, claimed FIRST and capped by the room.
+        { kind: "min", args: [fact23("unusedTuitionCarryforward"), rule25("ca.federal.tuition_room")] },
+        // Line 16: this year's fees, capped by whatever room the carryforward
+        // left. Line 15 is line 13 minus line 14, which is the same as the
+        // room less the carryforward actually claimed, floored at nil.
+        {
+          kind: "min",
+          args: [
+            {
+              kind: "max0",
+              arg: {
+                kind: "sub",
+                left: fact23("tuitionFees"),
+                right: rule25("ca.federal.canada_training_credit")
+              }
+            },
+            {
+              kind: "max0",
+              arg: {
+                kind: "sub",
+                left: rule25("ca.federal.tuition_room"),
+                right: { kind: "min", args: [fact23("unusedTuitionCarryforward"), rule25("ca.federal.tuition_room")] }
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   {
@@ -51701,6 +51842,22 @@ var FACT_FLAGS = [
     option: "--prov-transferred-from-spouse <dollars>",
     key: "provTransferredFromSpouse",
     help: "provincial amounts transferred from a spouse, line 58640 (attested)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "hasNonSpouseSupportingPerson",
+    option: "--non-spouse-supporting-person",
+    key: "nonSpouseSupportingPerson",
+    help: "a s. 63(3) supporting person other than a spouse resided with you (limbs (a) or (c))",
+    boolean: true,
+    group: G_FAMILY
+  },
+  {
+    factId: "nonSpouseSupportingPersonNetIncome",
+    option: "--supporting-person-income <dollars>",
+    key: "supportingPersonIncome",
+    help: "net income of the lowest-earning non-spouse s. 63(3) supporting person",
     boolean: false,
     group: G_FAMILY
   },
