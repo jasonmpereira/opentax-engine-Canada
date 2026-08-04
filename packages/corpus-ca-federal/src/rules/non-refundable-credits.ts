@@ -257,16 +257,48 @@ export const nonRefundableCreditRules: Rule[] = [
     effectiveTo: "2026-01-01",
     output: { type: "money" },
     parameters: {
-      // TY2025 base amount, CRA Federal Worksheet line 31600. The supplement
-      // for a person under 18 ($5,914, reduced by child care and attendant
-      // care over $3,464) is NOT modelled — no fact identifies the claimant
-      // as under 18, so only the base amount is available.
+      // TY2025 figures, CRA Federal Worksheet line 31600. The three are
+      // redundant and check each other: $10,138 base plus $5,914 maximum
+      // supplement is exactly the $16,052 ceiling the worksheet states
+      // separately.
       base: { value: c(10138), type: "money" },
+      maximumSupplement: { value: c(5914), type: "money" },
+      careThreshold: { value: c(3464), type: "money" },
     },
     formula: {
       kind: "if",
       cond: fact("hasDisabilityTaxCert"),
-      then: { kind: "param", name: "base" },
+      then: {
+        kind: "add",
+        args: [
+          { kind: "param", name: "base" },
+          // THE UNDER-18 SUPPLEMENT. The worksheet self-validates: $10,138 base
+          // plus $5,914 maximum supplement is exactly the $16,052 ceiling it
+          // states separately. The supplement is reduced dollar for dollar by
+          // child care and attendant care expenses above $3,464 — the same
+          // costs cannot both fund a deduction and enlarge this credit.
+          {
+            kind: "if",
+            cond: fact("isUnder18ForDisabilityAmount"),
+            then: {
+              kind: "max0",
+              arg: {
+                kind: "sub",
+                left: { kind: "param", name: "maximumSupplement" },
+                right: {
+                  kind: "max0",
+                  arg: {
+                    kind: "sub",
+                    left: fact("childCareAndAttendantCareExpensesClaimed"),
+                    right: { kind: "param", name: "careThreshold" },
+                  },
+                },
+              },
+            },
+            else: money("0"),
+          },
+        ],
+      },
       else: money("0"),
     },
   },
@@ -437,6 +469,49 @@ export const nonRefundableCreditRules: Rule[] = [
           ],
         },
       ],
+    },
+  },
+  {
+    id: "ca.federal.unused_tuition_carryforward_to_next_year",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Unused federal tuition carried to next year (Schedule 11 line 20)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 118.61(1); CRA Schedule 11 (5000-S11, 2025) lines 18-20",
+      section: "s. 118.61(1)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.61.html",
+      excerpt:
+        "Amount from line 10 of the previous page … Amount from line 17 of the previous page … Total unused federal tuition amount: Line 18 minus line 19 [CRA Schedule 11]",
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    // INFORMATIONAL — it changes nothing on this return and is not in any
+    // total. It exists because the engine could compute the carryforward all
+    // along and simply never reported it, which left a student unable to see
+    // the one number they need for next year.
+    //
+    // Total available (line 10) less what the room allowed them to claim
+    // (line 17). The transfer OUT to a spouse, parent or grandparent comes off
+    // this figure afterwards on Schedule 11 lines 21 onward, and is not
+    // modelled — so for a filer who transfers, this is the amount BEFORE the
+    // transfer.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: {
+          kind: "add",
+          args: [
+            fact("unusedTuitionCarryforward"),
+            {
+              kind: "max0",
+              arg: { kind: "sub", left: fact("tuitionFees"), right: rule("ca.federal.canada_training_credit") },
+            },
+          ],
+        },
+        right: rule("ca.federal.tuition_amount"),
+      },
     },
   },
   {

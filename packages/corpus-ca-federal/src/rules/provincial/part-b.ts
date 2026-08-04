@@ -69,6 +69,13 @@ export interface PartBAmounts {
   pensionMax: number;
   /** Line 58440 disability amount for self. */
   disability: number;
+  /**
+   * Line 58440's UNDER-18 supplement and the child-care/attendant-care
+   * threshold that reduces it, from the province's own Worksheet 428. Omit for
+   * Yukon, which takes the federal amount whole.
+   */
+  disabilitySupplement?: number;
+  disabilityCareThreshold?: number;
   /** The dollar ceiling in "whichever is less: $X or 3% of net income". */
   medicalCeiling: number;
   /** The province's lowest tax rate — Part B's multiplier. */
@@ -148,7 +155,28 @@ export function partBAmountsTotal(a: PartBAmounts): Expr {
       },
       // No age condition — s. 118(3) has none.
       { kind: "min", args: [money(c(a.pensionMax)), fact("taxablePensionIncome")] },
-      { kind: "if", cond: fact("hasDisabilityTaxCert"), then: money(c(a.disability)), else: money("0") },
+      // Line 58440, with the under-18 supplement each province states on its
+      // own worksheet. Saskatchewan is the outlier: its supplement equals its
+      // base ($13,986 each), so an under-18 claimant there can reach double.
+      {
+        kind: "if",
+        cond: fact("hasDisabilityTaxCert"),
+        then: {
+          kind: "add",
+          args: [
+            money(c(a.disability)),
+            a.disabilitySupplement === undefined
+              ? money("0")
+              : {
+                  kind: "if",
+                  cond: fact("isUnder18ForDisabilityAmount"),
+                  then: excess(money(c(a.disabilitySupplement)), excess(fact("childCareAndAttendantCareExpensesClaimed"), money(c(a.disabilityCareThreshold ?? 0)))),
+                  else: money("0"),
+                },
+          ],
+        },
+        else: money("0"),
+      },
       fact("cppContributionsPaid"),
       fact("eiPremiumsPaid"),
       fact("studentLoanInterest"),
@@ -168,6 +196,10 @@ export function partBAmountsTotal(a: PartBAmounts): Expr {
       fact("provincialDisabilityTransferredAmount"), //                  58480
       ...(a.hasTuitionTransferFromChild === false ? [] : [fact("provincialTuitionTransferredAmount")]), // 58600
       fact("provincialAmountsTransferredFromSpouse"), //                 58640
+      // Line 58729. ATTESTED as the allowable figure the worksheet produces:
+      // the floor is applied per dependant against THAT dependant's own net
+      // income, which no fact here can hold.
+      fact("medicalExpensesOtherDependants"), //                         58729
       excess(fact("medicalExpenses"), {
         kind: "min",
         args: [
@@ -300,6 +332,11 @@ export function partCCredits(minimumTaxCarryoverRate: RateLit): Expr {
       fact("provincialPoliticalContributionCredit"),
       fact("provincialLabourSponsoredCredit"),
       fact("provincialForeignTaxCredit"),
+      // The last few Part C credits with no line of their own — Ontario's and
+      // Nova Scotia's farm donation credits, BC's logging and food donation
+      // credits, Saskatchewan's T1237 and Newfoundland's direct equity and
+      // resort property credits. One attested total; see the fact.
+      fact("provincialOtherTaxCredits"),
     ],
   };
 }

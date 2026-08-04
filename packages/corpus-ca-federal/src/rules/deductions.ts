@@ -28,8 +28,11 @@
  * asked rather than refused. In the ordinary two-parent case this rule is what
  * requires the LOWER earner to make the claim.
  *
- * Also unmodelled: the periodic weekly limits for boarding schools and
- * overnight camps, which no fact distinguishes from ordinary child care.
+ * The s. 63(1) BOARDING SCHOOL and OVERNIGHT CAMP limit landed 2026-08-03.
+ * The residential portion of a claim is capped at the same periodic amounts
+ * times the weeks of attendance, because a residential placement buys lodging
+ * as well as care. It is asked as a SUBSET of childcareExpenses, so the
+ * ordinary filer reporting no camp reports nil and nothing changes.
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
@@ -44,11 +47,40 @@ const c = (dollars: number): string => String(BigInt(dollars) * 100n);
  * income, and the total of the per-child ANNUAL amounts. Shared, because
  * s. 63(2) caps this same figure rather than replacing it.
  */
+const PERIODIC_AMOUNTS: Expr = {
+  kind: "add",
+  args: [
+    { kind: "mulInt", base: { kind: "param", name: "periodicDisabledChild" }, count: fact("numChildrenWithDisabilityCert") },
+    { kind: "mulInt", base: { kind: "param", name: "periodicChildUnder7" }, count: fact("numChildrenUnder7") },
+    { kind: "mulInt", base: { kind: "param", name: "periodicOtherChild" }, count: fact("numOtherEligibleChildren") },
+  ],
+};
+
+/**
+ * s. 63(1)'s boarding-school and overnight-camp limit. The residential portion
+ * of the claim cannot exceed the periodic amounts times the weeks of
+ * attendance, because a residential placement buys lodging as well as care.
+ *
+ * Expressed as the EXCESS to be removed from the claim, so it is nil for the
+ * ordinary filer who reports no camp expenses at all.
+ */
+const BOARDING_SCHOOL_EXCESS: Expr = {
+  kind: "max0",
+  arg: {
+    kind: "sub",
+    left: fact("boardingSchoolOrOvernightCampExpenses"),
+    right: { kind: "mulInt", base: PERIODIC_AMOUNTS, count: fact("boardingSchoolOrOvernightCampWeeks") },
+  },
+};
+
 const SECTION_63_1: Expr = {
   kind: "min",
   args: [
-    // The amount actually paid.
-    fact("childcareExpenses"),
+    // The amount actually paid, LESS any boarding-school or overnight-camp
+    // spending above its own weekly limit. s. 63(1) caps the residential
+    // portion separately, so the excess is stripped before the other three
+    // limits are applied rather than after.
+    { kind: "max0", arg: { kind: "sub", left: fact("childcareExpenses"), right: BOARDING_SCHOOL_EXCESS } },
     // s. 63(1)(e)(i) — two thirds of earned income.
     {
       kind: "mulRate",
@@ -74,16 +106,15 @@ const SECTION_63_1: Expr = {
  * $200 and $125 a week against $11,000, $8,000 and $5,000. C is the number of
  * qualifying weeks.
  */
+/**
+ * The per-child PERIODIC amounts summed — s. 63(3) "periodic child care
+ * expense amount", 1/40 of each annual amount, so $275 / $200 / $125 a week.
+ * Used twice: by the s. 63(2) supporting-person cap and by the s. 63(1)
+ * boarding-school and overnight-camp limit.
+ */
 const SECTION_63_2_CAP: Expr = {
   kind: "mulInt",
-  base: {
-    kind: "add",
-    args: [
-      { kind: "mulInt", base: { kind: "param", name: "periodicDisabledChild" }, count: fact("numChildrenWithDisabilityCert") },
-      { kind: "mulInt", base: { kind: "param", name: "periodicChildUnder7" }, count: fact("numChildrenUnder7") },
-      { kind: "mulInt", base: { kind: "param", name: "periodicOtherChild" }, count: fact("numOtherEligibleChildren") },
-    ],
-  },
+  base: PERIODIC_AMOUNTS,
   count: fact("supportingPersonQualifyingWeeks"),
 };
 

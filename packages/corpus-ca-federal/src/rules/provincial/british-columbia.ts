@@ -77,6 +77,8 @@ export const britishColumbiaRules: Rule[] = [
       spouseMax: 11073,
       pensionMax: 1000,
       disability: 9699,
+      disabilitySupplement: 5659,
+      disabilityCareThreshold: 3285,
       medicalCeiling: 2689,
       creditRate: { num: "506", den: "10000" },
       donationTopRate: { num: "205", den: "1000" },

@@ -23619,6 +23619,33 @@ var facts = [
     default: { value: "0", rationale: "Assumed not registered for EI special benefits absent contrary input" }
   },
   {
+    id: "isUnder18ForDisabilityAmount",
+    type: "bool",
+    description: "The taxpayer claiming the disability amount for themselves was UNDER 18 at 31 December. Adds a supplement to T1 line 31600 and to line 58440 of the provincial Form 428 \u2014 federally up to $5,914 on top of the $10,138 base, giving the $16,052 maximum the worksheet states. Nil for the ordinary adult claimant, which is why the base alone was modelled until 2026-08-03.",
+    default: { value: false, rationale: "Assumed the disability claimant is 18 or older absent contrary input" }
+  },
+  {
+    id: "childCareAndAttendantCareExpensesClaimed",
+    type: "money",
+    min: "0",
+    description: "Total child care and attendant care expenses claimed for the disability claimant, by anyone \u2014 in dollars. Reduces the under-18 disability SUPPLEMENT dollar for dollar above a threshold ($3,464 federally), because the same costs cannot both fund a deduction and enlarge the credit. Only consulted where isUnder18ForDisabilityAmount is true.",
+    default: { value: "0", rationale: "Assumed no child care or attendant care expenses claimed absent contrary input" }
+  },
+  {
+    id: "medicalExpensesOtherDependants",
+    type: "money",
+    min: "0",
+    description: "ALLOWABLE amount of medical expenses for other dependants \u2014 T1 line 33199 and line 58729 of the provincial Form 428 \u2014 in dollars. ATTESTED as the allowable figure the worksheet produces, not the raw expenses: the floor is applied per dependant against THAT dependant's own net income, and this catalogue cannot hold a per-dependant income list. Enter the provincial figure where it differs; the two worksheets use different ceilings.",
+    default: { value: "0", rationale: "Assumed no medical expenses for other dependants absent contrary input" }
+  },
+  {
+    id: "provincialOtherTaxCredits",
+    type: "money",
+    min: "0",
+    description: "Any remaining provincial or territorial Part C tax credit from Form 428 that has no line of its own in this corpus, in dollars \u2014 a single attested total. The jurisdictions that still have one: Ontario's community food program donation credit for farmers; British Columbia's logging tax credit (Form FIN 542S/542P) and farmers' food donation credit; Saskatchewan's farm and small business capital gains credit (Form T1237); Nova Scotia's food bank tax credit for farmers; and Newfoundland's direct equity (T1272) and resort property investment (T1297) credits. All reduce provincial tax and none is refundable. NOT for the political contribution, labour-sponsored/venture capital, foreign tax or minimum tax carryover credits \u2014 those have their own facts or are computed, and entering them here would double-count.",
+    default: { value: "0", rationale: "Assumed no other provincial tax credits absent contrary input" }
+  },
+  {
     id: "provincialForm479Credits",
     type: "money",
     min: "0",
@@ -27013,7 +27040,26 @@ function partBAmountsTotal(a) {
       },
       // No age condition — s. 118(3) has none.
       { kind: "min", args: [money9(c7(a.pensionMax)), fact14("taxablePensionIncome")] },
-      { kind: "if", cond: fact14("hasDisabilityTaxCert"), then: money9(c7(a.disability)), else: money9("0") },
+      // Line 58440, with the under-18 supplement each province states on its
+      // own worksheet. Saskatchewan is the outlier: its supplement equals its
+      // base ($13,986 each), so an under-18 claimant there can reach double.
+      {
+        kind: "if",
+        cond: fact14("hasDisabilityTaxCert"),
+        then: {
+          kind: "add",
+          args: [
+            money9(c7(a.disability)),
+            a.disabilitySupplement === void 0 ? money9("0") : {
+              kind: "if",
+              cond: fact14("isUnder18ForDisabilityAmount"),
+              then: excess3(money9(c7(a.disabilitySupplement)), excess3(fact14("childCareAndAttendantCareExpensesClaimed"), money9(c7(a.disabilityCareThreshold ?? 0)))),
+              else: money9("0")
+            }
+          ]
+        },
+        else: money9("0")
+      },
       fact14("cppContributionsPaid"),
       fact14("eiPremiumsPaid"),
       fact14("studentLoanInterest"),
@@ -27038,6 +27084,11 @@ function partBAmountsTotal(a) {
       // 58600
       fact14("provincialAmountsTransferredFromSpouse"),
       //                 58640
+      // Line 58729. ATTESTED as the allowable figure the worksheet produces:
+      // the floor is applied per dependant against THAT dependant's own net
+      // income, which no fact here can hold.
+      fact14("medicalExpensesOtherDependants"),
+      //                         58729
       excess3(fact14("medicalExpenses"), {
         kind: "min",
         args: [
@@ -27103,7 +27154,12 @@ function partCCredits(minimumTaxCarryoverRate) {
       },
       fact14("provincialPoliticalContributionCredit"),
       fact14("provincialLabourSponsoredCredit"),
-      fact14("provincialForeignTaxCredit")
+      fact14("provincialForeignTaxCredit"),
+      // The last few Part C credits with no line of their own — Ontario's and
+      // Nova Scotia's farm donation credits, BC's logging and food donation
+      // credits, Saskatchewan's T1237 and Newfoundland's direct equity and
+      // resort property credits. One attested total; see the fact.
+      fact14("provincialOtherTaxCredits")
     ]
   };
 }
@@ -27119,6 +27175,8 @@ var AB_PART_B_AMOUNTS = {
   spouseBase: 22323,
   pensionMax: 1719,
   disability: 17219,
+  disabilitySupplement: 12922,
+  disabilityCareThreshold: 3524,
   medicalCeiling: 2884,
   creditRate: { num: "8", den: "100" },
   donationFirstRate: { num: "60", den: "100" },
@@ -27219,9 +27277,11 @@ var albertaRules = [
     // Alberta dividend tax credit, Worksheet AB428 line 61520: 8.12% of the
     // grossed-up eligible dividend and 2.18% of the non-eligible.
     //
-    // Not modelled: the political contributions credit (maximum $1,000), the
-    // provincial foreign tax credit, the minimum tax carryover at 35%, and the
-    // Form T89 stock savings plan credit.
+    // The political contribution, labour-sponsored and provincial foreign tax
+    // credits are ATTESTED through partCCredits; the minimum tax carryover is
+    // COMPUTED at Alberta's 35%.
+    //
+    // Still not modelled: the Form T89 stock savings plan credit.
     formula: excess3(excess3({
       kind: "add",
       // Line 61510 joins tax on taxable income BEFORE the credits come off,
@@ -27297,6 +27357,8 @@ var britishColumbiaRules = [
       spouseMax: 11073,
       pensionMax: 1e3,
       disability: 9699,
+      disabilitySupplement: 5659,
+      disabilityCareThreshold: 3285,
       medicalCeiling: 2689,
       creditRate: { num: "506", den: "10000" },
       donationTopRate: { num: "205", den: "1000" },
@@ -27377,10 +27439,13 @@ var britishColumbiaRules = [
     // nothing replaced them on the return, so unlike Ontario there is nothing
     // added after the floor.
     //
-    // Not modelled: the logging tax credit, political contribution credit,
-    // employee share ownership and venture capital credits, the farmers' food
-    // donation credit, the provincial foreign tax credit, and the BC minimum
-    // tax carryover.
+    // The political contribution credit, the employee share ownership and
+    // venture capital credits and the provincial foreign tax credit are
+    // ATTESTED through partCCredits; the minimum tax carryover is COMPUTED at
+    // BC's 34.9%.
+    //
+    // Still not modelled: the logging tax credit and the farmers' food
+    // donation credit.
     formula: excess3(
       excess3(rule16("ca.bc.tax_before_reduction"), rule16("ca.bc.tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.
@@ -27435,6 +27500,8 @@ var saskatchewanRules = [
       spouseMax: 19491,
       pensionMax: 1e3,
       disability: 13986,
+      disabilitySupplement: 13986,
+      disabilityCareThreshold: 3277,
       medicalCeiling: 2681,
       creditRate: { num: "105", den: "1000" },
       donationTopRate: { num: "145", den: "1000" },
@@ -27464,10 +27531,12 @@ var saskatchewanRules = [
     // Saskatchewan dividend tax credit, Worksheet SK428 line 61520: 11% of
     // the grossed-up eligible dividend and 2.519% of the non-eligible.
     //
-    // Not modelled: the farm and small business capital gains credit (Form
-    // T1237), the political contributions credit (maximum $650), the
-    // labour-sponsored venture capital credit (maximum $875), the provincial
-    // foreign tax credit and the 50% minimum tax carryover.
+    // The political contribution, labour-sponsored venture capital and
+    // provincial foreign tax credits are ATTESTED through partCCredits; the
+    // minimum tax carryover is COMPUTED at 50%.
+    //
+    // Still not modelled: the farm and small business capital gains credit
+    // (Form T1237).
     formula: excess3({
       kind: "add",
       // Line 61510 joins tax on taxable income BEFORE the credits come off,
@@ -27646,6 +27715,8 @@ var manitobaRules = [
       spouseBase: 9134,
       pensionMax: 1e3,
       disability: 6180,
+      disabilitySupplement: 3605,
+      disabilityCareThreshold: 2112,
       medicalCeiling: 1728,
       creditRate: { num: "108", den: "1000" },
       donationTopRate: { num: "174", den: "1000" },
@@ -27664,9 +27735,9 @@ var manitobaRules = [
     // Manitoba dividend tax credit, Worksheet MB428 line 61520: 8% of the
     // grossed-up eligible dividend and 0.7835% of the non-eligible.
     //
-    // Not modelled: the political contribution credit (maximum $1,000), the
-    // labour-sponsored funds credit (Form T1256-1), the provincial foreign
-    // tax credit and the 50% minimum tax carryover.
+    // All four are now handled: the political contribution, labour-sponsored
+    // (Form T1256-1) and provincial foreign tax credits are ATTESTED through
+    // partCCredits, and the minimum tax carryover is COMPUTED at 50%.
     formula: excess3({
       kind: "add",
       // Line 61510 joins tax on taxable income BEFORE the credits come off,
@@ -27737,6 +27808,8 @@ var newBrunswickRules = [
       spouseBase: 11550,
       pensionMax: 1e3,
       disability: 10010,
+      disabilitySupplement: 5839,
+      disabilityCareThreshold: 3420,
       medicalCeiling: 2798,
       creditRate: { num: "94", den: "1000" },
       donationTopRate: { num: "1795", den: "10000" }
@@ -27801,9 +27874,10 @@ var newBrunswickRules = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Not modelled: the political contribution credit, the labour-sponsored
-    // venture capital and small business investor credits, the provincial
-    // foreign tax credit, and the 57% minimum tax carryover.
+    // All four are now handled: the political contribution, labour-sponsored
+    // venture capital and small business investor, and provincial foreign tax
+    // credits are ATTESTED through partCCredits, and the minimum tax carryover
+    // is COMPUTED at 57%.
     formula: excess3(
       excess3(rule19("ca.nb.tax_before_reduction"), rule19("ca.nb.low_income_tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.
@@ -27861,6 +27935,8 @@ var novaScotiaRules = [
       spouseMax: 11744,
       pensionMax: 1173,
       disability: 7341,
+      disabilitySupplement: 3449,
+      disabilityCareThreshold: 2346,
       medicalCeiling: 1637,
       creditRate: { num: "879", den: "10000" },
       donationTopRate: { num: "21", den: "100" }
@@ -27927,10 +28003,11 @@ var novaScotiaRules = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Not modelled: the political contribution credit (maximum $750), the
-    // food bank tax credit for farmers, the labour-sponsored venture capital
-    // credit (maximum $2,000), the provincial foreign tax credit, and the
-    // 57.5% minimum tax carryover.
+    // The political contribution, labour-sponsored venture capital and
+    // provincial foreign tax credits are ATTESTED through partCCredits; the
+    // minimum tax carryover is COMPUTED at 57.5%.
+    //
+    // Still not modelled: the food bank tax credit for farmers.
     formula: excess3(
       excess3(rule20("ca.ns.tax_before_reduction"), rule20("ca.ns.low_income_tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.
@@ -27994,6 +28071,8 @@ var territoryRules = [
       spouseBase: 17842,
       pensionMax: 1e3,
       disability: 14469,
+      disabilitySupplement: 5914,
+      disabilityCareThreshold: 3464,
       medicalCeiling: 2834,
       creditRate: { num: "59", den: "1000" },
       donationTopRate: { num: "1405", den: "10000" }
@@ -28009,9 +28088,11 @@ var territoryRules = [
     effectiveTo: "2026-01-01",
     output: { type: "money" },
     // NWT dividend tax credit: 11.5% eligible, 6% non-eligible.
-    // Not modelled: the political contribution credit, the cost of living tax
-    // credit, the provincial foreign tax credit and the 45% minimum tax
-    // carryover.
+    // The political contribution and provincial foreign tax credits are
+    // ATTESTED through partCCredits; the minimum tax carryover is COMPUTED at
+    // 45%.
+    //
+    // Still not modelled: the NWT cost of living tax credit.
     formula: excess3({
       kind: "add",
       // Line 61510 joins tax on taxable income BEFORE the credits come off,
@@ -28068,6 +28149,8 @@ var territoryRules = [
       spouseBase: 19274,
       pensionMax: 2e3,
       disability: 16405,
+      disabilitySupplement: 5914,
+      disabilityCareThreshold: 3464,
       medicalCeiling: 2834,
       creditRate: { num: "4", den: "100" },
       donationTopRate: { num: "115", den: "1000" }
@@ -28088,8 +28171,9 @@ var territoryRules = [
     // in PART C against tax, not as a Part B amount, so it is worth its full
     // face value rather than 4% of it.
     //
-    // Not modelled: the political contribution credit, the provincial foreign
-    // tax credit and the 45% minimum tax carryover.
+    // All three are now handled: the political contribution and provincial
+    // foreign tax credits are ATTESTED through partCCredits, and the minimum
+    // tax carryover is COMPUTED at Nunavut's 45%.
     formula: excess3(
       excess3({
         kind: "add",
@@ -28342,6 +28426,8 @@ var atlanticRules = [
       spouseBase: 13687,
       pensionMax: 1e3,
       disability: 6890,
+      disabilitySupplement: 4019,
+      disabilityCareThreshold: 2354,
       medicalCeiling: 1678,
       creditRate: { num: "95", den: "1000" },
       donationTopRate: { num: "19", den: "100" }
@@ -28412,8 +28498,9 @@ var atlanticRules = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Not modelled: the political contribution credit, the provincial foreign
-    // tax credit and the 57.5% minimum tax carryover.
+    // All three are now handled: the political contribution and provincial
+    // foreign tax credits are ATTESTED through partCCredits, and the minimum
+    // tax carryover is COMPUTED at PEI's 57.5%.
     formula: excess3(
       excess3(rule22("ca.pe.tax_before_reduction"), rule22("ca.pe.low_income_tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.
@@ -28464,6 +28551,8 @@ var atlanticRules = [
       spouseBase: 9948,
       pensionMax: 1e3,
       disability: 7467,
+      disabilitySupplement: 3514,
+      disabilityCareThreshold: 2987,
       medicalCeiling: 2410,
       creditRate: { num: "87", den: "1000" },
       donationTopRate: { num: "218", den: "1000" }
@@ -28547,9 +28636,12 @@ var atlanticRules = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Not modelled: the political contribution credit, the direct equity and
-    // resort property investment credits, the venture capital credit, the
-    // provincial foreign tax credit and the 60% minimum tax carryover.
+    // The political contribution, venture capital and provincial foreign tax
+    // credits are ATTESTED through partCCredits; the minimum tax carryover is
+    // COMPUTED at Newfoundland's 60%.
+    //
+    // Still not modelled: the direct equity and resort property investment
+    // credits.
     formula: excess3(
       excess3(rule22("ca.nl.tax_before_reduction"), rule22("ca.nl.low_income_tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.
@@ -28677,6 +28769,8 @@ var ontarioRules = [
       spouseMax: 10823,
       pensionMax: 1762,
       disability: 10298,
+      disabilitySupplement: 6007,
+      disabilityCareThreshold: 3518,
       medicalCeiling: 2885,
       creditRate: { num: "505", den: "10000" },
       donationTopRate: { num: "1116", den: "10000" },
@@ -28913,11 +29007,15 @@ var ontarioRules = [
     // The health premium is ADDED after the floor, not inside it — a filer
     // with nil Ontario tax still pays the premium.
     //
-    // Not modelled: the provincial foreign tax credit (T2036), the community
-    // food program donation credit for farmers, the Ontario minimum tax
-    // carryover, and tax on split income. The LIFT credit IS modelled — see
-    // ca.on.lift_credit above; leaving it out was the one failing checkpoint
-    // in the first TaxTips comparison.
+    // The provincial foreign tax credit (T2036) is ATTESTED through
+    // partCCredits, the Ontario minimum tax carryover is COMPUTED at 24.63%,
+    // and tax on split income is modelled above — added after the credits and
+    // kept out of the surtax, as Ontario's form directs. The LIFT credit is
+    // modelled too; leaving it out was the one failing checkpoint in the first
+    // TaxTips comparison.
+    //
+    // Still not modelled: the community food program donation credit for
+    // farmers.
     formula: {
       kind: "add",
       args: [
@@ -29154,16 +29252,48 @@ var nonRefundableCreditRules = [
     effectiveTo: "2026-01-01",
     output: { type: "money" },
     parameters: {
-      // TY2025 base amount, CRA Federal Worksheet line 31600. The supplement
-      // for a person under 18 ($5,914, reduced by child care and attendant
-      // care over $3,464) is NOT modelled — no fact identifies the claimant
-      // as under 18, so only the base amount is available.
-      base: { value: c8(10138), type: "money" }
+      // TY2025 figures, CRA Federal Worksheet line 31600. The three are
+      // redundant and check each other: $10,138 base plus $5,914 maximum
+      // supplement is exactly the $16,052 ceiling the worksheet states
+      // separately.
+      base: { value: c8(10138), type: "money" },
+      maximumSupplement: { value: c8(5914), type: "money" },
+      careThreshold: { value: c8(3464), type: "money" }
     },
     formula: {
       kind: "if",
       cond: fact23("hasDisabilityTaxCert"),
-      then: { kind: "param", name: "base" },
+      then: {
+        kind: "add",
+        args: [
+          { kind: "param", name: "base" },
+          // THE UNDER-18 SUPPLEMENT. The worksheet self-validates: $10,138 base
+          // plus $5,914 maximum supplement is exactly the $16,052 ceiling it
+          // states separately. The supplement is reduced dollar for dollar by
+          // child care and attendant care expenses above $3,464 — the same
+          // costs cannot both fund a deduction and enlarge this credit.
+          {
+            kind: "if",
+            cond: fact23("isUnder18ForDisabilityAmount"),
+            then: {
+              kind: "max0",
+              arg: {
+                kind: "sub",
+                left: { kind: "param", name: "maximumSupplement" },
+                right: {
+                  kind: "max0",
+                  arg: {
+                    kind: "sub",
+                    left: fact23("childCareAndAttendantCareExpensesClaimed"),
+                    right: { kind: "param", name: "careThreshold" }
+                  }
+                }
+              }
+            },
+            else: money17("0")
+          }
+        ]
+      },
       else: money17("0")
     }
   },
@@ -30832,6 +30962,8 @@ var INDIVIDUAL_GROUPS = {
     "birthYear",
     "isAge65OrOlder",
     "hasDisabilityTaxCert",
+    "isUnder18ForDisabilityAmount",
+    "childCareAndAttendantCareExpensesClaimed",
     "hasPermanentEstablishmentOutsideProvince",
     "incomeEarnedInProvinceOfResidence",
     "isYukonFirstNationsSettlementLandResident"
@@ -30893,6 +31025,8 @@ var INDIVIDUAL_GROUPS = {
     "numOtherEligibleChildren",
     "numChildrenWithDisabilityCert",
     "supportingPersonQualifyingWeeks",
+    "boardingSchoolOrOvernightCampExpenses",
+    "boardingSchoolOrOvernightCampWeeks",
     "movingExpenses",
     "registeredPensionPlanDeduction",
     "fhsaDeduction",
@@ -30944,7 +31078,9 @@ var INDIVIDUAL_GROUPS = {
     "provincialPoliticalContributionCredit",
     "provincialLabourSponsoredCredit",
     "provincialForeignTaxCredit",
-    "provincialForm479Credits"
+    "provincialForm479Credits",
+    "provincialOtherTaxCredits",
+    "medicalExpensesOtherDependants"
   ],
   benefits: [
     "numCcbChildrenUnder6",

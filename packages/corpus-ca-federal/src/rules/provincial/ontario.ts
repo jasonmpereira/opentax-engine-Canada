@@ -108,6 +108,8 @@ export const ontarioRules: Rule[] = [
       spouseMax: 10823,
       pensionMax: 1762,
       disability: 10298,
+      disabilitySupplement: 6007,
+      disabilityCareThreshold: 3518,
       medicalCeiling: 2885,
       creditRate: { num: "505", den: "10000" },
       donationTopRate: { num: "1116", den: "10000" },

@@ -177,6 +177,8 @@ export const manitobaRules: Rule[] = [
       spouseBase: 9134,
       pensionMax: 1000,
       disability: 6180,
+      disabilitySupplement: 3605,
+      disabilityCareThreshold: 2112,
       medicalCeiling: 1728,
       creditRate: { num: "108", den: "1000" },
       donationTopRate: { num: "174", den: "1000" },

@@ -69,6 +69,8 @@ export const newBrunswickRules: Rule[] = [
       spouseBase: 11550,
       pensionMax: 1000,
       disability: 10010,
+      disabilitySupplement: 5839,
+      disabilityCareThreshold: 3420,
       medicalCeiling: 2798,
       creditRate: { num: "94", den: "1000" },
       donationTopRate: { num: "1795", den: "10000" },

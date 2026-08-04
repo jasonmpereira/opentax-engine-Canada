@@ -70,6 +70,8 @@ export const novaScotiaRules: Rule[] = [
       spouseMax: 11744,
       pensionMax: 1173,
       disability: 7341,
+      disabilitySupplement: 3449,
+      disabilityCareThreshold: 2346,
       medicalCeiling: 1637,
       creditRate: { num: "879", den: "10000" },
       donationTopRate: { num: "21", den: "100" },

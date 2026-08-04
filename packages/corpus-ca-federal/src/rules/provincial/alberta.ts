@@ -33,6 +33,8 @@ const AB_PART_B_AMOUNTS = {
   spouseBase: 22323,
   pensionMax: 1719,
   disability: 17219,
+  disabilitySupplement: 12922,
+  disabilityCareThreshold: 3524,
   medicalCeiling: 2884,
   creditRate: { num: "8", den: "100" },
   donationFirstRate: { num: "60", den: "100" },

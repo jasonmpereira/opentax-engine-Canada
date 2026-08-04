@@ -69,6 +69,8 @@ export const saskatchewanRules: Rule[] = [
       spouseMax: 19491,
       pensionMax: 1000,
       disability: 13986,
+      disabilitySupplement: 13986,
+      disabilityCareThreshold: 3277,
       medicalCeiling: 2681,
       creditRate: { num: "105", den: "1000" },
       donationTopRate: { num: "145", den: "1000" },

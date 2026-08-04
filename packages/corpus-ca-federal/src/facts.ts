@@ -1046,6 +1046,53 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed not registered for EI special benefits absent contrary input" },
   },
   {
+    id: "boardingSchoolOrOvernightCampExpenses",
+    type: "money",
+    min: "0",
+    description:
+      "The portion of childcareExpenses paid for a BOARDING SCHOOL or OVERNIGHT CAMP, in dollars — a subset of childcareExpenses, not an addition to it. ITA s. 63(1) caps this portion separately at the weekly periodic amount per child ($275, $200 or $125 by band) times the number of weeks, because a residential placement covers lodging as well as care.",
+    default: { value: "0", rationale: "Assumed no boarding school or overnight camp expenses absent contrary input" },
+  },
+  {
+    id: "boardingSchoolOrOvernightCampWeeks",
+    type: "int",
+    min: "0",
+    description:
+      "Number of weeks of boarding school or overnight camp attendance in the year. Multiplied by the per-child periodic amounts to cap the boarding-school portion of the s. 63(1) claim.",
+    default: { value: "0", rationale: "Assumed no boarding school or camp weeks absent contrary input" },
+  },
+  {
+    id: "isUnder18ForDisabilityAmount",
+    type: "bool",
+    description:
+      "The taxpayer claiming the disability amount for themselves was UNDER 18 at 31 December. Adds a supplement to T1 line 31600 and to line 58440 of the provincial Form 428 — federally up to $5,914 on top of the $10,138 base, giving the $16,052 maximum the worksheet states. Nil for the ordinary adult claimant, which is why the base alone was modelled until 2026-08-03.",
+    default: { value: false, rationale: "Assumed the disability claimant is 18 or older absent contrary input" },
+  },
+  {
+    id: "childCareAndAttendantCareExpensesClaimed",
+    type: "money",
+    min: "0",
+    description:
+      "Total child care and attendant care expenses claimed for the disability claimant, by anyone — in dollars. Reduces the under-18 disability SUPPLEMENT dollar for dollar above a threshold ($3,464 federally), because the same costs cannot both fund a deduction and enlarge the credit. Only consulted where isUnder18ForDisabilityAmount is true.",
+    default: { value: "0", rationale: "Assumed no child care or attendant care expenses claimed absent contrary input" },
+  },
+  {
+    id: "medicalExpensesOtherDependants",
+    type: "money",
+    min: "0",
+    description:
+      "ALLOWABLE amount of medical expenses for other dependants — T1 line 33199 and line 58729 of the provincial Form 428 — in dollars. ATTESTED as the allowable figure the worksheet produces, not the raw expenses: the floor is applied per dependant against THAT dependant's own net income, and this catalogue cannot hold a per-dependant income list. Enter the provincial figure where it differs; the two worksheets use different ceilings.",
+    default: { value: "0", rationale: "Assumed no medical expenses for other dependants absent contrary input" },
+  },
+  {
+    id: "provincialOtherTaxCredits",
+    type: "money",
+    min: "0",
+    description:
+      "Any remaining provincial or territorial Part C tax credit from Form 428 that has no line of its own in this corpus, in dollars — a single attested total. The jurisdictions that still have one: Ontario's community food program donation credit for farmers; British Columbia's logging tax credit (Form FIN 542S/542P) and farmers' food donation credit; Saskatchewan's farm and small business capital gains credit (Form T1237); Nova Scotia's food bank tax credit for farmers; and Newfoundland's direct equity (T1272) and resort property investment (T1297) credits. All reduce provincial tax and none is refundable. NOT for the political contribution, labour-sponsored/venture capital, foreign tax or minimum tax carryover credits — those have their own facts or are computed, and entering them here would double-count.",
+    default: { value: "0", rationale: "Assumed no other provincial tax credits absent contrary input" },
+  },
+  {
     id: "provincialForm479Credits",
     type: "money",
     min: "0",
