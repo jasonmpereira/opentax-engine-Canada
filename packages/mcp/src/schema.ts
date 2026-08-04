@@ -156,6 +156,9 @@ export const INDIVIDUAL_GROUPS: Record<string, readonly string[]> = {
     "foreignNonBusinessTaxPaid",
     "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
     "splitIncome",
+    "workersCompensationBenefits",
+    "socialAssistancePayments",
+    "netFederalSupplements",
     "pensionableEmploymentEarnings",
   ],
   deductions: [

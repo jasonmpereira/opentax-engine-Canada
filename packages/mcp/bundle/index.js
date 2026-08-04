@@ -26683,8 +26683,15 @@ var netTaxRules = [
     // just a smaller total. This rule makes the absence detectable: it refuses
     // whenever a fact shows one of them is in play. Callers wanting a
     // completeness-checked answer evaluate this alongside net_tax.
-    // As of the FPFAA research (2026-07-29) there is NO known unmodelled
-    // ADDITIVE component of line 42000 left. The guard is retained, and
+    // TOSI PROVED THIS GUARD CAN BE WRONG. The note here read "there is NO
+    // known unmodelled ADDITIVE component of line 42000 left" until
+    // 2026-08-03, when a line-by-line sweep of the T1 against the corpus found
+    // the tax on split income (s. 120.4, line 40424) feeding line 40400 and
+    // thence 42900 and 42000, entirely unmodelled. The guard could not catch
+    // it, because the guard only knows what it was told. It is now modelled.
+    //
+    // The lesson is the sweep, not the guard: "no known gap" means only that
+    // nobody has looked lately. The guard is retained, and
     // deliberately yields nil rather than being deleted: the next additive
     // gap (AMT under s. 127.5, decision D2) belongs here the moment work on
     // it starts, and a guard that has to be re-invented is a guard that will
@@ -30577,6 +30584,9 @@ var INDIVIDUAL_GROUPS = {
     "foreignNonBusinessTaxPaid",
     "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
     "splitIncome",
+    "workersCompensationBenefits",
+    "socialAssistancePayments",
+    "netFederalSupplements",
     "pensionableEmploymentEarnings"
   ],
   deductions: [

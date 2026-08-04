@@ -153,6 +153,18 @@ export const taxableIncomeRules: Rule[] = [
         rule("ca.federal.net_capital_losses"),
         rule("ca.federal.non_capital_losses_other_years"),
         rule("ca.federal.capital_gains_deduction"),
+        // Line 25000, the other side of line 14700. s. 110(1)(f) deducts
+        // workers' compensation, social assistance and net federal
+        // supplements in computing TAXABLE income, having included them in
+        // total income — so they raise net income and nothing else.
+        //
+        // STATED EXCEPTION: where a filer reports net federal supplements AND
+        // the Federal Worksheet's line 9 exceeds $93,454, CRA reduces this
+        // deduction. That combination is close to impossible — the GIS is
+        // itself income-tested far below that figure — and the corpus takes
+        // the full deduction, which UNDERSTATES taxable income in that one
+        // case.
+        rule("ca.federal.other_payments"),
       ],
     },
   },

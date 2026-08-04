@@ -822,6 +822,30 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" },
   },
   {
+    id: "workersCompensationBenefits",
+    type: "money",
+    min: "0",
+    description:
+      "Workers' compensation benefits, box 10 of the T5007 slip — T1 line 14400, in dollars. Included in TOTAL income at line 14700 and deducted again at line 25000 in computing TAXABLE income, so it changes no tax directly. It does raise NET income at line 23600, which is what the Canada Child Benefit, the GST/HST credit, the Canada Workers Benefit, the OAS recovery tax, the medical expense floor and the provincial low-income reductions all measure on.",
+    default: { value: "0", rationale: "Assumed no workers' compensation benefits absent contrary input" },
+  },
+  {
+    id: "socialAssistancePayments",
+    type: "money",
+    min: "0",
+    description:
+      "Social assistance payments, T1 line 14500, in dollars. Treated exactly as workers' compensation is: into total income at line 14700, out again at line 25000, and counted in net income throughout.",
+    default: { value: "0", rationale: "Assumed no social assistance payments absent contrary input" },
+  },
+  {
+    id: "netFederalSupplements",
+    type: "money",
+    min: "0",
+    description:
+      "Net federal supplements — the Guaranteed Income Supplement and Allowance, box 21 of the T4A(OAS) slip — T1 line 14600, in dollars. Same treatment as lines 14400 and 14500, with one exception noted in the rule: where a filer reports line 14600 AND has more than $93,454 of the Federal Worksheet's line 9 amount, the line 25000 deduction is reduced. That combination is close to impossible, since the GIS is itself income-tested far below that.",
+    default: { value: "0", rationale: "Assumed no net federal supplements absent contrary input" },
+  },
+  {
     id: "splitIncome",
     type: "money",
     min: "0",

@@ -151,6 +151,41 @@ export const incomeRules: Rule[] = [
         // provincial low-income reductions.
         fact("uccbIncome"),
         fact("rdspIncome"),
+        // Line 14700: workers' compensation, social assistance and net federal
+        // supplements. They belong in TOTAL income and are taken out again at
+        // line 25000 in computing TAXABLE income, so they change no tax
+        // directly — but they raise NET income at line 23600, which is what
+        // every income-tested benefit, the OAS recovery tax and the medical
+        // floor measure on. Omitting them overstated benefits.
+        rule("ca.federal.other_payments"),
+      ],
+    },
+  },
+];
+
+/** T1 line 14700 — the three "other payments" that are income but not taxable. */
+export const otherPaymentsRules: Rule[] = [
+  {
+    id: "ca.federal.other_payments",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Workers' compensation, social assistance and net federal supplements (line 14700)",
+    citation: {
+      source:
+        "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), subparas. 56(1)(a)(i) and (vi), paras. 56(1)(r), (u); s. 110(1)(f); CRA form 5006-R (2025) lines 14400-14700",
+      section: "para. 56(1)(u); subpara. 110(1)(f)(ii)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-110.html",
+      excerpt:
+        "For the purpose of computing the taxable income of a taxpayer for a taxation year, there may be deducted such of the following amounts as are applicable … (f) … (ii) an amount that is … a social assistance payment made on the basis of a means, needs or income test … (iii) workers' compensation … to the extent that it is included in computing the taxpayer's income for the year",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    formula: {
+      kind: "add",
+      args: [
+        fact("workersCompensationBenefits"),
+        fact("socialAssistancePayments"),
+        fact("netFederalSupplements"),
       ],
     },
   },
