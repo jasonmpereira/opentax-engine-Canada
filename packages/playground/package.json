@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@invaro/opentax-core": "workspace:*",
-    "@invaro/opentax-corpus-us-federal": "workspace:*"
+    "@opencantax/corpus-ca-federal": "workspace:*"
   },
   "devDependencies": {
     "esbuild": "^0.28.1"

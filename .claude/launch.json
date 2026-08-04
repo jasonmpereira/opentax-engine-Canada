@@ -2,16 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "site",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "dev",
-        "--prefix",
-        "site"
-      ],
-      "port": 3000,
-      "autoPort": true
+      "name": "opencantax-playground",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "http-server", "packages/playground/dist", "-p", "4173", "-c-1"],
+      "port": 4173
     }
   ]
 }

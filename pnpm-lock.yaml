@@ -137,9 +137,9 @@ importers:
       '@invaro/opentax-core':
         specifier: workspace:*
         version: link:../core
-      '@invaro/opentax-corpus-us-federal':
+      '@opencantax/corpus-ca-federal':
         specifier: workspace:*
-        version: link:../corpus-us-federal
+        version: link:../corpus-ca-federal
     devDependencies:
       esbuild:
         specifier: ^0.28.1

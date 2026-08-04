@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>opentax playground — a tax calculator that shows its work</title>
+<title>opencantax playground — a Canadian tax calculator that shows its work</title>
 <style>
 :root {
   --paper: #FAF9F4;
@@ -194,7 +194,7 @@ footer code { font-family: var(--mono); font-style: normal; font-size: 0.78rem; 
 <div class="sheet">
   <header>
     <div class="masthead">
-      <h1>opentax<span class="tld"> playground</span></h1>
+      <h1>opencantax<span class="tld"> playground</span></h1>
       <p class="tagline">a tax calculator that shows its work — running entirely in your tab</p>
     </div>
     <div class="seal" id="seal"></div>
@@ -210,66 +210,71 @@ footer code { font-family: var(--mono); font-style: normal; font-size: 0.78rem; 
       <div class="presets" id="presets" aria-label="Example scenarios"></div>
 
       <fieldset>
-        <legend>Filing</legend>
-        <div class="field"><label for="f-status">Filing status</label><span class="lead"></span>
-          <select id="f-status">
-            <option value="mfj">Married filing jointly</option>
-            <option value="single">Single</option>
-            <option value="hoh">Head of household</option>
-            <option value="mfs">Married filing separately</option>
-            <option value="qss">Qualifying surviving spouse</option>
-          </select></div>
-        <div class="field"><label for="f-year">Tax year</label><span class="lead"></span>
+        <legend>You</legend>
+        <div class="row">
+          <div class="field"><label for="f-province">Province on 31 December</label><span class="lead"></span>
+            <select id="f-province"></select></div>
+          <div class="field"><label for="f-marital">Marital status</label><span class="lead"></span>
+            <select id="f-marital">
+              <option value="single">Single</option>
+              <option value="married">Married</option>
+              <option value="common-law">Common-law</option>
+              <option value="separated">Separated</option>
+              <option value="divorced">Divorced</option>
+              <option value="widowed">Widowed</option>
+            </select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="f-birthYear">Year of birth</label><span class="lead"></span>
+            <input type="number" id="f-birthYear" min="1900" step="1" placeholder="1985"></div>
+          <div class="field"><label for="f-year">Tax year</label><span class="lead"></span>
           <select id="f-year">
-            <option value="2026-07-06">2026 (current law)</option>
             <option value="2025-12-31">2025</option>
+            <option value="2026-12-31">2026 — refuses, CRA has not published</option>
           </select></div>
-        <div class="field"><label for="f-kids">Qualifying children under 17</label><span class="lead"></span>
+          <div class="field"><label for="f-kids">Children under 18</label><span class="lead"></span>
           <input type="number" id="f-kids" min="0" step="1" placeholder="0"></div>
-        <div class="checks" style="margin-top:8px">
+        </div>
+        <div class="checks">
           <label><input type="checkbox" id="f-age65"> 65 or older</label>
-          <label><input type="checkbox" id="f-blind"> blind</label>
-          <label><input type="checkbox" id="f-age25" checked> at least 25</label>
-          <label><input type="checkbox" id="f-dependent"> claimable as a dependent</label>
+          <label><input type="checkbox" id="f-disability"> approved T2201 disability certificate</label>
+          <label><input type="checkbox" id="f-eligibleDependant"> claiming an eligible dependant</label>
         </div>
         <div class="checks conditional" id="cond-spouse">
           <label><input type="checkbox" id="f-spouse65"> spouse 65 or older</label>
-          <label><input type="checkbox" id="f-spouseBlind"> spouse blind</label>
         </div>
-        <div class="checks conditional" id="cond-mfs">
-          <label><input type="checkbox" id="f-spouseItemizes"> spouse itemizes on their return</label>
+        <div class="field conditional" id="cond-quebec">
+          <span class="lead">Quebec files a separate TP-1 with Revenu Qu&eacute;bec, so there is no Form 428 and no line 42800. The engine refuses rather than reporting nil.</span>
         </div>
       </fieldset>
 
       <fieldset>
         <legend>Income</legend>
-        <div class="field"><label for="f-wages">Wages (W-2 box 1)</label><span class="lead"></span><input type="text" id="f-wages" placeholder="$0" inputmode="decimal"></div>
-        <div class="field"><label for="f-interest">Taxable interest</label><span class="lead"></span><input type="text" id="f-interest" placeholder="$0" inputmode="decimal"></div>
-        <div class="field"><label for="f-gains">LT capital gains + qualified dividends</label><span class="lead"></span><input type="text" id="f-gains" placeholder="$0" inputmode="decimal"></div>
-        <div class="field"><label for="f-seProfit">Self-employment net profit</label><span class="lead"></span><input type="text" id="f-seProfit" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-employment">Employment income (T4 box 14)</label><span class="lead"></span><input type="text" id="f-employment" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-selfEmployment">Self-employment income</label><span class="lead"></span><input type="text" id="f-selfEmployment" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-interest">Interest and other investment income</label><span class="lead"></span><input type="text" id="f-interest" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-eligibleDivs">Eligible dividends (actual)</label><span class="lead"></span><input type="text" id="f-eligibleDivs" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-gains">Capital gains</label><span class="lead"></span><input type="text" id="f-gains" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-pension">Pension income</label><span class="lead"></span><input type="text" id="f-pension" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-cpp">CPP or QPP benefits</label><span class="lead"></span><input type="text" id="f-cpp" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-oas">Old Age Security</label><span class="lead"></span><input type="text" id="f-oas" placeholder="$0" inputmode="decimal"></div>
+        <div class="field conditional" id="cond-spouse2"><label for="f-spouseIncome">Spouse&rsquo;s net income</label><span class="lead"></span><input type="text" id="f-spouseIncome" placeholder="$0" inputmode="decimal"></div>
       </fieldset>
 
       <fieldset>
-        <legend>Deductions &amp; adjustments</legend>
-        <div class="field"><label for="f-salt">State &amp; local taxes paid</label><span class="lead"></span><input type="text" id="f-salt" placeholder="$0" inputmode="decimal"></div>
-        <div class="field"><label for="f-mortgageInterest">Home mortgage interest</label><span class="lead"></span><input type="text" id="f-mortgageInterest" placeholder="$0" inputmode="decimal"></div>
-        <div class="field conditional" id="cond-mortgage"><label for="f-mortgageBalance">— average mortgage balance</label><span class="lead"></span><input type="text" id="f-mortgageBalance" placeholder="$0" inputmode="decimal"></div>
-        <div class="field"><label for="f-medical">Unreimbursed medical expenses</label><span class="lead"></span><input type="text" id="f-medical" placeholder="$0" inputmode="decimal"></div>
-        <div class="field"><label for="f-charity">Cash charitable contributions</label><span class="lead"></span><input type="text" id="f-charity" placeholder="$0" inputmode="decimal"></div>
-        <div class="field"><label for="f-tips">Qualified tips</label><span class="lead"></span><input type="text" id="f-tips" placeholder="$0" inputmode="decimal"></div>
-        <div class="field conditional" id="cond-tips"><label for="f-occupation">— tipped occupation</label><span class="lead"></span>
-          <select id="f-occupation"></select></div>
-        <div class="field"><label for="f-overtime">Qualified overtime premium</label><span class="lead"></span><input type="text" id="f-overtime" placeholder="$0" inputmode="decimal"></div>
-        <div class="field"><label for="f-carLoan">Car loan interest</label><span class="lead"></span><input type="text" id="f-carLoan" placeholder="$0" inputmode="decimal"></div>
+        <legend>Deductions &amp; credits</legend>
+        <div class="field"><label for="f-rrspDeduction">RRSP deduction</label><span class="lead"></span><input type="text" id="f-rrspDeduction" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-childcare">Child care expenses (s. 63)</label><span class="lead"></span><input type="text" id="f-childcare" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-unionDues">Union and professional dues</label><span class="lead"></span><input type="text" id="f-unionDues" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-tuition">Tuition fees</label><span class="lead"></span><input type="text" id="f-tuition" placeholder="$0" inputmode="decimal"></div>
         <div class="field"><label for="f-studentLoan">Student loan interest</label><span class="lead"></span><input type="text" id="f-studentLoan" placeholder="$0" inputmode="decimal"></div>
-        <div class="field"><label for="f-hsa">HSA contribution (personal)</label><span class="lead"></span><input type="text" id="f-hsa" placeholder="$0" inputmode="decimal"></div>
-        <div class="field conditional" id="cond-hsa"><label for="f-hsaCoverage">— HDHP coverage</label><span class="lead"></span>
-          <select id="f-hsaCoverage"><option value="self">self-only</option><option value="family">family</option></select></div>
+        <div class="field"><label for="f-medical">Medical expenses</label><span class="lead"></span><input type="text" id="f-medical" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-donations">Charitable donations</label><span class="lead"></span><input type="text" id="f-donations" placeholder="$0" inputmode="decimal"></div>
       </fieldset>
 
       <fieldset>
         <legend>Payments</legend>
-        <div class="field"><label for="f-withheld">Federal tax withheld so far</label><span class="lead"></span><input type="text" id="f-withheld" placeholder="$0" inputmode="decimal"></div>
+        <div class="field"><label for="f-withheld">Income tax deducted (T4 box 22)</label><span class="lead"></span><input type="text" id="f-withheld" placeholder="$0" inputmode="decimal"></div>
       </fieldset>
 
       <button type="submit" class="compute-btn">Compute — and show the proof</button>
@@ -277,14 +282,14 @@ footer code { font-family: var(--mono); font-style: normal; font-size: 0.78rem; 
 
     <div class="result" id="result">
       <p class="placeholder">Fill in the facts (or pick an example) and compute. The answer arrives
-      with its full derivation — every rule cited to the statute or Rev. Proc. it came from — and a
+      with its full derivation — every rule cited to the Income Tax Act or CRA form it came from — and a
       proof file you can verify offline. If the encoded law can't answer, it refuses; it never guesses.</p>
     </div>
   </section>
 
   <section id="pane-verify" class="verify" role="tabpanel" hidden>
     <p class="lede">Paste a proof artifact (the JSON from “Download proof” here, or
-    <code style="font-family:var(--mono);font-size:.85em">opentax eval … --proof out.json</code> on the CLI).
+    <code style="font-family:var(--mono);font-size:.85em">opencantax eval … --proof out.json</code> on the CLI).
     Your browser re-derives every step against its own copy of the rule corpus and compares — no server involved.</p>
     <textarea id="proof-input" spellcheck="false" aria-label="Proof artifact JSON"></textarea>
     <div class="verifyrow">
@@ -296,7 +301,7 @@ footer code { font-family: var(--mono); font-style: normal; font-size: 0.78rem; 
 
   <footer>
     Computation and citation, not tax advice. The same corpus, hashes and all, runs the CLI:
-    <code>pnpm opentax eval --status mfj --wages 120000 --kids 2</code> · Apache-2.0
+    <code>pnpm opentax eval --province ON --employment-income 85000</code> · Apache-2.0
   </footer>
 </div>
 <script type="module" src="./main.ts"></script>

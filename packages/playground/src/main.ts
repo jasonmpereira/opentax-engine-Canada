@@ -14,13 +14,12 @@ import {
   UnhandledEnumCaseError,
 } from "@invaro/opentax-core";
 import type { DerivationNode, ProofArtifact, TypedValueJSON } from "@invaro/opentax-core";
-// PHASE 4, NOT YET RETARGETED. The playground still runs the US corpus
-// because its FORM is US-shaped — filing status, a Treasury tipped-occupation
-// picker, tips and overtime inputs. Swapping the import alone would render a
-// Canadian engine behind an American questionnaire, which is worse than
-// either state. It needs an HTML + form rewrite against the 33-fact Canadian
-// catalogue, not a one-line change. Tracked as the last open Phase 4 item.
-import { DEFAULT_TARGET, getCorpus, TIPPED_OCCUPATIONS } from "@invaro/opentax-corpus-us-federal";
+// RETARGETED TO CANADA 2026-08-03. The note that stood here said swapping the
+// import alone would put a Canadian engine behind an American questionnaire —
+// which was right, so the form was rewritten with it: province and marital
+// status instead of filing status, T1 income lines instead of W-2 boxes, and
+// a ledger that follows the return's own steps.
+import { getCorpus, PROVINCES } from "@opencantax/corpus-ca-federal";
 
 const corpus = getCorpus();
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T =>
@@ -67,29 +66,30 @@ function centsOf(root: DerivationNode, ruleId: string): bigint | null {
 // ── the filing form ─────────────────────────────────────────────────────────
 
 const MONEY_FIELDS: [string, string][] = [
-  ["f-wages", "wages"],
-  ["f-interest", "taxableInterest"],
-  ["f-gains", "longTermCapitalGains"],
-  ["f-seProfit", "selfEmploymentNetProfit"],
-  ["f-salt", "stateAndLocalTaxesPaid"],
-  ["f-mortgageInterest", "mortgageInterestPaid"],
-  ["f-mortgageBalance", "mortgageAverageBalance"],
+  ["f-employment", "employmentIncome"],
+  ["f-selfEmployment", "selfEmploymentIncome"],
+  ["f-interest", "interestIncome"],
+  ["f-eligibleDivs", "eligibleDividends"],
+  ["f-gains", "capitalGains"],
+  ["f-pension", "taxablePensionIncome"],
+  ["f-oas", "oasBenefits"],
+  ["f-cpp", "cppQppBenefits"],
+  ["f-rrspDeduction", "rrspDeduction"],
+  ["f-childcare", "childcareExpenses"],
+  ["f-unionDues", "unionDues"],
+  ["f-tuition", "tuitionFees"],
   ["f-medical", "medicalExpenses"],
-  ["f-charity", "charitableCashContributions"],
-  ["f-tips", "qualifiedTips"],
-  ["f-overtime", "qualifiedOvertimePremium"],
-  ["f-carLoan", "carLoanInterest"],
+  ["f-donations", "charitableDonations"],
   ["f-studentLoan", "studentLoanInterest"],
-  ["f-hsa", "hsaContribution"],
-  ["f-withheld", "federalTaxWithheld"],
+  ["f-spouseIncome", "spouseNetIncome"],
+  ["f-withheld", "incomeTaxDeducted"],
 ];
 
 const CHECKBOXES: [string, string][] = [
   ["f-age65", "isAge65OrOlder"],
-  ["f-blind", "isBlind"],
+  ["f-disability", "hasDisabilityTaxCert"],
   ["f-spouse65", "spouseIsAge65OrOlder"],
-  ["f-spouseBlind", "spouseIsBlind"],
-  ["f-dependent", "isClaimedAsDependent"],
+  ["f-eligibleDependant", "hasEligibleDependant"],
 ];
 
 function moneyOf(id: string): string | null {
@@ -101,11 +101,18 @@ function moneyOf(id: string): string | null {
 
 function collectFacts(): Record<string, unknown> {
   const plain: Record<string, unknown> = {
-    filingStatus: ($("f-status") as HTMLSelectElement).value,
-    isAtLeastAge25: ($("f-age25") as HTMLInputElement).checked,
+    // Province drives Form 428 through ca.provincial_tax, which dispatches on
+    // it. Quebec is in the list and REFUSES, on purpose: a Quebec resident
+    // files a TP-1, so there is no line 42800 amount to show.
+    province: ($("f-province") as HTMLSelectElement).value,
+    maritalStatus: ($("f-marital") as HTMLSelectElement).value,
+    birthYear: Number(($("f-birthYear") as HTMLInputElement).value || "1985"),
   };
   const kids = ($("f-kids") as HTMLInputElement).value.trim();
-  if (kids) plain.qualifyingChildren = Number(kids);
+  if (kids) {
+    plain.numCcbChildren6to17 = Number(kids);
+    plain.numDependentChildrenUnder19 = Number(kids);
+  }
   for (const [id, factId] of MONEY_FIELDS) {
     const v = moneyOf(id);
     if (v !== null) plain[factId] = v;
@@ -113,55 +120,56 @@ function collectFacts(): Record<string, unknown> {
   for (const [id, factId] of CHECKBOXES) {
     if (($(id) as HTMLInputElement).checked) plain[factId] = true;
   }
-  if (plain.filingStatus === "mfs") {
-    plain.spouseItemizes = ($("f-spouseItemizes") as HTMLInputElement).checked;
-  }
-  if (plain.qualifiedTips) {
-    plain.occupation = ($("f-occupation") as HTMLSelectElement).value;
-  }
-  if (plain.hsaContribution) {
-    plain.hsaCoverage = ($("f-hsaCoverage") as HTMLSelectElement).value;
-  }
+  // The spouse's income is only asked for where there IS a spouse, and it is
+  // load-bearing: the spousal amount, the CWB's family income and the Atlantic
+  // low-income reductions all turn on it.
+  if (plain.maritalStatus === "single") delete plain.spouseNetIncome;
   return plain;
 }
 
 // conditional field visibility mirrors what the engine will actually demand
 function refreshConditionals(): void {
-  const status = ($("f-status") as HTMLSelectElement).value;
-  $("cond-spouse").classList.toggle("on", status === "mfj");
-  $("cond-mfs").classList.toggle("on", status === "mfs");
-  $("cond-mortgage").classList.toggle("on", moneyOf("f-mortgageInterest") !== null);
-  $("cond-tips").classList.toggle("on", moneyOf("f-tips") !== null);
-  $("cond-hsa").classList.toggle("on", moneyOf("f-hsa") !== null);
+  const marital = ($("f-marital") as HTMLSelectElement).value;
+  const hasSpouse = marital !== "single";
+  $("cond-spouse").classList.toggle("on", hasSpouse);
+  $("cond-spouse2").classList.toggle("on", hasSpouse);
+  $("cond-quebec").classList.toggle("on", ($("f-province") as HTMLSelectElement).value === "QC");
 }
 
 // ── presets: real scenarios from the fixture suite ──────────────────────────
 
 interface Preset { label: string; set: Record<string, string | boolean> }
 const PRESETS: Preset[] = [
-  { label: "W-2 family", set: { "f-status": "mfj", "f-wages": "120000", "f-kids": "2" } },
+  { label: "Ontario employee", set: { "f-province": "ON", "f-employment": "85000" } },
   {
-    label: "Homeowner, itemizing",
-    set: {
-      "f-status": "mfj", "f-wages": "300000", "f-salt": "50000",
-      "f-mortgageInterest": "30000", "f-mortgageBalance": "900000",
-      "f-medical": "30000", "f-charity": "10000",
-    },
+    label: "One-earner couple, two kids",
+    set: { "f-province": "ON", "f-marital": "married", "f-employment": "90000", "f-spouseIncome": "0", "f-kids": "2" },
   },
-  { label: "Freelancer", set: { "f-status": "single", "f-seProfit": "80000" } },
-  { label: "SALT phase-down", set: { "f-status": "single", "f-wages": "550000", "f-salt": "45000" } },
   {
-    label: "EITC cliff (1¢ of interest)",
-    // TY2025: the § 32(i) investment-income limit is exactly $11,950 —
-    // one cent past it destroys the whole credit
-    set: { "f-status": "hoh", "f-wages": "30000", "f-kids": "2", "f-interest": "11950", "f-year": "2025-12-31" },
+    label: "BC senior, OAS clawback",
+    // The OAS recovery tax (s. 180.2) bites above $93,454 of net income, and
+    // para. 60(w) deducts it again at line 23600 — two effects from one number.
+    set: { "f-province": "BC", "f-age65": true, "f-birthYear": "1955", "f-pension": "95000", "f-oas": "8700", "f-cpp": "14000" },
   },
-  { label: "Tipped bartender", set: { "f-status": "single", "f-wages": "48000", "f-tips": "14000" } },
+  {
+    label: "Alberta freelancer",
+    // The 2025 restructuring: an 8% first bracket and an 8% credit rate.
+    set: { "f-province": "AB", "f-selfEmployment": "80000" },
+  },
+  {
+    label: "Student, tuition capped by income",
+    // Schedule 11: the claim is limited to what the year's tax can absorb.
+    set: { "f-province": "ON", "f-employment": "20000", "f-tuition": "15000" },
+  },
+  {
+    label: "Quebec — refuses, by design",
+    // Quebec files a TP-1, so there is no Form 428 and no line 42800.
+    set: { "f-province": "QC", "f-employment": "70000" },
+  },
 ];
 
 function applyPreset(p: Preset): void {
   ($("facts-form") as HTMLFormElement).reset();
-  ($("f-age25") as HTMLInputElement).checked = true;
   for (const [id, value] of Object.entries(p.set)) {
     const el = $(id) as HTMLInputElement | HTMLSelectElement;
     if (typeof value === "boolean") (el as HTMLInputElement).checked = value;
@@ -173,9 +181,9 @@ function applyPreset(p: Preset): void {
 
 // ── the answer: summary ledger + assumptions + proof tree ──────────────────
 
-const STATUS_LABEL: Record<string, string> = {
-  single: "Single", mfj: "Married filing jointly", mfs: "Married filing separately",
-  hoh: "Head of household", qss: "Qualifying surviving spouse",
+const MARITAL_LABEL: Record<string, string> = {
+  single: "Single", married: "Married", "common-law": "Common-law",
+  separated: "Separated", divorced: "Divorced", widowed: "Widowed",
 };
 
 function el(tag: string, className?: string, text?: string): HTMLElement {
@@ -196,70 +204,64 @@ function ledgerRow(label: string, amount: bigint, note?: string): HTMLElement {
 
 function renderLedger(proof: ProofArtifact, withholdingMode: boolean): HTMLElement {
   const root = proof.root;
-  const agi = centsOf(root, "us.federal.agi") ?? 0n;
-  const stdDed = centsOf(root, "us.federal.standard_deduction") ?? 0n;
-  const senior = centsOf(root, "us.federal.senior_deduction") ?? 0n;
-  const tips = centsOf(root, "us.federal.tips_deduction") ?? 0n;
-  const overtime = centsOf(root, "us.federal.overtime_deduction") ?? 0n;
-  const carLoan = centsOf(root, "us.federal.car_loan_interest_deduction") ?? 0n;
-  const charityNI = centsOf(root, "us.federal.charitable_deduction_nonitemizer") ?? 0n;
-  const qbi = centsOf(root, "us.federal.qbi_deduction") ?? 0n;
-  const elected = centsOf(root, "us.federal.deduction_election");
-  const itemized = centsOf(root, "us.federal.itemized_deductions") ?? 0n;
-  const taxable = centsOf(root, "us.federal.taxable_income") ?? 0n;
-  const before = centsOf(root, "us.federal.income_tax_before_credits") ?? 0n;
-  const amt = centsOf(root, "us.federal.amt") ?? 0n;
-  const ctc = centsOf(root, "us.federal.ctc") ?? 0n;
-  const education = centsOf(root, "us.federal.education.nonrefundable") ?? 0n;
-  const refundable = centsOf(root, "us.federal.refundable_credits") ?? 0n;
-  const otherTaxes = centsOf(root, "us.federal.other_taxes") ?? 0n;
-  const net = withholdingMode
-    ? (centsOf(root, "us.federal.net_tax") ?? 0n)
-    : BigInt(root.value.value as string);
-
-  const itemizing = elected !== null && itemized > stdDed + charityNI;
-  const deductions = (elected ?? stdDed + charityNI) + senior + tips + overtime + carLoan + qbi;
-  const dedParts = [
-    itemizing ? "itemized — Schedule A" : "standard deduction",
-    senior > 0n ? "senior" : null, tips > 0n ? "tips" : null,
-    overtime > 0n ? "overtime" : null, carLoan > 0n ? "car loan" : null,
-    !itemizing && charityNI > 0n ? "charitable" : null, qbi > 0n ? "QBI" : null,
-  ].filter(Boolean).join(" + ");
+  // The T1's own steps, in the return's order. Every id here is a rule in the
+  // corpus, so a line that cannot be found renders as nil rather than lying.
+  const totalIncome = centsOf(root, "ca.federal.total_income") ?? 0n;
+  const deductions = centsOf(root, "ca.federal.total_deductions") ?? 0n;
+  const netIncome = centsOf(root, "ca.federal.net_income") ?? 0n;
+  const taxable = centsOf(root, "ca.federal.taxable_income") ?? 0n;
+  const beforeCredits = centsOf(root, "ca.federal.tax_before_credits") ?? 0n;
+  const nrCredits = centsOf(root, "ca.federal.non_refundable_credits") ?? 0n;
+  const netFederal = centsOf(root, "ca.federal.net_tax") ?? 0n;
+  const provincial = centsOf(root, "ca.provincial_tax");
+  const oasRecovery = centsOf(root, "ca.federal.social_benefits_repayment") ?? 0n;
+  const refundable = centsOf(root, "ca.federal.total_refundable_credits") ?? 0n;
+  const payable = centsOf(root, "ca.federal.total_payable");
 
   const card = el("div", "ledger reveal");
-  const status = STATUS_LABEL[String(proof.facts.filingStatus?.value ?? "")] ?? "Taxpayer";
-  card.append(el("h2", undefined, `${status} · tax year ${proof.asOf.slice(0, 4)}`));
+  const marital = MARITAL_LABEL[String(proof.facts.maritalStatus?.value ?? "")] ?? "Taxpayer";
+  const province = String(proof.facts.province?.value ?? "");
+  card.append(el("h2", undefined, `${marital} · ${province} · tax year ${proof.asOf.slice(0, 4)}`));
   card.append(el("div", "asof", `computed under the law in force ${proof.asOf}`));
-  card.append(ledgerRow("Income (AGI)", agi));
-  card.append(ledgerRow("− Deductions", deductions, dedParts));
-  card.append(ledgerRow("= Taxable income", taxable));
-  card.append(ledgerRow("Tax before credits", before));
-  if (amt > 0n) card.append(ledgerRow("+ Alternative minimum tax", amt, "Form 6251"));
-  if (education + ctc + refundable > 0n) {
-    card.append(ledgerRow("− Credits", education + ctc + refundable));
-  }
-  if (otherTaxes > 0n) card.append(ledgerRow("+ Other taxes", otherTaxes, "SE tax / Add’l Medicare / NIIT"));
 
-  const totalRow = ledgerRow(
-    withholdingMode ? "Tax for the year" : net < 0n ? "Your refund" : "You owe",
-    net < 0n ? -net : net,
-  );
-  totalRow.classList.add("total");
-  if (net < 0n) totalRow.classList.add("refund");
-  card.append(totalRow);
+  card.append(ledgerRow("Total income", totalIncome, "line 15000"));
+  if (deductions > 0n) card.append(ledgerRow("− Deductions", deductions, "line 23300"));
+  if (oasRecovery > 0n) card.append(ledgerRow("− Social benefits repayment", oasRecovery, "para. 60(w), line 23500"));
+  card.append(ledgerRow("= Net income", netIncome, "line 23600"));
+  if (taxable !== netIncome) card.append(ledgerRow("= Taxable income", taxable, "line 26000"));
+  card.append(ledgerRow("Federal tax before credits", beforeCredits, "s. 117(2)"));
+  if (nrCredits > 0n) card.append(ledgerRow("− Non-refundable credits", nrCredits, "14.5% appropriate percentage"));
+  card.append(ledgerRow("= Net federal tax", netFederal, "line 42000"));
+  // Rendered only when the proof actually carries it. `?? 0n` here would turn
+  // "not in this derivation" into "$0.00 of provincial tax", which is the
+  // exact species of silent wrong this engine exists to refuse.
+  if (provincial !== null) {
+    card.append(ledgerRow("+ Provincial tax", provincial, `Form ${province}428, line 42800`));
+  }
+  if (oasRecovery > 0n) card.append(ledgerRow("+ OAS recovery tax", oasRecovery, "s. 180.2, line 42200"));
+
+  if (payable !== null) {
+    const total = ledgerRow("Total payable", payable, "line 43500");
+    total.classList.add("total");
+    card.append(total);
+    if (refundable > 0n) card.append(ledgerRow("− Refundable credits", refundable, "CWB, GST/HST credit, CCB…"));
+  }
 
   if (withholdingMode) {
     const balance = BigInt(root.value.value as string);
-    const withheld = net - balance;
-    card.append(ledgerRow("− Withheld so far", withheld));
-    const due = ledgerRow(balance < 0n ? "Refund expected next April" : "Balance due next April",
-      balance < 0n ? -balance : balance);
+    const withheld = centsOf(root, "ca.federal.total_credits") ?? 0n;
+    card.append(ledgerRow("− Credits and tax withheld", withheld, "line 48200"));
+    const due = ledgerRow(
+      balance < 0n ? "Refund" : "Balance owing",
+      balance < 0n ? -balance : balance,
+      balance < 0n ? "line 48400" : "line 48500 — due 30 April 2026",
+    );
     due.classList.add("total");
     if (balance < 0n) due.classList.add("refund");
     card.append(due);
-  } else if (net > 0n && agi > 0n) {
-    const bps = Number((net * 10000n) / agi);
-    card.append(el("div", "effective", `${(bps / 100).toFixed(1)}% of income`));
+  } else if (payable !== null && payable > 0n && totalIncome > 0n) {
+    const bps = Number((payable * 10000n) / totalIncome);
+    card.append(el("div", "effective", `${(bps / 100).toFixed(1)}% of total income`));
   }
   return card;
 }
@@ -387,13 +389,21 @@ function renderRefusal(err: unknown): void {
 function compute(): void {
   try {
     const plain = collectFacts();
-    const target = plain.federalTaxWithheld !== undefined
-      ? "us.federal.balance_due"
-      : DEFAULT_TARGET;
+    // Jason's rule: do not report tax payable unless asked for it AND given
+    // the tax withheld. Entering withholding is the ask, and it moves the
+    // target to the bottom line of the return.
+    // NOT DEFAULT_TARGET. That is net FEDERAL tax (line 42000), which does not
+    // reach line 42800 — so a Quebec return computed against it succeeds, and
+    // the ledger's provincial row silently rendered $0.00 instead of the
+    // refusal Quebec is owed. Targeting total payable puts line 42800 in the
+    // proof, so Quebec refuses here as it should.
+    const target = plain.incomeTaxDeducted !== undefined
+      ? "ca.federal.refund_or_balance_owing"
+      : "ca.federal.total_payable";
     const asOf = ($("f-year") as HTMLSelectElement).value;
     const facts = coerceFacts(corpus, plain);
     const { proof } = evaluate(corpus, facts, { asOf, target });
-    renderResult(proof, target === "us.federal.balance_due");
+    renderResult(proof, target === "ca.federal.refund_or_balance_owing");
   } catch (err) {
     renderRefusal(err);
   }
@@ -454,17 +464,17 @@ function init(): void {
     `${corpus.rules.length} rules · tax years 2025–2026 · engine + corpus + verifier compiled into this page`);
   $("seal").append(left, right);
 
-  const occ = $("f-occupation") as HTMLSelectElement;
-  for (const o of TIPPED_OCCUPATIONS) {
+  // Province drives Form 428. Quebec is deliberately IN the list even though
+  // it refuses: a Quebec resident files a TP-1, and showing the refusal is
+  // more honest than hiding the option.
+  const prov = $("f-province") as HTMLSelectElement;
+  for (const code of PROVINCES) {
     const opt = document.createElement("option");
-    opt.value = o.slug;
-    opt.textContent = o.name;
-    occ.append(opt);
+    opt.value = code;
+    opt.textContent = code === "QC" ? "QC — files a TP-1 (refuses)" : code;
+    prov.append(opt);
   }
-  const other = document.createElement("option");
-  other.value = "other";
-  other.textContent = "not on the Treasury list";
-  occ.append(other);
+  prov.value = "ON";
 
   const presets = $("presets");
   for (const p of PRESETS) {
