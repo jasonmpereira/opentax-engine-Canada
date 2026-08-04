@@ -362,7 +362,7 @@ export const territoryRules: Rule[] = [
           url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/yt432.html",
           cite: "CRA Form YT432, Yukon First Nations Income Tax Credit",
           needed:
-            "Model Form YT432. The credit is a stated share of Yukon tax plus a share of federal tax, both set by the individual First Nation's personal income tax agreement, so the shares must be pinned per First Nation rather than as a single territorial parameter.",
+            "Read Form YT432 and pin the shares PER FIRST NATION. CRA describes the form as computing \"the part of your federal and territorial tax that is transferred to the self-governing Yukon First Nation government responsible for the Settlement Land where you resided\" — a reallocation between governments, which raises the possibility that TOTAL payable is unchanged and only the split differs. That is not a licence to compute it: whether line 63860 leaves total payable unchanged is itself unverified, and the shares are set in each First Nation's own self-government personal income tax agreement, of which there are eleven. CRA's YT432 pages return HTTP 403 from this environment, so the form has not been read.",
         },
       },
       else: excess({

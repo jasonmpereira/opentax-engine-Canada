@@ -1,6 +1,6 @@
 # Gap register — OpenCanTax, TY2025
 
-**As at 2026-08-03.** 181 rules, 132 facts, 1,014 tests, 96 assertions validated
+**As at 2026-08-03.** 182 rules, 138 facts, 1,027 tests, 96 assertions validated
 against TaxTips.ca across the federal return and all twelve Form 428
 jurisdictions.
 
@@ -47,14 +47,31 @@ different brackets, credits and definitions, not a Form 428 variant.
 
 ### C2. Yukon First Nations income tax credit — `ca.yt.provincial_tax`
 
-Form YT432. A citizen of a self-governing Yukon First Nation resident on that
-First Nation's settlement land claims a credit that abates a **share of both
-Yukon and federal tax** under the First Nation's own self-government and
-personal income tax agreement. This corpus models neither share, and the amount
-can be a large fraction of the whole liability rather than a marginal credit.
+Form YT432. Researched again on 2026-08-03, and the research **sharpened the
+refusal rather than closing it.**
 
-*To close:* the shares must be pinned **per First Nation**, not as a single
-territorial parameter.
+CRA describes YT432 as computing *"the part of your federal and territorial tax
+that is transferred to the self-governing Yukon First Nation government
+responsible for the Settlement Land where you resided."* So it is a
+**reallocation between governments**, not necessarily a reduction in what the
+filer owes in total — which raises the possibility that total payable is
+unchanged and only the split is wrong.
+
+That possibility is *not* a licence to compute. Two things remain unknown, and
+both are load-bearing:
+
+1. Whether line 63860 leaves total payable unchanged or genuinely reduces it.
+2. The shares themselves, which are set in **each First Nation's own
+   self-government personal income tax agreement** — there are eleven
+   self-governing Yukon First Nations, and nothing found suggests a single
+   territorial rate.
+
+CRA's own YT432 pages return HTTP 403 from this environment, so the form could
+not be read. Guessing that "it nets out" would be exactly the plausible-wrong
+answer this engine exists to refuse.
+
+*To close:* read Form YT432 itself, and pin the shares per First Nation rather
+than as one territorial parameter.
 
 ### ~~C3. Canada Carbon Rebate~~ — RESOLVED 2026-08-03
 
