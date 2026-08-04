@@ -1,7 +1,7 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:51b20c1c87736659cb269b5726026e8e45dc6988c5ea738c23717c36d8c74ed1",
+  "merkleRoot": "sha256:304e6d22ebbfda7fa62d9bf53273bf584817cae0cd5577a439b3edd5159d9e2b",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 182,
   "factCount": 138,
@@ -32,7 +32,7 @@
     "ca.federal.basic_federal_tax@2": "sha256:ee2b3c7727be98328f3cd02569ace486fd40111cbd8590cbab4e206ea3c39b71",
     "ca.federal.basic_personal_amount@1": "sha256:b08a4f1e9116f844d00b0e945c27b4072590cb25f32fc2b48eda0650ef1fdb43",
     "ca.federal.business_income@1": "sha256:c1ad65cedde7f8b345dc5b03cb6b2ed56e4b26b6849d1ee0d1dbb35096217ab3",
-    "ca.federal.canada_carbon_rebate@1": "sha256:37856cc3967fc093709735b2bd58a72c2ade360f35d9ccbfa355931686f9b032",
+    "ca.federal.canada_carbon_rebate@2": "sha256:a00b8e4228585e0cb41aee04dc65104a5f2d094e32a09a86ed94c5311f24c6de",
     "ca.federal.canada_caregiver_amount_infirm_children@1": "sha256:6388cb5b1a7c15ec785b229561b9220c9835c867a66198f09c396e1f2081a508",
     "ca.federal.canada_caregiver_amount_other_dependants@1": "sha256:efc020365d88bfad08f328d9fd9eb771a1c997b1dadb631a5cc904a959d4a9e2",
     "ca.federal.canada_caregiver_amount_spouse_or_dependant@1": "sha256:bc4475b039b69812c4e84232fe65aad8abbddc09ee2557d09b46547e3b0bdb07",

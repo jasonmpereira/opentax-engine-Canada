@@ -18,15 +18,16 @@ whether a gap can hand someone a wrong number:
 | **C** | Refuses outright. No wrong number is possible. |
 | **D** | Not expressible — the filer cannot enter the situation at all. |
 
-**There are currently no grade A gaps.** The two that existed were closed on
-2026-08-03 and are recorded at the bottom, because a register that only lists
-what is open teaches nothing about how things get missed.
+**There are currently no grade A gaps, and no grade B gaps.** The two grade A
+gaps and all five grade B gaps were closed on 2026-08-03; they are recorded
+anyway, because a register that only lists what is open teaches nothing about
+how things get missed.
 
 ---
 
 ## C — Refusals
 
-Three. Each is conditional (it fires only for the return that needs it), and each
+Two remain, both conditional (each fires only for the return that needs it), and each
 carries a resolvable URL, what it points at, and what would have to be done with
 it. `test/refusal-links.test.ts` walks every rule and fails if one is missing.
 
@@ -55,64 +56,44 @@ can be a large fraction of the whole liability rather than a marginal credit.
 *To close:* the shares must be pinned **per First Nation**, not as a single
 territorial parameter.
 
-### C3. Canada Carbon Rebate — `ca.federal.canada_carbon_rebate`
+### ~~C3. Canada Carbon Rebate~~ — RESOLVED 2026-08-03
 
-The only **unconditional** refusal. ITA s. 122.8 remains in force in the pinned
-consolidation but carries no payment amounts, and the fuel charge that funded
-them was removed during 2025. Neither nil nor a figure is supportable.
+Closed, and the way it closed is the argument for refusing in the first place.
 
-*To close:* nothing available. This one needs the law to move.
+The refusal had named exactly what would settle it: *"whether any specified
+month draws on a 2025 base taxation year"*. That question now has an answer,
+and it is **no**. The federal fuel charge was removed effective 1 April 2025 and
+the rebate terminated with it; CRA issued the **final** payment from 22 April
+2025, drawing on the **2024** base taxation year. No specified month after it
+draws on any base year, so a TY2025 return generates no entitlement.
+
+`ca.federal.canada_carbon_rebate` is now **nil for TY2025** — an answer, not the
+guess it would have been a day earlier. **The figure did not change; the
+evidence did.** s. 122.8 is still in the consolidation and is deliberately left
+alone, so the rule is year-versioned rather than repealed: a later year that
+revives a rebate gets its own version instead of silently inheriting nil.
 
 ---
 
-## B — Conservative gaps
+## B — Conservative gaps — ALL CLOSED 2026-08-03
 
-These make tax too high or a benefit too low. Real, but they cannot hand anyone
-a number that is wrong in their favour.
+Every one made tax too high or a benefit too low, which is exactly why they
+survived: nothing broke and nobody complained.
 
-### B1. Provincial credits that remain unmodelled
+| | Gap | How it closed |
+|---|---|---|
+| B1 | Niche provincial Part C credits | One attested total, `provincialOtherTaxCredits`, covering Ontario's and Nova Scotia's farm donation credits, BC's logging and food donation credits, Saskatchewan's T1237 and Newfoundland's direct equity and resort property credits |
+| B2 | Medical expenses for other dependants (33199 / 58729) | Attested as the allowable figure — the floor applies per dependant against *their* income |
+| B3 | Under-18 disability supplement | Computed federally and in all eleven provinces that state one. **Self-validating:** $10,138 + $5,914 = the $16,052 ceiling the worksheet gives separately |
+| B4 | Tuition carryforward not reported | `unused_tuition_carryforward_to_next_year` — the engine could always compute it and simply never surfaced it |
+| B5 | s. 63(1) boarding school and camp limit | Capped at the periodic amounts times weeks; asked as a *subset* of `childcareExpenses` |
+| B6 | Volunteer credit hours | Asked as hours, since s. 118.06(2)(a) adds the two kinds together |
 
-Every jurisdiction's political contribution, labour-sponsored/venture-capital and
-provincial foreign tax credits are attested inputs, and the minimum tax carryover
-is computed at each province's own percentage. What is left is genuinely niche:
-
-| Jurisdiction | Not modelled |
-|---|---|
-| Ontario | community food program donation credit for farmers |
-| British Columbia | logging tax credit; farmers' food donation credit |
-| Alberta | Form T89 stock savings plan credit |
-| Saskatchewan | farm and small business capital gains credit (Form T1237) |
-| Nova Scotia | food bank tax credit for farmers |
-| Newfoundland | direct equity and resort property investment credits |
-| Northwest Territories | cost of living tax credit |
-
-### B2. Medical expenses for other dependants (line 33199)
-
-No fact identifies a dependant other than the spouse or eligible dependant, so
-the separate 3%-of-*their*-income floor cannot be applied. Understates the claim.
-
-### B3. Disability amount supplement for a claimant under 18
-
-The federal worksheet adds a supplement reduced by child care and attendant care
-over $3,464. No fact identifies the claimant's own age for this purpose.
-
-### B4. Tuition transfer OUT (ss. 118.81, 118.9)
-
-Does not affect the current return — Schedule 11 computes it from what is left
-*after* line 17, so it never changes the year's own claim. It matters only to
-next year's carryforward balance, which this single-year engine does not track.
-
-### B5. s. 63 boarding school and overnight camp periodic limits
-
-No fact distinguishes those from ordinary child care.
-
-### B6. Volunteer credit hours
-
-**Closed 2026-08-03** — retained here because the fix is instructive.
-s. 118.06(2)(a) counts firefighting and search-and-rescue hours *together*
-toward 200. The catalogue used to carry a boolean for each, so a filer with 120
-and 90 hours read as false for both and lost the whole $6,000 amount. Now asked
-as hours.
+**Two entries in this register were themselves wrong**, found while closing
+them: the NWT cost of living tax credit is *refundable* on Form NT479 and was
+already covered by `provincialForm479Credits`; and Alberta's Form T89 stock
+savings plan credit has **no line on the 2025 AB428 at all**, only a vestigial
+footnote. Neither was ever a gap.
 
 ---
 

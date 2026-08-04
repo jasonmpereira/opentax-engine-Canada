@@ -131,15 +131,12 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
     // now reconciles. See golden.test.ts.
     // s. 63 was here. Both (1) and (2) now compute: the s. 63(2) cap needed
     // only the number of qualifying weeks, which is asked as of 2026-08-01.
-    [
-      // The Canada Carbon Rebate is UNCONDITIONAL, unlike every other refusal
-      // here: s. 122.8 is still in force in the pinned consolidation but
-      // carries no payment amounts, and the fuel charge funding them was
-      // removed during 2025. Neither nil nor a figure is supportable.
-      "ca.federal.canada_carbon_rebate",
-      PENSIONER,
-      /Carbon Rebate|fuel charge/i,
-    ],
+    // The Canada Carbon Rebate was here, and was the only UNCONDITIONAL
+    // refusal in this corpus. It closed on 2026-08-03 — not because the
+    // figure changed but because the evidence did. The fuel charge was
+    // removed on 1 April 2025 and CRA's final payment, from 22 April 2025,
+    // drew on the 2024 base taxation year, so no specified month draws on
+    // 2025 and nil became an answer rather than a guess.
     // The Quebec abatement was here until 2026-08-01. It refused because FPFAA
     // (F-8) was not committed, so the 16.5% had no primary source behind it,
     // and because its s. 120(4) base needed the AMT minimum amount. Both are

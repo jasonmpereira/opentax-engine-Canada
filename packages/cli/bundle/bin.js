@@ -5619,6 +5619,20 @@ var facts = [
     default: { value: "0", rationale: "Assumed not registered for EI special benefits absent contrary input" }
   },
   {
+    id: "boardingSchoolOrOvernightCampExpenses",
+    type: "money",
+    min: "0",
+    description: "The portion of childcareExpenses paid for a BOARDING SCHOOL or OVERNIGHT CAMP, in dollars \u2014 a subset of childcareExpenses, not an addition to it. ITA s. 63(1) caps this portion separately at the weekly periodic amount per child ($275, $200 or $125 by band) times the number of weeks, because a residential placement covers lodging as well as care.",
+    default: { value: "0", rationale: "Assumed no boarding school or overnight camp expenses absent contrary input" }
+  },
+  {
+    id: "boardingSchoolOrOvernightCampWeeks",
+    type: "int",
+    min: "0",
+    description: "Number of weeks of boarding school or overnight camp attendance in the year. Multiplied by the per-child periodic amounts to cap the boarding-school portion of the s. 63(1) claim.",
+    default: { value: "0", rationale: "Assumed no boarding school or camp weeks absent contrary input" }
+  },
+  {
     id: "isUnder18ForDisabilityAmount",
     type: "bool",
     description: "The taxpayer claiming the disability amount for themselves was UNDER 18 at 31 December. Adds a supplement to T1 line 31600 and to line 58440 of the provincial Form 428 \u2014 federally up to $5,914 on top of the $10,138 base, giving the $16,052 maximum the worksheet states. Nil for the ordinary adult claimant, which is why the base alone was modelled until 2026-08-03.",
@@ -7659,11 +7673,30 @@ var fact7 = (factId) => ({ kind: "fact", factId });
 var rule7 = (ruleId) => ({ kind: "rule", ruleId });
 var money5 = (cents2) => ({ kind: "money", cents: cents2 });
 var c4 = (dollars) => String(BigInt(dollars) * 100n);
+var PERIODIC_AMOUNTS = {
+  kind: "add",
+  args: [
+    { kind: "mulInt", base: { kind: "param", name: "periodicDisabledChild" }, count: fact7("numChildrenWithDisabilityCert") },
+    { kind: "mulInt", base: { kind: "param", name: "periodicChildUnder7" }, count: fact7("numChildrenUnder7") },
+    { kind: "mulInt", base: { kind: "param", name: "periodicOtherChild" }, count: fact7("numOtherEligibleChildren") }
+  ]
+};
+var BOARDING_SCHOOL_EXCESS = {
+  kind: "max0",
+  arg: {
+    kind: "sub",
+    left: fact7("boardingSchoolOrOvernightCampExpenses"),
+    right: { kind: "mulInt", base: PERIODIC_AMOUNTS, count: fact7("boardingSchoolOrOvernightCampWeeks") }
+  }
+};
 var SECTION_63_1 = {
   kind: "min",
   args: [
-    // The amount actually paid.
-    fact7("childcareExpenses"),
+    // The amount actually paid, LESS any boarding-school or overnight-camp
+    // spending above its own weekly limit. s. 63(1) caps the residential
+    // portion separately, so the excess is stripped before the other three
+    // limits are applied rather than after.
+    { kind: "max0", arg: { kind: "sub", left: fact7("childcareExpenses"), right: BOARDING_SCHOOL_EXCESS } },
     // s. 63(1)(e)(i) — two thirds of earned income.
     {
       kind: "mulRate",
@@ -7684,14 +7717,7 @@ var SECTION_63_1 = {
 };
 var SECTION_63_2_CAP = {
   kind: "mulInt",
-  base: {
-    kind: "add",
-    args: [
-      { kind: "mulInt", base: { kind: "param", name: "periodicDisabledChild" }, count: fact7("numChildrenWithDisabilityCert") },
-      { kind: "mulInt", base: { kind: "param", name: "periodicChildUnder7" }, count: fact7("numChildrenUnder7") },
-      { kind: "mulInt", base: { kind: "param", name: "periodicOtherChild" }, count: fact7("numOtherEligibleChildren") }
-    ]
-  },
+  base: PERIODIC_AMOUNTS,
   count: fact7("supportingPersonQualifyingWeeks")
 };
 var deductionRules = [
@@ -11480,6 +11506,48 @@ var nonRefundableCreditRules = [
     }
   },
   {
+    id: "ca.federal.unused_tuition_carryforward_to_next_year",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Unused federal tuition carried to next year (Schedule 11 line 20)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 118.61(1); CRA Schedule 11 (5000-S11, 2025) lines 18-20",
+      section: "s. 118.61(1)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.61.html",
+      excerpt: "Amount from line 10 of the previous page \u2026 Amount from line 17 of the previous page \u2026 Total unused federal tuition amount: Line 18 minus line 19 [CRA Schedule 11]"
+    },
+    effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
+    output: { type: "money" },
+    // INFORMATIONAL — it changes nothing on this return and is not in any
+    // total. It exists because the engine could compute the carryforward all
+    // along and simply never reported it, which left a student unable to see
+    // the one number they need for next year.
+    //
+    // Total available (line 10) less what the room allowed them to claim
+    // (line 17). The transfer OUT to a spouse, parent or grandparent comes off
+    // this figure afterwards on Schedule 11 lines 21 onward, and is not
+    // modelled — so for a filer who transfers, this is the amount BEFORE the
+    // transfer.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: {
+          kind: "add",
+          args: [
+            fact23("unusedTuitionCarryforward"),
+            {
+              kind: "max0",
+              arg: { kind: "sub", left: fact23("tuitionFees"), right: rule25("ca.federal.canada_training_credit") }
+            }
+          ]
+        },
+        right: rule25("ca.federal.tuition_amount")
+      }
+    }
+  },
+  {
     id: "ca.federal.student_loan_interest_amount",
     version: 1,
     jurisdiction: "ca.federal",
@@ -11827,41 +11895,39 @@ var refundableCreditRules = [
   },
   {
     id: "ca.federal.canada_carbon_rebate",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Canada Carbon Rebate \u2014 REFUSES; entitlement not establishable (s. 122.8)",
+    title: "Canada Carbon Rebate \u2014 nil for TY2025, the programme having ended (s. 122.8)",
     citation: {
-      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.8",
+      source: 'Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.8; Department of Finance Canada, "Removing the consumer carbon price from Canadian law" (May 2025); CRA, Canada Carbon Rebate \u2014 what changed',
       section: "s. 122.8",
-      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.8.html",
-      excerpt: "\u2026eligible individual, in relation to a month specified for a taxation year, means an individual (other than a trust) who (a) has, before the specified month, attained the age of 19 years\u2026"
+      url: "https://www.canada.ca/en/department-finance/news/2025/05/removing-the-consumer-carbon-price-from-canadian-law.html",
+      excerpt: "\u2026eligible individual, in relation to a month specified for a taxation year, means an individual (other than a trust) who (a) has, before the specified month, attained the age of 19 years\u2026 [s. 122.8; the specified months for the final payment drew on the 2024 base taxation year]"
     },
     effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // A DELIBERATE REFUSAL, and the reasoning matters more than the rule.
+    // THIS REFUSED UNTIL 2026-08-03, and it refused for the right reason. The
+    // old note said s. 122.8 was still in the pinned consolidation and carried
+    // no amounts, so neither nil nor a figure was supportable, and it named
+    // exactly what would settle it: "whether any specified month draws on a
+    // 2025 base taxation year".
     //
-    // s. 122.8 is STILL IN the pinned consolidation and was not repealed —
-    // last amended 2024-06-20, in a text current to 2026-06-14. So "the
-    // section is gone" would be wrong.
+    // THAT QUESTION NOW HAS AN ANSWER, and it is no. The federal fuel charge
+    // was removed effective 1 April 2025 and the rebate terminated with it.
+    // CRA issued the FINAL payment from 22 April 2025, and that payment drew
+    // on the 2024 base taxation year — filers had to have filed a 2024 return
+    // to receive it. No specified month after it draws on any base year, so a
+    // TY2025 return generates no entitlement at all.
     //
-    // But the section carries no payment amounts. They are set outside the Act
-    // per province, and the federal fuel charge that funded them was removed
-    // during 2025. Whether a TY2025 base year generates any payment therefore
-    // cannot be established from anything this corpus holds.
+    // Nil is therefore an ANSWER now, not the guess it would have been before.
+    // The distinction is the whole point of having refused: the figure did not
+    // change, the evidence did.
     //
-    // Both available guesses are unsafe. Returning nil asserts the programme
-    // ended, which the consolidation does not say. Returning an amount asserts
-    // it continues, at figures no committed source carries. So it refuses, and
-    // the refusal names exactly what would settle it.
-    formula: {
-      kind: "unsupported",
-      authority: {
-        url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.8.html",
-        cite: "ITA s. 122.8; Greenhouse Gas Pollution Pricing Act, S.C. 2018, c. 12",
-        needed: "s. 122.8 sets no dollar amounts \u2014 they are specified per province outside the Act, and the fuel charge funding them was removed during 2025. Closing this needs primary evidence of (a) whether any specified month draws on a 2025 base taxation year, and (b) the amount for the province if so. Neither is in the committed consolidation."
-      },
-      reason: "The Canada Carbon Rebate cannot be computed for TY2025 from committed sources. ITA s. 122.8 remains in force in the pinned consolidation (last amended 2024-06-20) and was not repealed, but it carries no payment amounts \u2014 those are set per province outside the Act \u2014 and the federal fuel charge funding them was removed during 2025. Returning nil would assert the programme ended; returning a figure would assert it continues at amounts no committed source carries. Neither is supportable, so this refuses."
-    }
+    // s. 122.8 itself is still in the consolidation and is deliberately left
+    // alone — the rule is year-versioned instead, so a later year that revives
+    // a rebate gets its own version rather than silently inheriting nil.
+    formula: money19("0")
   },
   {
     id: "ca.federal.canada_training_credit",

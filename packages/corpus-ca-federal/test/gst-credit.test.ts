@@ -259,12 +259,16 @@ describe("the remaining Step 6 refundable credits", () => {
     expect(cents(more, "ca.federal.total_refundable_credits")).toBe(total);
   });
 
-  it("the refusing Carbon Rebate does not poison the total", () => {
-    // Including a rule that always refuses would make the whole total refuse
-    // for every filer — the refusal spreading rather than being contained.
+  it("the Carbon Rebate is nil for TY2025 and no longer refuses", () => {
+    // It refused until 2026-08-03, and for the right reason — s. 122.8 carries
+    // no amounts, so neither nil nor a figure was supportable. What changed is
+    // the EVIDENCE, not the figure: the fuel charge was removed on 1 April
+    // 2025 and CRA's final payment, from 22 April 2025, drew on the 2024 base
+    // taxation year. No specified month draws on 2025, so a TY2025 return
+    // generates no entitlement.
     const f = { ...WHO, employmentIncome: 60000 };
     expect(() => cents(f, "ca.federal.total_refundable_credits")).not.toThrow();
-    expect(() => cents(f, "ca.federal.canada_carbon_rebate")).toThrow(/Carbon Rebate/i);
+    expect(cents(f, "ca.federal.canada_carbon_rebate")).toBe(0n);
   });
 });
 

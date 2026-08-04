@@ -108,44 +108,41 @@ export const refundableCreditRules: Rule[] = [
   },
   {
     id: "ca.federal.canada_carbon_rebate",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Canada Carbon Rebate — REFUSES; entitlement not establishable (s. 122.8)",
+    title: "Canada Carbon Rebate — nil for TY2025, the programme having ended (s. 122.8)",
     citation: {
-      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.8",
+      source:
+        "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.8; Department of Finance Canada, \"Removing the consumer carbon price from Canadian law\" (May 2025); CRA, Canada Carbon Rebate — what changed",
       section: "s. 122.8",
-      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.8.html",
+      url: "https://www.canada.ca/en/department-finance/news/2025/05/removing-the-consumer-carbon-price-from-canadian-law.html",
       excerpt:
-        "…eligible individual, in relation to a month specified for a taxation year, means an individual (other than a trust) who (a) has, before the specified month, attained the age of 19 years…",
+        "…eligible individual, in relation to a month specified for a taxation year, means an individual (other than a trust) who (a) has, before the specified month, attained the age of 19 years… [s. 122.8; the specified months for the final payment drew on the 2024 base taxation year]",
     },
     effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // A DELIBERATE REFUSAL, and the reasoning matters more than the rule.
+    // THIS REFUSED UNTIL 2026-08-03, and it refused for the right reason. The
+    // old note said s. 122.8 was still in the pinned consolidation and carried
+    // no amounts, so neither nil nor a figure was supportable, and it named
+    // exactly what would settle it: "whether any specified month draws on a
+    // 2025 base taxation year".
     //
-    // s. 122.8 is STILL IN the pinned consolidation and was not repealed —
-    // last amended 2024-06-20, in a text current to 2026-06-14. So "the
-    // section is gone" would be wrong.
+    // THAT QUESTION NOW HAS AN ANSWER, and it is no. The federal fuel charge
+    // was removed effective 1 April 2025 and the rebate terminated with it.
+    // CRA issued the FINAL payment from 22 April 2025, and that payment drew
+    // on the 2024 base taxation year — filers had to have filed a 2024 return
+    // to receive it. No specified month after it draws on any base year, so a
+    // TY2025 return generates no entitlement at all.
     //
-    // But the section carries no payment amounts. They are set outside the Act
-    // per province, and the federal fuel charge that funded them was removed
-    // during 2025. Whether a TY2025 base year generates any payment therefore
-    // cannot be established from anything this corpus holds.
+    // Nil is therefore an ANSWER now, not the guess it would have been before.
+    // The distinction is the whole point of having refused: the figure did not
+    // change, the evidence did.
     //
-    // Both available guesses are unsafe. Returning nil asserts the programme
-    // ended, which the consolidation does not say. Returning an amount asserts
-    // it continues, at figures no committed source carries. So it refuses, and
-    // the refusal names exactly what would settle it.
-    formula: {
-      kind: "unsupported",
-      authority: {
-        url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.8.html",
-        cite: "ITA s. 122.8; Greenhouse Gas Pollution Pricing Act, S.C. 2018, c. 12",
-        needed:
-          "s. 122.8 sets no dollar amounts — they are specified per province outside the Act, and the fuel charge funding them was removed during 2025. Closing this needs primary evidence of (a) whether any specified month draws on a 2025 base taxation year, and (b) the amount for the province if so. Neither is in the committed consolidation.",
-      },
-      reason:
-        "The Canada Carbon Rebate cannot be computed for TY2025 from committed sources. ITA s. 122.8 remains in force in the pinned consolidation (last amended 2024-06-20) and was not repealed, but it carries no payment amounts — those are set per province outside the Act — and the federal fuel charge funding them was removed during 2025. Returning nil would assert the programme ended; returning a figure would assert it continues at amounts no committed source carries. Neither is supportable, so this refuses.",
-    },
+    // s. 122.8 itself is still in the consolidation and is deliberately left
+    // alone — the rule is year-versioned instead, so a later year that revives
+    // a rebate gets its own version rather than silently inheriting nil.
+    formula: money("0"),
   },
   {
     id: "ca.federal.canada_training_credit",
