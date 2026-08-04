@@ -99,7 +99,7 @@ const CLI_STEPS: Step[] = [
   {
     title: "Run it from the terminal",
     desc: "One self-contained npm package: CLI, MCP server, and HTTP host.",
-    code: "npx -y @opencantax/opentax eval --status mfj --wages 120000 --kids 2",
+    code: "npx -y @opencantax/opentax eval --province ON --employment 85000 --as-of 2025-06-15",
   },
   {
     title: "Wire it into Claude Code",
@@ -109,7 +109,7 @@ const CLI_STEPS: Step[] = [
   {
     title: "Save a proof, verify it offline",
     desc: "Every answer re-derives byte for byte — or fails loudly.",
-    code: "npx -y @opencantax/opentax eval --wages 50000 --proof proof.json && npx -y @opencantax/opentax verify proof.json",
+    code: "npx -y @opencantax/opentax eval --province ON --employment 50000 --proof proof.json && npx -y @opencantax/opentax verify proof.json",
   },
 ];
 

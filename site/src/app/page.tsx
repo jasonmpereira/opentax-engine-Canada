@@ -9,56 +9,48 @@ import { GitHubMark, McpMark, NpmMark } from "@/components/brand-icons";
 
 const MCP_URL = "https://opentax.invaro.ai/mcp";
 
-const benchmark = [
-  { label: "Claude Sonnet + OpenTax MCP", pct: 96, ours: true },
-  { label: "GPT-5.6 Sol + web search", pct: 58 },
-  { label: "GPT-5.5 + web search", pct: 54 },
-  { label: "Claude Fable 5 + web search", pct: 34 },
-  { label: "Claude Sonnet, unaided", pct: 6 },
-];
-
 const useCases = [
   {
     tag: "tax & accounting firms",
     title: "Review every return with a second engine",
-    body: "Connect OpenTax to Claude and drop in the client file: W-2 and 1099 boxes compile deterministically into facts, the full 1040 line set recomputes to the cent, and every line your software disagrees with gets flagged — with the statute attached.",
+    body: "Connect OpenCanTax to Claude and drop in the client file: the facts compile deterministically, the full T1 line set recomputes to the cent, and every line your software disagrees with gets flagged — with the provision attached.",
     prompt:
-      "Here's the Hendersons' W-2 and the draft 1040 from our software. Recompute every line and flag anything that doesn't match — citation for each flag.",
+      "Here's the Tremblay file and the draft T1 from our software. Recompute every line and flag anything that doesn't match — citation for each flag.",
   },
   {
-    tag: "freelancer & S-corp clients",
-    title: "Quarterly estimates that survive lumpy income",
-    body: "Safe-harbor prongs (100% / 110% of prior year) and the § 6654 annualized-installment worksheets are encoded rules, not vibes. Windfall in Q3? The engine computes the installment that actually avoids the penalty.",
+    tag: "self-employed clients",
+    title: "The CPP and EI a T1 actually owes",
+    body: "Schedule 8 is encoded, not estimated: base contributions, the first and second additional contributions, and the shared ceiling where a client has both employment and self-employment income in the same year.",
     prompt:
-      "Client draws a $60k salary and just booked a $180k Q3 licensing windfall. Compute the annualized Q3 estimate and show the safe-harbor comparison.",
+      "Client has $48k of T4 employment income and $60k of self-employment. Compute the Schedule 8 contributions with the shared ceiling, and the deduction and credit split.",
   },
   {
-    tag: "advisory engagements",
-    title: "Entity elections, modeled to the cent",
-    body: "S-corp election letters stop being hand-waves: run sole-prop vs S-corp at a reasonable salary — SE tax versus payroll taxes, the QBI wage limit doing its thing, entity and personal pass in one call.",
+    tag: "cross-province advice",
+    title: "Twelve jurisdictions, one call",
+    body: "Ontario has a surtax and a health premium; BC's tax reduction phases out at $40,807; Manitoba income-tests its basic personal amount; Alberta rebuilt its bottom bracket for 2025. The engine holds all twelve and dispatches on where the client lived at 31 December.",
     prompt:
-      "Sole prop, $220k net. Model an S-corp election at a $110k salary: SE vs payroll tax, QBI under the wage limit, total federal delta — cited.",
+      "Same $140k income — compare the total tax in Ontario, Alberta and Nova Scotia, and show me which provincial credits drive the difference.",
   },
   {
     tag: "financial planners",
     title: "Find the cliffs before your client does",
-    body: "The solver sweeps any input across a range and reports every cliff and kink on the way: Social Security taxability ramps, the senior-deduction phase-out, the 2026 premium-credit cliff, EITC's investment-income kill switch.",
+    body: "The solver sweeps any input across a range and reports every cliff and kink on the way: the OAS recovery tax at $93,454, the Canada Workers Benefit taper, the age amount phase-out, the point where tuition stops being usable this year.",
     prompt:
-      "Sweep an IRA withdrawal from $0 to $80k for this 67-year-old couple. Chart the true marginal rate, flag every cliff, then find the sweet spot.",
+      "Sweep RRIF withdrawals from $0 to $80k for this 71-year-old. Chart the true marginal rate including the OAS clawback, and find the sweet spot.",
   },
   {
-    tag: "every client meeting in 2026",
-    title: "The OBBBA answer, ready before they ask",
-    body: "The corpus is dated law: the same facts derive under 2025 or 2026 rules — tips and overtime deductions, the senior deduction, car-loan interest, charity for non-itemizers, the SALT phase-down — so the “what changes for me” letter writes itself.",
+    tag: "families and benefits",
+    title: "The benefits a return actually drives",
+    body: "The Canada Child Benefit and disability benefit, the GST/HST credit and the Canada Workers Benefit all fall out of the same facts — measured on adjusted income, so amounts that raise tax without reducing a benefit are handled the way the Act says.",
     prompt:
-      "Run the Alvarez file under 2025 law, then 2026 law. Draft the client letter: what changes, by how much, and which OBBBA section did it.",
+      "Two kids under six, $78k family income, Ontario. What does the CCB and GST credit come to, and what would another $10k of income cost them?",
   },
   {
     tag: "review & audit trail",
     title: "Numbers you can staple to the workpapers",
     body: "Every computation ships a Merkle-rooted proof — facts, rules, arithmetic, citations — verifiable offline months later, byte for byte. And outside the corpus the engine refuses loudly instead of guessing: the failure mode that matters in this profession.",
     prompt:
-      "Recompute Schedule 8812 for the review file and attach the proof artifact — I want every step re-derivable at audit time.",
+      "Recompute the child care deduction for the review file and attach the proof artifact — I want every step re-derivable at audit time.",
   },
 ];
 
@@ -77,7 +69,7 @@ const features = [
   {
     k: "01",
     title: "Cited, verbatim",
-    body: "Every rule in the corpus carries its statute: 26 U.S.C. section, effective window, and a verbatim source excerpt. No number enters the engine on model recall.",
+    body: "Every rule carries its authority: the Income Tax Act provision or CRA form, its effective window, and a verbatim excerpt of the text it came from. No number enters the engine on model recall.",
   },
   {
     k: "02",
@@ -86,18 +78,18 @@ const features = [
   },
   {
     k: "03",
-    title: "Documents in, facts out",
-    body: "A deterministic compiler turns W-2 and 1099 boxes plus birth dates into engine facts. Ages, dependent classifications, penalties, excess withholding, all with zero judgment calls.",
+    title: "Asks rather than assumes",
+    body: "Where a rule turns on a condition the return cannot see — an eligible spouse, an infirm dependant, weeks at a boarding school — the engine asks for the fact instead of guessing a default that quietly changes the answer.",
   },
   {
     k: "04",
     title: "Refuses loudly",
-    body: "Anything outside the corpus refuses with a named reason instead of guessing. A wrong answer that looks right is the one failure mode we do not ship.",
+    body: "Anything outside the corpus refuses with a named reason and a link to what would close it. A wrong answer that looks right is the one failure mode we do not ship.",
   },
   {
     k: "05",
-    title: "Federal + state",
-    body: "Individual, corporate, and fiduciary: Forms 1040, 1120, and 1041, complete line sets in one call. State coverage across 29 states and growing, every line under the same citation discipline.",
+    title: "Federal + every province",
+    body: "The complete T1 from total income to refund or balance owing, and Form 428 for all twelve provinces and territories that levy through it — every line under the same citation discipline. Quebec files a TP-1 with Revenu Québec, so the engine refuses there rather than reporting a number it cannot support.",
   },
 ];
 
@@ -108,9 +100,9 @@ export default function Page() {
       <header className="sticky top-0 z-50 bg-background/85 backdrop-blur-sm border-b border-border">
         <div className="container relative flex items-center justify-between h-14">
           <div className="flex items-center gap-2.5">
-            <Link href="/" aria-label="OpenTax home" className="flex items-center gap-2.5">
+            <Link href="/" aria-label="OpenCanTax home" className="flex items-center gap-2.5">
               <InvaroLogo size={15} />
-              <span className="font-mono text-[15px] tracking-tight leading-none">opentax</span>
+              <span className="font-mono text-[15px] tracking-tight leading-none">opencantax</span>
             </Link>
             <span className="hidden sm:block w-px h-3.5 bg-border mx-0.5" />
             <Link
@@ -147,7 +139,7 @@ export default function Page() {
         <div className="flex flex-col items-center text-center">
           <div className="rounded-full border border-border flex space-x-2 items-center px-4 py-2 text-sm font-medium mb-8">
             <span className="font-mono text-[10px] md:text-xs whitespace-nowrap">
-              The deterministic tax engine for AI agents
+              The deterministic Canadian tax engine for AI agents
             </span>
             <Arrow />
           </div>
@@ -155,21 +147,21 @@ export default function Page() {
           <h1 className="text-[44px] md:text-[96px] font-serif font-normal leading-[1.05] mb-6">
             Turn any AI into a
             <br />
-            <span className="italic">precise tax preparer</span>
+            <span className="italic">precise Canadian tax preparer</span>
           </h1>
 
           <p className="text-sm md:text-lg text-muted-foreground max-w-[640px] mb-10">
-            Language models are probabilistic. Tax law is not. OpenTax is a deterministic
-            computation engine: the same facts produce the same return, every time, with every
-            line traced to the statute that produced it. It is{" "}
+            Language models are probabilistic. Tax law is not. OpenCanTax is a deterministic
+            computation engine for the Canadian T1: the same facts produce the same return, every
+            time, with every line traced to the provision that produced it. It covers{" "}
             <span className="text-foreground font-semibold">
-              the only open-source tax engine on the market
+              the federal return and all twelve provincial and territorial Form 428 jurisdictions
             </span>
             , and{" "}
             <span className="text-foreground font-semibold">
-              the highest-scoring engine ever measured
+              agrees with an independent calculator at 96 checkpoints
             </span>{" "}
-            against one.
+            across them.
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto px-6 sm:px-0">
@@ -198,12 +190,12 @@ export default function Page() {
               d: "Same facts, same return, every single time. Rules and exact arithmetic, not sampling. Nothing an LLM can drift on.",
             },
             {
-              t: "The only open-source one",
-              d: "There is no other open-source tax engine on the market. AGPL-3.0, every rule and every test in public.",
+              t: "Open source",
+              d: "AGPL-3.0, every rule and every test in public. Each rule carries its provision and a verbatim excerpt of the text it came from.",
             },
             {
-              t: "The HIGHEST-scoring one",
-              d: "96% exact returns on TaxCalcBench. No model, no engine, open or closed, has ever scored higher.",
+              t: "Independently checked",
+              d: "96 checkpoints agree with a separate Canadian calculator across the federal return and all twelve Form 428 jurisdictions.",
             },
           ].map((c) => (
             <div key={c.t} className="border-b border-r border-border p-6 md:p-7 text-center md:text-left">
@@ -216,167 +208,32 @@ export default function Page() {
         </div>
       </section>
 
-      {/* benchmark */}
-      <section id="benchmark" className="container mt-24 md:mt-32 scroll-mt-20">
+      {/* Coverage — what the engine actually does, in place of the US benchmark
+          section that stood here. No Canadian equivalent of TaxCalcBench has
+          been run, so nothing is claimed about relative performance. */}
+      <section id="coverage" className="container mt-24 md:mt-32 scroll-mt-20">
         <div className="flex flex-col items-center text-center mb-12">
           <h2 className="text-[32px] md:text-[56px] font-serif leading-tight mb-4">
-            The model isn&apos;t the ceiling.
-            <br />
-            <span className="italic">The engine is.</span>
+            The whole return, <span className="italic">every jurisdiction</span>
           </h2>
-          <p className="text-sm md:text-base text-muted-foreground max-w-[620px]">
-            <Link
-              href="https://github.com/column-tax/tax-calc-bench"
-              className="underline underline-offset-2 hover:text-foreground"
-            >
-              TaxCalcBench
-            </Link>
-            , the industry benchmark for AI tax work, asks a model to prepare 50 complete US
-            tax returns. A return only counts if every line is exact. Claude Sonnet on its own
-            gets 6% of returns right.{" "}
-            <span className="text-foreground font-semibold">
-              The same Sonnet, using OpenTax, gets 96%. The highest score ever recorded
-            </span>
-            , above every top model, with or without web search. The engine amplifies whatever
-            model you point at it.
+          <p className="text-sm md:text-base text-muted-foreground max-w-[640px]">
+            The federal T1 from total income to refund or balance owing, and Form 428 for all
+            twelve provinces and territories that levy through it. Quebec files a TP-1 with Revenu
+            Québec, so the engine refuses there rather than reporting a number it cannot support.
           </p>
         </div>
-
-        <div className="max-w-[780px] mx-auto">
-          {/* the transformation: before → connect → after */}
-          <div className="border border-border p-6 md:p-10">
-            <div>
-              <div className="flex items-end justify-between gap-4 mb-2.5">
-                <div>
-                  <div className="font-mono text-[9px] md:text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">
-                    before
-                  </div>
-                  <div className="text-sm md:text-base text-muted-foreground">
-                    Claude Sonnet, on its own
-                  </div>
-                </div>
-                <div className="font-serif text-[40px] md:text-[64px] leading-none text-muted-foreground/60">
-                  6%
-                </div>
-              </div>
-              <div className="h-[6px] bg-muted">
-                <div className="h-full bg-muted-foreground/70" style={{ width: "6%" }} />
-              </div>
+        <div className="max-w-[780px] mx-auto grid grid-cols-2 md:grid-cols-4 border-t border-l border-border">
+          {[
+            ["12", "Form 428 jurisdictions"],
+            ["96", "independent checkpoints"],
+            ["182", "cited rules"],
+            ["2", "documented refusals"],
+          ].map(([n, label]) => (
+            <div key={label} className="border-b border-r border-border p-6 text-center">
+              <div className="font-serif text-3xl md:text-4xl mb-1">{n}</div>
+              <p className="font-mono text-[10px] text-muted-foreground leading-relaxed">{label}</p>
             </div>
-
-            <div className="flex flex-col items-center my-7 md:my-9">
-              <div className="w-full flex items-center gap-3 md:gap-4">
-                <span className="flex-1 border-t border-dashed border-border" />
-                <span className="border border-foreground px-4 md:px-5 py-2 font-mono text-[10px] md:text-xs whitespace-nowrap">
-                  + connect the OpenTax MCP
-                </span>
-                <span className="flex-1 border-t border-dashed border-border" />
-              </div>
-              <div className="font-mono text-[9px] md:text-[10px] text-muted-foreground mt-2">
-                one URL, two minutes — nothing else changes
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-end justify-between gap-4 mb-2.5">
-                <div>
-                  <div className="font-mono text-[9px] md:text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">
-                    after
-                  </div>
-                  <div className="text-sm md:text-base">
-                    the <span className="font-semibold">same</span> Sonnet, same prompts — with the
-                    engine
-                  </div>
-                </div>
-                <div className="font-serif text-[40px] md:text-[64px] leading-none">96%</div>
-              </div>
-              <div className="h-[6px] bg-muted">
-                <div className="h-full bg-foreground" style={{ width: "96%" }} />
-              </div>
-            </div>
-          </div>
-
-          {/* bars */}
-          <div className="border-l border-r border-b border-border p-6 md:p-8">
-            <div className="flex items-baseline justify-between mb-5">
-              <span className="font-mono text-[10px] text-muted-foreground">
-                correct returns · TaxCalcBench TY25
-              </span>
-              <span className="font-mono text-[10px] font-bold text-foreground">
-                HIGHEST SCORE EVER RECORDED
-              </span>
-            </div>
-            <div className="space-y-4">
-              {benchmark.map((b) => (
-                <div key={b.label}>
-                  <div className="flex items-baseline justify-between mb-1.5">
-                    <span
-                      className={`font-mono text-[10px] md:text-xs ${
-                        b.ours ? "text-foreground" : "text-muted-foreground"
-                      }`}
-                    >
-                      {b.label}
-                    </span>
-                    <span
-                      className={`font-mono text-[10px] md:text-xs ${
-                        b.ours ? "text-foreground" : "text-muted-foreground"
-                      }`}
-                    >
-                      {b.pct}%
-                    </span>
-                  </div>
-                  <div className="h-[6px] bg-muted">
-                    <div
-                      className={b.ours ? "h-full bg-foreground" : "h-full bg-muted-foreground/70"}
-                      style={{ width: `${b.pct}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* stat tiles */}
-          <div className="grid grid-cols-3 border-l border-r border-b border-border">
-            {[
-              { n: "48/50", d: "returns exact to the dollar" },
-              { n: "98.2%", d: "of all 820 scored lines exact" },
-              { n: "16×", d: "better than the same model alone" },
-            ].map((s) => (
-              <div key={s.n} className="border-r last:border-r-0 border-border p-4 md:p-6 text-center">
-                <div className="font-serif text-2xl md:text-4xl mb-1">{s.n}</div>
-                <div className="font-mono text-[9px] md:text-[10px] text-muted-foreground leading-relaxed">
-                  {s.d}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* the other two */}
-          <div className="border-l border-r border-b border-t border-border p-6 md:p-8">
-            <div className="font-mono text-[10px] text-muted-foreground mb-3">
-              and the two misses?
-            </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              We traced both to reference returns whose worksheets are inconsistent with
-              their own inputs — no published model run has matched those two cases
-              either.{" "}
-              <Link
-                href="https://github.com/column-tax/tax-calc-bench/issues/96"
-                className="underline underline-offset-2 hover:text-foreground"
-              >
-                We filed the bug upstream
-              </Link>
-              . An engine precise enough to audit the exam it&apos;s taking.
-            </p>
-          </div>
-
-          <p className="font-mono text-[9px] md:text-[10px] text-muted-foreground mt-4 leading-relaxed">
-            methodology: TaxCalcBench TY25 by column-tax, 50 returns, strict scoring (every line
-            exact) · scored with the benchmark&apos;s own evaluator against its reference
-            returns · leaderboard rows from its published July 2026 results · agent runs cold,
-            pass@1
-          </p>
+          ))}
         </div>
       </section>
 
@@ -403,7 +260,7 @@ export default function Page() {
             What your agent <span className="italic">does with it</span>
           </h2>
           <p className="text-sm md:text-base text-muted-foreground max-w-[620px]">
-            OpenTax is the computation layer under whatever AI you already use — Claude, ChatGPT,
+            OpenCanTax is the computation layer under whatever AI you already use — Claude, ChatGPT,
             Cursor, or your own agent. The model does the reading and the writing; the engine does
             the math. In practice:
           </p>
@@ -431,7 +288,7 @@ export default function Page() {
           research is built in too: <code>search_tax_rules</code> finds the encoded law by keyword,{" "}
           <code>lookup_tax_parameter</code> returns the dollar amounts with citations, and{" "}
           <code>verify_fact</code> answers verified / refuted — zero hits means &ldquo;outside the
-          corpus&rdquo;, never a guess · same engine as a CLI (<code>opentax check --expect</code>{" "}
+          corpus&rdquo;, never a guess · same engine as a CLI (<code>opencantax check --expect</code>{" "}
           for CI) and a TypeScript library that runs entirely in a browser tab
         </p>
       </section>
@@ -480,15 +337,15 @@ export default function Page() {
               </div>
               <div className="flex items-stretch gap-1.5 mb-1.5 min-w-0">
                 <code className="flex-1 min-w-0 block font-mono text-[10px] md:text-[11px] bg-accent px-3 py-2 overflow-x-auto whitespace-nowrap">
-                  claude mcp add opentax -- npx -y @opencantax/opentax
+                  claude mcp add opencantax -- npx -y @opencantax/opentax
                 </code>
-                <CopyButton text="claude mcp add opentax -- npx -y @opencantax/opentax" className="shrink-0" />
+                <CopyButton text="claude mcp add opencantax -- npx -y @opencantax/opentax" className="shrink-0" />
               </div>
               <div className="flex items-stretch gap-1.5 min-w-0">
                 <code className="flex-1 min-w-0 block font-mono text-[10px] md:text-[11px] bg-accent px-3 py-2 overflow-x-auto whitespace-nowrap">
-                  npx -y @opencantax/opentax eval --status mfj --wages 120000 --kids 2
+                  npx -y @opencantax/opentax eval --province ON --employment 85000
                 </code>
-                <CopyButton text="npx -y @opencantax/opentax eval --status mfj --wages 120000 --kids 2" className="shrink-0" />
+                <CopyButton text="npx -y @opencantax/opentax eval --province ON --employment 85000" className="shrink-0" />
               </div>
             </div>
             <div className="border-b border-r border-border p-5 md:p-6">
@@ -566,7 +423,6 @@ export default function Page() {
             <Link href="https://github.com/Invaro/opentax-engine" className="hover:text-foreground">github</Link>
             <Link href="https://www.npmjs.com/package/@opencantax/opentax" className="hover:text-foreground">npm</Link>
             <Link href="https://registry.modelcontextprotocol.io/v0.1/servers?search=opentax" className="hover:text-foreground">mcp registry</Link>
-            <Link href="https://github.com/column-tax/tax-calc-bench" className="hover:text-foreground">the benchmark</Link>
             <Link href="https://cal.com/invaro/15min" className="hover:text-foreground">talk to us</Link>
             <Link href="/privacy" className="hover:text-foreground">privacy</Link>
             <Link href="https://invaro.ai" className="hover:text-foreground">invaro.ai</Link>

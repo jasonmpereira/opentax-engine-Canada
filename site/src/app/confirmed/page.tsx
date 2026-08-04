@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { InvaroLogo } from "@/components/logo";
 
-export const metadata = { title: "OpenTax | Subscription confirmed" };
+export const metadata = { title: "OpenCanTax | Subscription confirmed" };
 
 export default async function Confirmed({
   searchParams,
@@ -13,7 +13,7 @@ export default async function Confirmed({
     <main className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
       <div className="flex items-center gap-2.5 mb-10">
         <InvaroLogo size={15} />
-        <span className="font-mono text-[15px] tracking-tight">opentax</span>
+        <span className="font-mono text-[15px] tracking-tight">opencantax</span>
       </div>
       <h1 className="text-[36px] md:text-[64px] font-serif leading-tight mb-4">
         {ok ? (
@@ -35,7 +35,7 @@ export default async function Confirmed({
         href="/"
         className="border border-border h-11 px-6 text-sm font-medium hover:bg-accent hover:text-accent-foreground flex items-center"
       >
-        Back to OpenTax
+        Back to OpenCanTax
       </Link>
     </main>
   );

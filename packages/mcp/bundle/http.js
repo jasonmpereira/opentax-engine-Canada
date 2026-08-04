@@ -24130,7 +24130,7 @@ var tokenize = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").fil
 function extractByStatus(rule34) {
   const out = {};
   walkExpr(rule34.formula, (e) => {
-    if (e.kind === "match" && e.on.kind === "fact" && e.on.factId === "filingStatus") {
+    if (e.kind === "match" && e.on.kind === "fact" && (e.on.factId === "province" || e.on.factId === "maritalStatus")) {
       for (const c12 of e.cases) {
         if (c12.value.kind === "money")
           out[c12.when] = c12.value.cents;
@@ -24171,8 +24171,8 @@ function lookupParameters(corpus2, query, asOf) {
       if (p.type === "money")
         parameters[name] = String(p.value);
     }
-    const byFilingStatus = extractByStatus(rule34);
-    if (Object.keys(parameters).length === 0 && Object.keys(byFilingStatus).length === 0) {
+    const byEnumCase = extractByStatus(rule34);
+    if (Object.keys(parameters).length === 0 && Object.keys(byEnumCase).length === 0) {
       score -= 1;
       if (score <= 0)
         continue;
@@ -24185,7 +24185,7 @@ function lookupParameters(corpus2, query, asOf) {
       effectiveFrom: rule34.effectiveFrom,
       effectiveTo: rule34.effectiveTo,
       parameters,
-      byFilingStatus,
+      byEnumCase,
       score
     });
   }
@@ -24276,7 +24276,7 @@ function searchRules(corpus2, query, asOf, limit = 8) {
   hits.sort((a, b) => b.score - a.score || a.ruleId.localeCompare(b.ruleId));
   return hits.slice(0, Math.max(1, Math.min(limit, 20)));
 }
-function factCheck(corpus2, query, claimedCents, asOf, filingStatus) {
+function factCheck(corpus2, query, claimedCents, asOf, enumCase) {
   const hits = lookupParameters(corpus2, query, asOf);
   if (hits.length === 0) {
     return {
@@ -24288,10 +24288,10 @@ function factCheck(corpus2, query, claimedCents, asOf, filingStatus) {
   const claimed = claimedCents.toString();
   const candidatesOf = (hit) => {
     const out = [];
-    if (filingStatus && hit.byFilingStatus[filingStatus] !== void 0) {
-      out.push([`byFilingStatus.${filingStatus}`, hit.byFilingStatus[filingStatus]]);
+    if (enumCase && hit.byEnumCase[enumCase] !== void 0) {
+      out.push([`byEnumCase.${enumCase}`, hit.byEnumCase[enumCase]]);
     } else {
-      out.push(...Object.entries(hit.byFilingStatus).map(([k, v]) => [`byFilingStatus.${k}`, v]));
+      out.push(...Object.entries(hit.byEnumCase).map(([k, v]) => [`byEnumCase.${k}`, v]));
     }
     out.push(...Object.entries(hit.parameters));
     return out;
@@ -32854,7 +32854,7 @@ function createServer() {
         answer: fmt(cents),
         valueCents: cents.toString(),
         ...documentNotes.length ? { documentNotes } : {},
-        meaning: target === "us.federal.balance_due" ? cents < 0n ? "refund expected at filing" : "balance due at filing" : cents < 0n ? "net refund (refundable credits exceed tax)" : "net federal income tax",
+        meaning: target === "ca.federal.refund_or_balance_owing" ? cents < 0n ? "refund expected at filing" : "balance due at filing" : cents < 0n ? "net refund (refundable credits exceed tax)" : "net federal income tax",
         assumptions: proof.assumptions,
         corpusMerkleRoot: proof.corpus.merkleRoot,
         artifactHash: proof.artifactHash,
@@ -32949,7 +32949,7 @@ function createServer() {
   server.registerTool("explain_rule", {
     description: "Get a tax rule's statutory citation, verbatim excerpt, validity window, parameters, and dependencies. Use to quote the actual law behind an answer.",
     inputSchema: external_exports.object({
-      ruleId: external_exports.string().describe('e.g. "us.federal.standard_deduction" \u2014 list via calculate_tax proof or corpus')
+      ruleId: external_exports.string().describe('e.g. "ca.federal.basic_personal_amount" \u2014 list via calculate_tax proof or corpus')
     }).strict()
   }, async ({ ruleId }) => {
     const versions = corpus.byId.get(ruleId);
@@ -33021,7 +33021,7 @@ function createServer() {
         title: h.title,
         citation: h.citation,
         effective: `[${h.effectiveFrom}, ${h.effectiveTo ?? "open"})`,
-        byFilingStatus: Object.fromEntries(Object.entries(h.byFilingStatus).map(([k, v]) => [k, fmt(BigInt(v))])),
+        byEnumCase: Object.fromEntries(Object.entries(h.byEnumCase).map(([k, v]) => [k, fmt(BigInt(v))])),
         parameters: Object.fromEntries(Object.entries(h.parameters).map(([k, v]) => [k, fmt(BigInt(v))]))
       })),
       corpusMerkleRoot: corpus.merkleRoot
@@ -33058,13 +33058,13 @@ function createServer() {
     inputSchema: external_exports.object({
       query: external_exports.string().describe("what the amount is, e.g. 'standard deduction'"),
       claimedAmount: money20,
-      filingStatus: external_exports.enum(["single", "mfj", "mfs", "hoh", "qss"]).optional(),
+      enumCase: external_exports.string().optional().describe('an enum fact value to narrow a per-case table, e.g. a province code like "ON"'),
       asOf: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
     }).strict()
-  }, async ({ query, claimedAmount, filingStatus, asOf }) => {
+  }, async ({ query, claimedAmount, enumCase, asOf }) => {
     try {
       const when = asOf ?? (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-      const result = factCheck(corpus, query, parseDollars(claimedAmount), when, filingStatus);
+      const result = factCheck(corpus, query, parseDollars(claimedAmount), when, enumCase);
       if (result.verdict === "unknown") {
         return ok({ ok: true, verdict: "unknown", message: result.message });
       }
@@ -33083,7 +33083,7 @@ function createServer() {
       const nearby = [
         { rule: result.matchedRuleId, field: result.matchedField, value: fmt(BigInt(result.actualCents)) },
         ...result.alternatives.flatMap((h) => [
-          ...Object.entries(h.byFilingStatus).map(([k, v]) => ({
+          ...Object.entries(h.byEnumCase).map(([k, v]) => ({
             rule: h.ruleId,
             field: k,
             value: fmt(BigInt(v))

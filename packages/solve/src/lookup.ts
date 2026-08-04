@@ -5,7 +5,8 @@
  * fact-checking primitive behind verify_fact.
  *
  * Values are pulled from two places: declared rule `parameters`, and money
- * literals inside `match`-on-filingStatus tables (where per-status amounts
+ * literals inside `match` tables keyed on an enum fact — in this corpus,
+ * province or marital status (where per-case amounts
  * like the standard deduction actually live).
  */
 
@@ -22,7 +23,7 @@ export interface LookupHit {
   /** Declared parameters: name -> cents (money only). */
   parameters: Record<string, string>;
   /** Per-filing-status money values found in match tables: status -> cents. */
-  byFilingStatus: Record<string, string>;
+  byEnumCase: Record<string, string>;
   score: number;
 }
 
@@ -39,7 +40,7 @@ function extractByStatus(rule: Rule): Record<string, string> {
     if (
       e.kind === "match" &&
       e.on.kind === "fact" &&
-      e.on.factId === "filingStatus"
+      (e.on.factId === "province" || e.on.factId === "maritalStatus")
     ) {
       for (const c of e.cases) {
         if (c.value.kind === "money") out[c.when] = c.value.cents;
@@ -50,7 +51,7 @@ function extractByStatus(rule: Rule): Record<string, string> {
 }
 
 // Jurisdiction codes expand to searchable names so "illinois" or "nyc"
-// reach us.il / us.ny rules the same way "eitc" reaches us.federal ones.
+// reach ca.on / ca.bc rules the same way "workers benefit" reaches ca.federal ones.
 const JURISDICTION_NAMES: Record<string, string> = {
   "us.il": "illinois il il-1040",
   "us.ca": "california ca ftb form 540",
@@ -94,8 +95,8 @@ export function lookupParameters(
     for (const [name, p] of Object.entries(rule.parameters ?? {})) {
       if (p.type === "money") parameters[name] = String(p.value);
     }
-    const byFilingStatus = extractByStatus(rule);
-    if (Object.keys(parameters).length === 0 && Object.keys(byFilingStatus).length === 0) {
+    const byEnumCase = extractByStatus(rule);
+    if (Object.keys(parameters).length === 0 && Object.keys(byEnumCase).length === 0) {
       // still useful as a citation hit, but rank below value-bearing rules
       score -= 1;
       if (score <= 0) continue;
@@ -108,7 +109,7 @@ export function lookupParameters(
       effectiveFrom: rule.effectiveFrom,
       effectiveTo: rule.effectiveTo,
       parameters,
-      byFilingStatus,
+      byEnumCase,
       score,
     });
   }
@@ -272,7 +273,7 @@ export function factCheck(
   query: string,
   claimedCents: bigint,
   asOf?: string,
-  filingStatus?: string,
+  enumCase?: string,
 ): FactCheckResult {
   const hits = lookupParameters(corpus, query, asOf);
   if (hits.length === 0) {
@@ -286,12 +287,12 @@ export function factCheck(
 
   const candidatesOf = (hit: LookupHit): [string, string][] => {
     const out: [string, string][] = [];
-    if (filingStatus && hit.byFilingStatus[filingStatus] !== undefined) {
-      out.push([`byFilingStatus.${filingStatus}`, hit.byFilingStatus[filingStatus]]);
+    if (enumCase && hit.byEnumCase[enumCase] !== undefined) {
+      out.push([`byEnumCase.${enumCase}`, hit.byEnumCase[enumCase]]);
     } else {
       out.push(
-        ...Object.entries(hit.byFilingStatus).map(
-          ([k, v]) => [`byFilingStatus.${k}`, v] as [string, string],
+        ...Object.entries(hit.byEnumCase).map(
+          ([k, v]) => [`byEnumCase.${k}`, v] as [string, string],
         ),
       );
     }

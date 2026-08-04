@@ -53,14 +53,14 @@ export function ConsoleEgg() {
       "color:#8a8a8a;font-family:monospace;font-size:12px;line-height:1.6;",
     );
     console.log(
-      "%cfetch('/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'calculate_tax',arguments:{filing:{filingStatus:'mfj'},income:{wages:120000},credits:{qualifyingChildren:2},asOf:'2025-12-31'}}})}).then(r=>r.json()).then(d=>console.log(JSON.parse(d.result.content[0].text).answer))",
+      "%cfetch('/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'calculate_tax',arguments:{identification:{province:'ON',maritalStatus:'single',birthYear:1985},income:{employmentIncome:85000},asOf:'2025-06-15'}}})}).then(r=>r.json()).then(d=>console.log(JSON.parse(d.result.content[0].text).answer))",
       "color:#6a6a6a;font-family:monospace;font-size:11px;",
     );
     console.log(
       "%cPaste that. It computes a real return, right here, deterministically.\n\n" +
         "→ source   https://github.com/Invaro/opentax-engine\n" +
         "→ connect  https://opentax.invaro.ai/mcp\n" +
-        "→ Invaro, the company behind OpenTax. Build finance for the AI economy: https://invaro.ai",
+        "→ Invaro, the company behind OpenCanTax. Build finance for the AI economy: https://invaro.ai",
       "color:#8a8a8a;font-family:monospace;font-size:12px;line-height:1.6;",
     );
   }, []);

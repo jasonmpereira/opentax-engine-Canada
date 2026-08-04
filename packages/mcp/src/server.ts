@@ -93,7 +93,7 @@ server.registerTool(
         valueCents: cents.toString(),
         ...(documentNotes.length ? { documentNotes } : {}),
         meaning:
-          target === "us.federal.balance_due"
+          target === "ca.federal.refund_or_balance_owing"
             ? cents < 0n
               ? "refund expected at filing"
               : "balance due at filing"
@@ -224,7 +224,7 @@ server.registerTool(
       .object({
         ruleId: z
           .string()
-          .describe('e.g. "us.federal.standard_deduction" — list via calculate_tax proof or corpus'),
+          .describe('e.g. "ca.federal.basic_personal_amount" — list via calculate_tax proof or corpus'),
       })
       .strict(),
   },
@@ -318,8 +318,8 @@ server.registerTool(
         title: h.title,
         citation: h.citation,
         effective: `[${h.effectiveFrom}, ${h.effectiveTo ?? "open"})`,
-        byFilingStatus: Object.fromEntries(
-          Object.entries(h.byFilingStatus).map(([k, v]) => [k, fmt(BigInt(v))]),
+        byEnumCase: Object.fromEntries(
+          Object.entries(h.byEnumCase).map(([k, v]) => [k, fmt(BigInt(v))]),
         ),
         parameters: Object.fromEntries(
           Object.entries(h.parameters).map(([k, v]) => [k, fmt(BigInt(v))]),
@@ -373,12 +373,12 @@ server.registerTool(
       .object({
         query: z.string().describe("what the amount is, e.g. 'standard deduction'"),
         claimedAmount: money,
-        filingStatus: z.enum(["single", "mfj", "mfs", "hoh", "qss"]).optional(),
+        enumCase: z.string().optional().describe('an enum fact value to narrow a per-case table, e.g. a province code like "ON"'),
         asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       })
       .strict(),
   },
-  async ({ query, claimedAmount, filingStatus, asOf }) => {
+  async ({ query, claimedAmount, enumCase, asOf }) => {
     try {
       const when = asOf ?? new Date().toISOString().slice(0, 10);
       const result = factCheck(
@@ -386,7 +386,7 @@ server.registerTool(
         query,
         parseDollars(claimedAmount as string | number),
         when,
-        filingStatus,
+        enumCase,
       );
       if (result.verdict === "unknown") {
         return ok({ ok: true, verdict: "unknown", message: result.message });
@@ -408,7 +408,7 @@ server.registerTool(
       const nearby = [
         { rule: result.matchedRuleId, field: result.matchedField, value: fmt(BigInt(result.actualCents)) },
         ...result.alternatives.flatMap((h) => [
-          ...Object.entries(h.byFilingStatus).map(([k, v]) => ({
+          ...Object.entries(h.byEnumCase).map(([k, v]) => ({
             rule: h.ruleId,
             field: k,
             value: fmt(BigInt(v)),

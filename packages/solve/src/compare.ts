@@ -8,7 +8,7 @@ import { evaluate, OpenTaxError } from "@opencantax/opentax-core";
 import type { LoadedCorpus, TypedValueJSON } from "@opencantax/opentax-core";
 
 export interface CompareOptions {
-  /** Enum fact to vary (e.g. "filingStatus"). */
+  /** Enum fact to vary (e.g. "province"). */
   vary: string;
   /** Values to try; defaults to the fact's declared enumValues. */
   values?: string[];

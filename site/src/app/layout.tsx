@@ -17,31 +17,33 @@ const instrumentSerif = Instrument_Serif({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://opentax.invaro.ai"),
-  title: "OpenTax by Invaro | Turn any AI into a precise tax preparer",
+  title: "OpenCanTax by Invaro | Turn any AI into a precise Canadian tax preparer",
   description:
-    "The deterministic, open-source tax engine for AI agents. Highest score ever recorded on TaxCalcBench: 96% exact returns, versus 6% for the same model alone. One MCP URL, any agent.",
+    "The deterministic, open-source Canadian tax engine for AI agents. Federal T1 and all twelve provincial and territorial Form 428 jurisdictions, every line cited to the Income Tax Act or the CRA form it came from. One MCP URL, any agent.",
   authors: [{ name: "Invaro Inc." }],
   keywords: [
     "tax engine",
     "MCP server",
     "AI tax agent",
-    "TaxCalcBench",
+    "Canadian tax",
+    "T1",
+    "CRA",
     "deterministic tax computation",
     "open source tax software",
   ],
   openGraph: {
-    title: "OpenTax: turn any AI into a precise tax preparer",
+    title: "OpenCanTax: turn any AI into a precise Canadian tax preparer",
     description:
-      "Deterministic, open-source, and the highest-scoring tax engine ever measured: 6% → 96% exact returns on TaxCalcBench with the same model.",
+      "Deterministic and open-source: the federal T1 and all twelve provincial and territorial jurisdictions, every answer shipping a re-verifiable proof.",
     url: "https://opentax.invaro.ai",
-    siteName: "OpenTax by Invaro",
+    siteName: "OpenCanTax by Invaro",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "OpenTax: turn any AI into a precise tax preparer",
+    title: "OpenCanTax: turn any AI into a precise Canadian tax preparer",
     description:
-      "6% → 96% exact tax returns with the same model. Deterministic, open-source, highest score ever recorded on TaxCalcBench.",
+      "Deterministic, open-source Canadian tax computation. Federal T1 plus every province and territory, with a proof you can verify offline.",
   },
 };
 

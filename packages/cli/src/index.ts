@@ -131,14 +131,14 @@ program
   .argument("<query...>", "plain-English search terms")
   .option("--as-of <date>", "law in force on this ISO date (default: today)")
   .option("--expect <dollars>", "fact-check a claimed amount: exits 0 verified, 1 refuted, 3 unknown")
-  .option("--filing-status <status>", "single | mfj | mfs | hoh | qss (narrows --expect to one status)")
+  .option("--enum-case <value>", 'narrow --expect to one case of a per-enum table, e.g. a province code like "ON"')
   .option("--json", "machine-readable output")
   .action((queryWords: string[], flags) => {
     process.exitCode = runLookup(queryWords, {
       asOf: flags.asOf,
       json: flags.json,
       expect: flags.expect,
-      filingStatus: flags.filingStatus,
+      enumCase: flags.enumCase,
     });
   });
 

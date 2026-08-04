@@ -14507,7 +14507,7 @@ var tokenize = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").fil
 function extractByStatus(rule34) {
   const out = {};
   walkExpr(rule34.formula, (e) => {
-    if (e.kind === "match" && e.on.kind === "fact" && e.on.factId === "filingStatus") {
+    if (e.kind === "match" && e.on.kind === "fact" && (e.on.factId === "province" || e.on.factId === "maritalStatus")) {
       for (const c12 of e.cases) {
         if (c12.value.kind === "money")
           out[c12.when] = c12.value.cents;
@@ -14548,8 +14548,8 @@ function lookupParameters(corpus, query, asOf) {
       if (p.type === "money")
         parameters[name] = String(p.value);
     }
-    const byFilingStatus = extractByStatus(rule34);
-    if (Object.keys(parameters).length === 0 && Object.keys(byFilingStatus).length === 0) {
+    const byEnumCase = extractByStatus(rule34);
+    if (Object.keys(parameters).length === 0 && Object.keys(byEnumCase).length === 0) {
       score -= 1;
       if (score <= 0)
         continue;
@@ -14562,7 +14562,7 @@ function lookupParameters(corpus, query, asOf) {
       effectiveFrom: rule34.effectiveFrom,
       effectiveTo: rule34.effectiveTo,
       parameters,
-      byFilingStatus,
+      byEnumCase,
       score
     });
   }
@@ -14653,7 +14653,7 @@ function searchRules(corpus, query, asOf, limit = 8) {
   hits.sort((a, b) => b.score - a.score || a.ruleId.localeCompare(b.ruleId));
   return hits.slice(0, Math.max(1, Math.min(limit, 20)));
 }
-function factCheck(corpus, query, claimedCents, asOf, filingStatus) {
+function factCheck(corpus, query, claimedCents, asOf, enumCase) {
   const hits = lookupParameters(corpus, query, asOf);
   if (hits.length === 0) {
     return {
@@ -14665,10 +14665,10 @@ function factCheck(corpus, query, claimedCents, asOf, filingStatus) {
   const claimed = claimedCents.toString();
   const candidatesOf = (hit) => {
     const out = [];
-    if (filingStatus && hit.byFilingStatus[filingStatus] !== void 0) {
-      out.push([`byFilingStatus.${filingStatus}`, hit.byFilingStatus[filingStatus]]);
+    if (enumCase && hit.byEnumCase[enumCase] !== void 0) {
+      out.push([`byEnumCase.${enumCase}`, hit.byEnumCase[enumCase]]);
     } else {
-      out.push(...Object.entries(hit.byFilingStatus).map(([k, v]) => [`byFilingStatus.${k}`, v]));
+      out.push(...Object.entries(hit.byEnumCase).map(([k, v]) => [`byEnumCase.${k}`, v]));
     }
     out.push(...Object.entries(hit.parameters));
     return out;
@@ -14715,7 +14715,7 @@ function runLookup(queryWords, flags) {
   const asOf = flags.asOf ?? (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
   if (flags.expect !== void 0) {
     const claimed = parseDollars(flags.expect);
-    const result = factCheck(corpus, query, claimed, asOf, flags.filingStatus);
+    const result = factCheck(corpus, query, claimed, asOf, flags.enumCase);
     if (result.verdict === "unknown") {
       if (flags.json) {
         print({ ok: true, query, asOf, claimed: claimed.toString(), verdict: "unknown", message: result.message });
@@ -14766,7 +14766,7 @@ function runLookup(queryWords, flags) {
         citation: h.citation,
         effective: `[${h.effectiveFrom}, ${h.effectiveTo ?? "open"})`,
         parameters: h.parameters,
-        byFilingStatus: h.byFilingStatus
+        byEnumCase: h.byEnumCase
       }))
     });
     return EXIT.OK;
@@ -14782,7 +14782,7 @@ function runLookup(queryWords, flags) {
     console.log();
     console.log(`  ${import_picocolors9.default.bold(h.title)}`);
     console.log(import_picocolors9.default.dim(`  ${h.citation.source} \xB7 [${h.effectiveFrom}, ${h.effectiveTo ?? "open"}) \xB7 ${h.ruleId}`));
-    for (const [status, cents2] of Object.entries(h.byFilingStatus)) {
+    for (const [status, cents2] of Object.entries(h.byEnumCase)) {
       console.log(`    ${status.padEnd(8)} ${formatMoney(cents2)}`);
     }
     for (const [name, cents2] of Object.entries(h.parameters)) {
@@ -15235,12 +15235,12 @@ program2.command("flags").description("the full grouped catalog of situation fla
   }
   console.log("All of these work on eval, check, sweep, marginal, cliffs, and compare.");
 });
-program2.command("lookup").description("find the dollar amounts and citations behind a question, e.g. `opentax lookup standard deduction`").argument("<query...>", "plain-English search terms").option("--as-of <date>", "law in force on this ISO date (default: today)").option("--expect <dollars>", "fact-check a claimed amount: exits 0 verified, 1 refuted, 3 unknown").option("--filing-status <status>", "single | mfj | mfs | hoh | qss (narrows --expect to one status)").option("--json", "machine-readable output").action((queryWords, flags) => {
+program2.command("lookup").description("find the dollar amounts and citations behind a question, e.g. `opentax lookup standard deduction`").argument("<query...>", "plain-English search terms").option("--as-of <date>", "law in force on this ISO date (default: today)").option("--expect <dollars>", "fact-check a claimed amount: exits 0 verified, 1 refuted, 3 unknown").option("--enum-case <value>", 'narrow --expect to one case of a per-enum table, e.g. a province code like "ON"').option("--json", "machine-readable output").action((queryWords, flags) => {
   process.exitCode = runLookup(queryWords, {
     asOf: flags.asOf,
     json: flags.json,
     expect: flags.expect,
-    filingStatus: flags.filingStatus
+    enumCase: flags.enumCase
   });
 });
 program2.command("search").description('full-text search over the encoded law, e.g. `opentax search kiddie tax` \u2014 zero hits means "outside the corpus"').argument("<query...>", "plain-English search terms").option("--as-of <date>", "law in force on this ISO date (default: today)").option("--limit <n>", "max results (default 8)").option("--json", "machine-readable output").action((queryWords, flags) => {

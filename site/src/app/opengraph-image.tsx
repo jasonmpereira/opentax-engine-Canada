@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "OpenTax by Invaro";
+export const alt = "OpenCanTax by Invaro";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -27,7 +27,7 @@ export default function OG() {
           <svg width={110} height={121} viewBox="0 0 317 350" fill="#121212">
             <path d={INVARO_PATH} />
           </svg>
-          <div style={{ display: "flex", fontSize: 120, letterSpacing: -4 }}>opentax</div>
+          <div style={{ display: "flex", fontSize: 120, letterSpacing: -4 }}>opencantax</div>
         </div>
         <div style={{ display: "flex", fontSize: 34, color: "#6a6a6a", marginTop: 28 }}>
           by Invaro

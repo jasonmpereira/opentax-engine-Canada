@@ -12,7 +12,7 @@ import { EXIT, print } from "../render/output.js";
 
 export function runLookup(
   queryWords: string[],
-  flags: { asOf?: string; json?: boolean; expect?: string; filingStatus?: string },
+  flags: { asOf?: string; json?: boolean; expect?: string; enumCase?: string },
 ): number {
   const corpus = getCorpus();
   const query = queryWords.join(" ");
@@ -21,7 +21,7 @@ export function runLookup(
   // --expect: fact-check a claimed amount (the MCP verify_fact behavior)
   if (flags.expect !== undefined) {
     const claimed = parseDollars(flags.expect);
-    const result = factCheck(corpus, query, claimed, asOf, flags.filingStatus);
+    const result = factCheck(corpus, query, claimed, asOf, flags.enumCase);
     if (result.verdict === "unknown") {
       if (flags.json) {
         print({ ok: true, query, asOf, claimed: claimed.toString(), verdict: "unknown", message: result.message });
@@ -78,7 +78,7 @@ export function runLookup(
         citation: h.citation,
         effective: `[${h.effectiveFrom}, ${h.effectiveTo ?? "open"})`,
         parameters: h.parameters,
-        byFilingStatus: h.byFilingStatus,
+        byEnumCase: h.byEnumCase,
       })),
     });
     return EXIT.OK;
@@ -99,7 +99,7 @@ export function runLookup(
     console.log(
       pc.dim(`  ${h.citation.source} · [${h.effectiveFrom}, ${h.effectiveTo ?? "open"}) · ${h.ruleId}`),
     );
-    for (const [status, cents] of Object.entries(h.byFilingStatus)) {
+    for (const [status, cents] of Object.entries(h.byEnumCase)) {
       console.log(`    ${status.padEnd(8)} ${formatMoney(cents)}`);
     }
     for (const [name, cents] of Object.entries(h.parameters)) {

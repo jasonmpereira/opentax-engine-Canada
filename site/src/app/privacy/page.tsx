@@ -3,9 +3,9 @@ import Link from "next/link";
 import { InvaroLogo } from "@/components/logo";
 
 export const metadata: Metadata = {
-  title: "Privacy | OpenTax by Invaro",
+  title: "Privacy | OpenCanTax by Invaro",
   description:
-    "What OpenTax collects (very little), what it never collects (your tax data), and how to opt out or delete everything.",
+    "What OpenCanTax collects (very little), what it never collects (your tax data), and how to opt out or delete everything.",
 };
 
 function Section({ label, title, children }: { label: string; title: string; children: React.ReactNode }) {
@@ -23,9 +23,9 @@ export default function PrivacyPage() {
     <main className="min-h-screen">
       <header className="sticky top-0 z-50 bg-background/85 backdrop-blur-sm border-b border-border">
         <div className="container flex items-center justify-between h-14">
-          <Link href="/" aria-label="OpenTax home" className="flex items-center gap-2.5">
+          <Link href="/" aria-label="OpenCanTax home" className="flex items-center gap-2.5">
             <InvaroLogo size={15} />
-            <span className="font-mono text-[15px] tracking-tight leading-none">opentax</span>
+            <span className="font-mono text-[15px] tracking-tight leading-none">opencantax</span>
           </Link>
           <Link href="/" className="font-mono text-xs text-muted-foreground hover:text-foreground">
             ← back

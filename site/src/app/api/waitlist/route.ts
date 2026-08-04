@@ -35,10 +35,10 @@ async function sendConfirmation(email: string, confirmUrl: string): Promise<bool
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: "OpenTax by Invaro <updates@mail.invaro.ai>",
+      from: "OpenCanTax by Invaro <updates@mail.invaro.ai>",
       reply_to: "founders@invaro.ai",
       to: [email],
-      subject: "Confirm your OpenTax updates",
+      subject: "Confirm your OpenCanTax updates",
       html: `<!doctype html><html><body style="margin:0;padding:40px 20px;background:#fafafa;font-family:Georgia,serif;color:#121212;">
 <div style="max-width:480px;margin:0 auto;">
   <p style="font-family:monospace;font-size:12px;color:#6a6a6a;margin:0 0 24px;">&#10035; opentax &nbsp;&middot;&nbsp; by Invaro</p>
@@ -50,7 +50,7 @@ async function sendConfirmation(email: string, confirmUrl: string): Promise<bool
   <a href="${confirmUrl}" style="display:inline-block;background:#121212;color:#fafafa;padding:12px 24px;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:14px;">Confirm subscription</a>
   <p style="font-size:12px;color:#8a8a8a;margin:32px 0 0;line-height:1.6;">
     The link expires in 48 hours. No confirmation, no emails, ever.<br/>
-    OpenTax, the deterministic tax engine for AI agents &middot; <a href="https://opentax.invaro.ai" style="color:#8a8a8a;">opentax.invaro.ai</a>
+    OpenCanTax, the deterministic tax engine for AI agents &middot; <a href="https://opentax.invaro.ai" style="color:#8a8a8a;">opentax.invaro.ai</a>
   </p>
 </div>
 </body></html>`,

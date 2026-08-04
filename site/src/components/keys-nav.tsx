@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 
 const ITEMS = [
-  { key: "B", label: "Benchmark", href: "#benchmark" },
+  { key: "C", label: "Coverage", href: "#coverage" },
   { key: "F", label: "Features", href: "#features" },
   { key: "U", label: "Use cases", href: "#usecases" },
   { key: "I", label: "Install", href: "#install" },
