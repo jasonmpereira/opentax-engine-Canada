@@ -160,3 +160,30 @@ describe("Prince Edward Island's reduction is the only age-sensitive one", () =>
     }
   });
 });
+
+describe("the Yukon First Nations income tax credit refuses", () => {
+  const YT = { ...BASE, province: "YT", employmentIncome: 60000 };
+
+  it("refuses for a settlement-land resident rather than ignoring the credit", () => {
+    // Form YT432 abates a SHARE of both Yukon and federal tax under the
+    // First Nation's self-government agreement. Reporting a Yukon figure
+    // computed as though it did not exist would be a large, plausible, wrong
+    // number.
+    expect(() =>
+      cents({ ...YT, isYukonFirstNationsSettlementLandResident: true }, "ca.yt.provincial_tax"),
+    ).toThrow();
+  });
+
+  it("leaves every other Yukon return alone — the refusal is CONDITIONAL", () => {
+    expect(cents(YT, "ca.yt.provincial_tax")).toBe(278185n);
+  });
+
+  it("carries a resolvable link to the form that would close it", () => {
+    try {
+      cents({ ...YT, isYukonFirstNationsSettlementLandResident: true }, "ca.yt.provincial_tax");
+      expect.unreachable("should refuse");
+    } catch (e) {
+      expect((e as Error).message).toContain("yt432");
+    }
+  });
+});

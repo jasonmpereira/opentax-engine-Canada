@@ -317,17 +317,42 @@ export const territoryRules: Rule[] = [
     // the carryover at 44.14%, which is Yukon's line 40427 percentage. The
     // 43.9% that appears elsewhere on the form is the T691 additional tax for
     // minimum tax purposes, a different line.
-    formula: excess(rule("ca.yt.tax_on_taxable_income"), {
-      kind: "add",
-      args: [
-        rule("ca.yt.non_refundable_credits"),
-        { kind: "mulRate", base: rule("ca.federal.taxable_eligible_dividends"), rate: { num: "1202", den: "10000" }, round: "half-up" },
-        { kind: "mulRate", base: rule("ca.federal.taxable_non_eligible_dividends"), rate: { num: "67", den: "10000" }, round: "half-up" },
-        // Part C: the minimum tax carryover at this jurisdiction's own
-        // percentage of federal line 40427, plus the attested political,
-        // labour-sponsored and provincial foreign tax credits.
-        partCCredits({ num: "4414", den: "10000" }),
-      ],
-    }),
+    // CONDITIONAL REFUSAL for a settlement-land resident. Form YT432 abates
+    // BOTH Yukon and federal tax under the Yukon First Nations self-government
+    // and personal income tax agreements, as a SHARE of tax rather than a
+    // fixed amount, and this corpus models neither share. The credit can be a
+    // large fraction of the whole liability, so reporting a Yukon figure
+    // computed as though it did not exist would be a plausible wrong number of
+    // exactly the kind this engine refuses to emit.
+    //
+    // Fires only for a filer who says they qualify; no ordinary Yukon return
+    // is affected.
+    formula: {
+      kind: "if",
+      cond: fact("isYukonFirstNationsSettlementLandResident"),
+      then: {
+        kind: "unsupported",
+        reason:
+          "A citizen of a self-governing Yukon First Nation who resides on that First Nation's settlement land claims the Yukon First Nations income tax credit at line 63860 of Form YT428, computed on Form YT432. The credit implements the personal income tax sharing arrangements in the First Nation's self-government agreement and abates a share of BOTH Yukon and federal tax; this corpus models neither share, and the amount can be a large fraction of the total liability rather than a marginal credit.",
+        authority: {
+          url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/yt432.html",
+          cite: "CRA Form YT432, Yukon First Nations Income Tax Credit",
+          needed:
+            "Model Form YT432. The credit is a stated share of Yukon tax plus a share of federal tax, both set by the individual First Nation's personal income tax agreement, so the shares must be pinned per First Nation rather than as a single territorial parameter.",
+        },
+      },
+      else: excess(rule("ca.yt.tax_on_taxable_income"), {
+        kind: "add",
+        args: [
+          rule("ca.yt.non_refundable_credits"),
+          { kind: "mulRate", base: rule("ca.federal.taxable_eligible_dividends"), rate: { num: "1202", den: "10000" }, round: "half-up" },
+          { kind: "mulRate", base: rule("ca.federal.taxable_non_eligible_dividends"), rate: { num: "67", den: "10000" }, round: "half-up" },
+          // Part C: the minimum tax carryover at this jurisdiction's own
+          // percentage of federal line 40427, plus the attested political,
+          // labour-sponsored and provincial foreign tax credits.
+          partCCredits({ num: "4414", den: "10000" }),
+        ],
+      }),
+    },
   },
 ];

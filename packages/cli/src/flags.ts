@@ -145,6 +145,14 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   {
+    factId: "isYukonFirstNationsSettlementLandResident",
+    option: "--yukon-first-nations-settlement-land",
+    key: "yukonFirstNationsSettlementLand",
+    help: "citizen of a self-governing Yukon First Nation resident on settlement land (Form YT432) — REFUSES",
+    boolean: true,
+    group: G_FAMILY,
+  },
+  {
     factId: "uccbIncome",
     option: "--uccb <dollars>",
     key: "uccb",

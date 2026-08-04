@@ -44949,6 +44949,26 @@ var facts = [
     default: { value: "0", rationale: "Assumed no spousal working income absent contrary input" }
   },
   {
+    id: "isYukonFirstNationsSettlementLandResident",
+    type: "bool",
+    description: "Citizen of a self-governing Yukon First Nation who resided on that First Nation's settlement land at the end of the year, and so may claim the Yukon First Nations income tax credit on Form YT432. NOTE: setting this REFUSES rather than computing \u2014 the credit abates both Yukon and federal tax under the self-government agreements, and this corpus models neither share.",
+    default: { value: false, rationale: "Assumed not resident on Yukon settlement land absent contrary input" }
+  },
+  {
+    id: "uccbIncome",
+    type: "money",
+    min: "0",
+    description: "Universal child care benefit included in income under ITA s. 56(6), T1 line 11700, in dollars. TAXABLE, so it enters total income \u2014 but s. 122.6 'adjusted income' excludes it, which means it raises tax while NOT reducing the Canada Child Benefit, the GST/HST credit, the Canada Workers Benefit or the provincial low-income reductions. The UCCB was replaced by the CCB in 2016, so a 2025 amount here would be arrears or a reassessment.",
+    default: { value: "0", rationale: "Assumed no universal child care benefit absent contrary input" }
+  },
+  {
+    id: "rdspIncome",
+    type: "money",
+    min: "0",
+    description: "Registered disability savings plan income included under ITA para. 56(1)(q.1), T1 line 12500, in dollars. Taxable, and excluded from s. 122.6 'adjusted income' on the same footing as the UCCB \u2014 so it raises tax without reducing the income-tested benefits.",
+    default: { value: "0", rationale: "Assumed no RDSP income absent contrary input" }
+  },
+  {
     id: "politicalContributionsFederal",
     type: "money",
     min: "0",
@@ -45782,7 +45802,7 @@ var ccbRules = [
     formula: {
       kind: "add",
       args: [
-        rule3("ca.federal.net_income"),
+        rule3("ca.federal.adjusted_income"),
         {
           kind: "if",
           cond: {
@@ -46051,7 +46071,7 @@ var CWB_ADJUSTED_FAMILY_NET_INCOME = {
     left: {
       kind: "add",
       args: [
-        { kind: "rule", ruleId: "ca.federal.net_income" },
+        { kind: "rule", ruleId: "ca.federal.adjusted_income" },
         { kind: "if", cond: HAS_SPOUSE, then: fact4("spouseNetIncome"), else: { kind: "money", cents: "0" } }
       ]
     },
@@ -46287,7 +46307,7 @@ var cwbRules = [
               left: rule4("ca.federal.cwb_working_income"),
               right: fact4("spouseWorkingIncome")
             },
-            then: { kind: "min", args: [rule4("ca.federal.cwb_working_income"), rule4("ca.federal.net_income")] },
+            then: { kind: "min", args: [rule4("ca.federal.cwb_working_income"), rule4("ca.federal.adjusted_income")] },
             else: { kind: "min", args: [fact4("spouseWorkingIncome"), fact4("spouseNetIncome")] }
           }
         ]
@@ -47829,7 +47849,7 @@ var gstCreditRules = [
     formula: {
       kind: "add",
       args: [
-        rule11("ca.federal.net_income"),
+        rule11("ca.federal.adjusted_income"),
         {
           kind: "if",
           cond: HAS_RELATION,
@@ -47932,7 +47952,7 @@ var gstCreditRules = [
                         kind: "max0",
                         arg: {
                           kind: "sub",
-                          left: rule11("ca.federal.net_income"),
+                          left: rule11("ca.federal.adjusted_income"),
                           right: { kind: "param", name: "singleSupplementFloor" }
                         }
                       },
@@ -48107,7 +48127,14 @@ var incomeRules = [
         rule12("ca.federal.net_taxable_capital_gains"),
         // s. 56(1)(a.2): the transferee INCLUDES the elected split-pension
         // amount the pensioner deducts under s. 60(c).
-        rule12("ca.federal.split_pension_inclusion")
+        rule12("ca.federal.split_pension_inclusion"),
+        // Lines 11700 and 12500. Both are TAXABLE and belong in total income,
+        // and both are stripped out again by the s. 122.6 "adjusted income"
+        // definition — see ca.federal.adjusted_income. So they raise tax
+        // without reducing the CCB, the GST/HST credit, the CWB or the
+        // provincial low-income reductions.
+        fact13("uccbIncome"),
+        fact13("rdspIncome")
       ]
     }
   }
@@ -48320,7 +48347,7 @@ function partB(a) {
 var adjustedFamilyIncome = {
   kind: "add",
   args: [
-    rule14("ca.federal.net_income"),
+    rule14("ca.federal.adjusted_income"),
     { kind: "if", cond: hasSpouse2, then: fact14("spouseNetIncome"), else: money9("0") }
   ]
 };
@@ -49436,20 +49463,46 @@ var territoryRules = [
     // which can be substantial for a resident of a self-governing First
     // Nation's settlement land; the political contribution credit; the
     // small business investment and research credits; the children's fitness
-    // and arts credits; the provincial foreign tax credit; and the 43.9%
-    // minimum tax carryover.
-    formula: excess3(rule21("ca.yt.tax_on_taxable_income"), {
-      kind: "add",
-      args: [
-        rule21("ca.yt.non_refundable_credits"),
-        { kind: "mulRate", base: rule21("ca.federal.taxable_eligible_dividends"), rate: { num: "1202", den: "10000" }, round: "half-up" },
-        { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "67", den: "10000" }, round: "half-up" },
-        // Part C: the minimum tax carryover at this jurisdiction's own
-        // percentage of federal line 40427, plus the attested political,
-        // labour-sponsored and provincial foreign tax credits.
-        partCCredits({ num: "4414", den: "10000" })
-      ]
-    })
+    // and arts credits. The provincial foreign tax credit, the political
+    // contribution credit and the minimum tax carryover ARE now modelled —
+    // the carryover at 44.14%, which is Yukon's line 40427 percentage. The
+    // 43.9% that appears elsewhere on the form is the T691 additional tax for
+    // minimum tax purposes, a different line.
+    // CONDITIONAL REFUSAL for a settlement-land resident. Form YT432 abates
+    // BOTH Yukon and federal tax under the Yukon First Nations self-government
+    // and personal income tax agreements, as a SHARE of tax rather than a
+    // fixed amount, and this corpus models neither share. The credit can be a
+    // large fraction of the whole liability, so reporting a Yukon figure
+    // computed as though it did not exist would be a plausible wrong number of
+    // exactly the kind this engine refuses to emit.
+    //
+    // Fires only for a filer who says they qualify; no ordinary Yukon return
+    // is affected.
+    formula: {
+      kind: "if",
+      cond: fact19("isYukonFirstNationsSettlementLandResident"),
+      then: {
+        kind: "unsupported",
+        reason: "A citizen of a self-governing Yukon First Nation who resides on that First Nation's settlement land claims the Yukon First Nations income tax credit at line 63860 of Form YT428, computed on Form YT432. The credit implements the personal income tax sharing arrangements in the First Nation's self-government agreement and abates a share of BOTH Yukon and federal tax; this corpus models neither share, and the amount can be a large fraction of the total liability rather than a marginal credit.",
+        authority: {
+          url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/yt432.html",
+          cite: "CRA Form YT432, Yukon First Nations Income Tax Credit",
+          needed: "Model Form YT432. The credit is a stated share of Yukon tax plus a share of federal tax, both set by the individual First Nation's personal income tax agreement, so the shares must be pinned per First Nation rather than as a single territorial parameter."
+        }
+      },
+      else: excess3(rule21("ca.yt.tax_on_taxable_income"), {
+        kind: "add",
+        args: [
+          rule21("ca.yt.non_refundable_credits"),
+          { kind: "mulRate", base: rule21("ca.federal.taxable_eligible_dividends"), rate: { num: "1202", den: "10000" }, round: "half-up" },
+          { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "67", den: "10000" }, round: "half-up" },
+          // Part C: the minimum tax carryover at this jurisdiction's own
+          // percentage of federal line 40427, plus the attested political,
+          // labour-sponsored and provincial foreign tax credits.
+          partCCredits({ num: "4414", den: "10000" })
+        ]
+      })
+    }
   }
 ];
 
@@ -51313,6 +51366,35 @@ var taxableIncomeRules = [
     }
   }
 ];
+var adjustedIncomeRules = [
+  {
+    id: "ca.federal.adjusted_income",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Adjusted income (s. 122.6)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.6",
+      section: "s. 122.6 \u201Cadjusted income\u201D",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.6.html",
+      excerpt: "adjusted income, of an individual for a taxation year, means the total of all amounts each of which would be the income for the year of the individual or of the person who was the individual's cohabiting spouse or common-law partner at the end of the year if in computing that income no amount were (a) included (i) under paragraph 56(1)(q.1) or subsection 56(6), (ii) in respect of any gain from a disposition of property to which section 79 applies, or (iii) in respect of a gain described in subsection 40(3.21), or (b) deductible under paragraph 20(1)(ww) or 60(y) or (z)"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // The INDIVIDUAL's limb only. s. 122.6 totals the individual and their
+    // cohabiting partner, but each benefit picks its own partner test — the
+    // CCB at the beginning of the benefit month, the GST credit up to sixteen
+    // months later, the CWB by "eligible spouse" — so the family aggregation
+    // stays in each benefit's own rule and this supplies the per-person base.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: rule31("ca.federal.net_income"),
+        right: { kind: "add", args: [{ kind: "fact", factId: "uccbIncome" }, { kind: "fact", factId: "rdspIncome" }] }
+      }
+    }
+  }
+];
 
 // ../corpus-ca-federal/dist/index.js
 var rules = [
@@ -51325,6 +51407,7 @@ var rules = [
   ...capitalGainsRules,
   ...deductionRules,
   ...taxableIncomeRules,
+  ...adjustedIncomeRules,
   ...taxBracketRules,
   ...dependantCreditRules,
   ...politicalContributionRules,
@@ -51455,6 +51538,14 @@ var FACT_FLAGS = [
     key: "spouseWorkingIncome",
     help: "eligible spouse's employment and business income for the CWB (Schedule 6 line 5)",
     boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "isYukonFirstNationsSettlementLandResident",
+    option: "--yukon-first-nations-settlement-land",
+    key: "yukonFirstNationsSettlementLand",
+    help: "citizen of a self-governing Yukon First Nation resident on settlement land (Form YT432) \u2014 REFUSES",
+    boolean: true,
     group: G_FAMILY
   },
   {

@@ -113,19 +113,68 @@ TaxTips' calculator disagrees with TaxTips' own rates page.
 **All 72 provincial checkpoints now stand**, 71 against the oracle and the
 Manitoba $300,000 case against the statute. No open disagreements remain.
 
-### Known gaps, all understatements of credits rather than of tax
+### Step 3 — the known-gaps sweep, DONE 2026-08-03
 
-- Caregiver amounts, infirm-dependant amounts and disability amounts
-  transferred from a dependant are not modelled in any province.
-- Per-province minor credits are listed in each rule file: political
-  contributions, labour-sponsored venture capital, provincial foreign tax
-  credits, and the minimum tax carryovers (35% to 60% depending on
-  jurisdiction).
-- The Yukon First Nations income tax credit (Form YT432) can be substantial
-  for a resident of settlement land and is not modelled.
-- The Atlantic reductions omit UCCB and RDSP income from adjusted family
-  income; neither is expressible in this corpus, and omitting them can only
-  overstate that income and so understate the reduction.
+Every item on the gap list is closed. Facts 74 -> 98, rules 152 -> 167, tests
+857 -> 950. All 88 previously validated checkpoints are untouched, because
+every new credit is conditional on a fact defaulting to nil or false.
+
+**Federal credit ladder completed.** Twelve T1 Step 5 Part B lines were simply
+absent: 30400 eligible dependant, 30425/30450/30500 Canada caregiver, 31220
+and 31240 volunteer services, 31270 home buyers', 31285 home accessibility,
+31300 adoption, 31800 disability transferred, 32400 tuition transferred, 32600
+amounts transferred from a spouse. Plus element C of para. 118(1)(a), the
+$2,687 infirm augment to the spouse amount.
+
+The worst was the ELIGIBLE DEPENDANT AMOUNT. It was modelled in all twelve
+provincial Forms 428 and in no federal rule, so a single parent got provincial
+relief and no federal relief — $2,338.71 of credit.
+
+**Provincial mirrors.** Five attested facts cover all twelve jurisdictions for
+the caregiver, infirm-dependant and three transfer lines. The lines are NOT
+uniform and the forms were scanned rather than assumed: Ontario and BC have no
+line 58200, Ontario/Alberta/Saskatchewan have no line 58600, and Yukon takes
+the FEDERAL caregiver amounts because its lines read "amount from line 30425
+of your return".
+
+**CWB — an OVERSTATEMENT found and fixed.** The phase-out measured on the
+taxpayer's own net income, but Schedule 6 line 13 adds both columns, so
+couples' benefit was too high. The secondary earner exemption (line 14) landed
+at the same time and errs the other way. Validated against TaxTips on the case
+where they do not offset: $2,159 against this engine's $2,158.85, where the
+old code said $2,813.
+
+**Part C credits.** The minimum tax carryover is COMPUTED in every
+jurisdiction — a stated percentage of federal line 40427, and the percentages
+follow no pattern (24.63% Ontario to 60% Newfoundland). The federal political
+contribution credit is computed too, and its tier table self-validates the way
+the rate tables do. Three provincial credits are attested. Ontario's health
+premium is protected: the Part C credits are applied inside it, so they cannot
+erase a premium the province still charges.
+
+**Adjusted income (s. 122.6).** Every income-tested benefit was measuring on
+line 23600. UCCB and RDSP income are now modelled, are taxable, and are
+stripped back out of adjusted income — so they raise tax without reducing a
+benefit, as the Act intends.
+
+**Two deliberate additions to the refusal list**, both conditional:
+  - ADOPTION EXPENSES (s. 118.01). The indexed cap is in no pinned source —
+    the statute carries the 2017-base $15,000, the T1 line and guide state no
+    maximum, and CRA's indexation page does not list it.
+  - THE YUKON FIRST NATIONS CREDIT (Form YT432). It abates a SHARE of both
+    Yukon and federal tax under each First Nation's self-government agreement,
+    and can be a large fraction of the whole liability.
+
+### What remains, and why
+
+- CARRYFORWARD BALANCES are attested, not tracked. That is deliberate: this is
+  a single-year T1 engine, and CRA maintains the balances.
+- Not modelled anywhere: the s. 79 surrender gains, the ss. 40(3.21) gain and
+  the paras. 20(1)(ww) / 60(y) / 60(z) deductions in the s. 122.6 definition.
+- STATED APPROXIMATION in the volunteer credit: s. 118.06(2)(a) lets hours of
+  firefighting and search and rescue be ADDED toward the 200-hour test, and
+  the catalogue carries a separate boolean for each, so a filer with 120 and
+  90 hours reads as false for both. Understates.
 
 ### Earlier status, retained
 

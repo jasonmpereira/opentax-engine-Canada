@@ -635,6 +635,13 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no spousal working income absent contrary input" },
   },
   {
+    id: "isYukonFirstNationsSettlementLandResident",
+    type: "bool",
+    description:
+      "Citizen of a self-governing Yukon First Nation who resided on that First Nation's settlement land at the end of the year, and so may claim the Yukon First Nations income tax credit on Form YT432. NOTE: setting this REFUSES rather than computing — the credit abates both Yukon and federal tax under the self-government agreements, and this corpus models neither share.",
+    default: { value: false, rationale: "Assumed not resident on Yukon settlement land absent contrary input" },
+  },
+  {
     id: "uccbIncome",
     type: "money",
     min: "0",
