@@ -24,7 +24,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, partB, partBAmountsTotal , partCCredits } from "./part-b.js";
+import { c, excess, partB, partBAmountsTotal, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const AB_PART_B_AMOUNTS = {
   basicPersonal: 22323,
@@ -143,7 +143,12 @@ export const albertaRules: Rule[] = [
     // provincial foreign tax credit, the minimum tax carryover at 35%, and the
     // Form T89 stock savings plan credit.
     formula: excess(
-      excess(rule("ca.ab.tax_on_taxable_income"), {
+      excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come off,
+        // which is how eleven of the twelve forms order it.
+        args: [rule("ca.ab.tax_on_taxable_income"), taxOnSplitIncome({ num: "3", den: "20" })],
+      }, {
         kind: "add",
         args: [
           rule("ca.ab.non_refundable_credits"),

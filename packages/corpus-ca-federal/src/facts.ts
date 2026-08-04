@@ -822,6 +822,22 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" },
   },
   {
+    id: "splitIncome",
+    type: "money",
+    min: "0",
+    description:
+      "SPLIT INCOME of a specified individual for the year (ITA s. 120.4(1)), in dollars — the amount Form T1206 carries to T1 line 40424 and to line 61510 of the provincial Form 428. ATTESTED, and it has to be: whether an amount is split income turns on 'specified individual', 'related business', 'excluded business', 'excluded shares', 'safe harbour capital return' and 'reasonable return', which are relational and factual tests about a private corporation and the taxpayer's contributions to it — none of them derivable from a return. Taxed at the HIGHEST individual percentage rather than at the graduated rates, which is the whole point of s. 120.4. DO NOT ALSO REPORT IT AS INCOME: para. 20(1)(ww) deducts split income in computing income, so it never reaches taxable income and is taxed only by s. 120.4(2). Entering the same dividends here AND in eligibleDividends or nonEligibleDividends taxes them twice.",
+    default: { value: "0", rationale: "Assumed no split income absent contrary input" },
+  },
+  {
+    id: "creditsAttributableToSplitIncome",
+    type: "money",
+    min: "0",
+    description:
+      "Element D of the ITA s. 120.4(3) floor, in dollars: the total of the s. 121 dividend tax credit and s. 126 foreign tax credit that can reasonably be considered to be in respect of an amount included in the split income. ATTESTED — the corpus knows the TOTAL dividend tax credit but not how much of the underlying dividend was split income, and that split is a fact about the payer corporation. Most split income IS non-eligible dividends from a private corporation, so this is usually the s. 121 credit on them.",
+    default: { value: "0", rationale: "Assumed no credits attributable to split income absent contrary input" },
+  },
+  {
     id: "eiPremiumsPayableOnSelfEmployment",
     type: "money",
     min: "0",

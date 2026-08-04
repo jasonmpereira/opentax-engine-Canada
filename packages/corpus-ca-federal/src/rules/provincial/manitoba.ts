@@ -24,7 +24,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, hasSpouse, partB , partCCredits } from "./part-b.js";
+import { c, excess, hasSpouse, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -198,7 +198,12 @@ export const manitobaRules: Rule[] = [
     // Not modelled: the political contribution credit (maximum $1,000), the
     // labour-sponsored funds credit (Form T1256-1), the provincial foreign
     // tax credit and the 50% minimum tax carryover.
-    formula: excess(rule("ca.mb.tax_on_taxable_income"), {
+    formula: excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come off,
+        // which is how eleven of the twelve forms order it.
+        args: [rule("ca.mb.tax_on_taxable_income"), taxOnSplitIncome({ num: "87", den: "500" })],
+      }, {
       kind: "add",
       args: [
         rule("ca.mb.non_refundable_credits"),

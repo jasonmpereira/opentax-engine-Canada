@@ -18,7 +18,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, hasSpouse, lowIncomeReduction, partB , partCCredits } from "./part-b.js";
+import { c, excess, hasSpouse, lowIncomeReduction, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -86,7 +86,12 @@ export const novaScotiaRules: Rule[] = [
     output: { type: "money" },
     // Nova Scotia dividend tax credit, Worksheet NS428: 8.85% of the
     // grossed-up eligible dividend and 1.5% of the non-eligible.
-    formula: excess(rule("ca.ns.tax_on_taxable_income"), {
+    formula: excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come off,
+        // which is how eleven of the twelve forms order it.
+        args: [rule("ca.ns.tax_on_taxable_income"), taxOnSplitIncome({ num: "21", den: "100" })],
+      }, {
       kind: "add",
       args: [
         rule("ca.ns.non_refundable_credits"),

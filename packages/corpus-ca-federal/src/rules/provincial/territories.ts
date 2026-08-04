@@ -22,7 +22,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, hasSpouse, partB, partCCredits } from "./part-b.js";
+import { c, excess, hasSpouse, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -98,7 +98,12 @@ export const territoryRules: Rule[] = [
     // Not modelled: the political contribution credit, the cost of living tax
     // credit, the provincial foreign tax credit and the 45% minimum tax
     // carryover.
-    formula: excess(rule("ca.nt.tax_on_taxable_income"), {
+    formula: excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come off,
+        // which is how eleven of the twelve forms order it.
+        args: [rule("ca.nt.tax_on_taxable_income"), taxOnSplitIncome({ num: "281", den: "2000" })],
+      }, {
       kind: "add",
       args: [
         rule("ca.nt.non_refundable_credits"),
@@ -173,7 +178,12 @@ export const territoryRules: Rule[] = [
     // Not modelled: the political contribution credit, the provincial foreign
     // tax credit and the 45% minimum tax carryover.
     formula: excess(
-      excess(rule("ca.nu.tax_on_taxable_income"), {
+      excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come
+        // off, which is how eleven of the twelve forms order it.
+        args: [rule("ca.nu.tax_on_taxable_income"), taxOnSplitIncome({ num: "23", den: "200" })],
+      }, {
         kind: "add",
         args: [
           rule("ca.nu.non_refundable_credits"),
@@ -348,7 +358,12 @@ export const territoryRules: Rule[] = [
             "Model Form YT432. The credit is a stated share of Yukon tax plus a share of federal tax, both set by the individual First Nation's personal income tax agreement, so the shares must be pinned per First Nation rather than as a single territorial parameter.",
         },
       },
-      else: excess(rule("ca.yt.tax_on_taxable_income"), {
+      else: excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come
+        // off, which is how eleven of the twelve forms order it.
+        args: [rule("ca.yt.tax_on_taxable_income"), taxOnSplitIncome({ num: "3", den: "20" })],
+      }, {
         kind: "add",
         args: [
           rule("ca.yt.non_refundable_credits"),

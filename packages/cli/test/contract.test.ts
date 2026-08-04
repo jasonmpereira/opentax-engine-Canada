@@ -52,7 +52,13 @@ function run(args: string[]): { code: number; stdout: string } {
   }
 }
 
-describe.skipIf(!existsSync(cli))("CLI agent contract (--json)", () => {
+// Every case here SPAWNS A NODE SUBPROCESS that loads the whole corpus, so the
+// unit is a process start plus a 177-rule corpus load, not a function call.
+// The file takes ~4s on its own and vitest's default per-test timeout is 5s,
+// which the suite crossed intermittently under full parallel load once the
+// corpus grew. Raised deliberately: the CLI itself answers in ~0.2s, so this
+// is the harness being given honest room, not a slow path being hidden.
+describe.skipIf(!existsSync(cli))("CLI agent contract (--json)", { timeout: 30_000 }, () => {
   it("success: ok=true with value, formatted, assumptions, proof; exit 0", () => {
     const { code, stdout } = run(["eval", ...WHO, "--employment", "85000", ...TY2025, "--json"]);
     expect(code).toBe(0);

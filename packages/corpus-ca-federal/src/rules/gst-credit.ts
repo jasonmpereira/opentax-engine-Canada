@@ -89,7 +89,7 @@ export const gstCreditRules: Rule[] = [
     formula: {
       kind: "add",
       args: [
-        rule("ca.federal.adjusted_income"),
+        rule("ca.federal.adjusted_income_for_benefits"),
         {
           kind: "if",
           cond: HAS_RELATION,
@@ -189,7 +189,7 @@ export const gstCreditRules: Rule[] = [
                         kind: "max0",
                         arg: {
                           kind: "sub",
-                          left: rule("ca.federal.adjusted_income"),
+                          left: rule("ca.federal.adjusted_income_for_benefits"),
                           right: { kind: "param", name: "singleSupplementFloor" },
                         },
                       },

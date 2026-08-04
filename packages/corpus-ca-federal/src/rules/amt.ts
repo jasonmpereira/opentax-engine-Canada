@@ -124,20 +124,42 @@ export const amtRules: Rule[] = [
     // WITHOUT it. The statute breaks its own cycle and this follows, exactly
     // as s. 63(2) and s. 180.2(1) do elsewhere in this corpus.
     formula: {
-      kind: "max0",
-      arg: {
-        kind: "sub",
-        left: rule("ca.federal.tax_before_credits"),
-        right: {
-          kind: "add",
-          args: [
-            rule("ca.federal.non_refundable_credits"),
-            rule("ca.federal.donations_credit"),
-            rule("ca.federal.topup_tax_credit"),
-            rule("ca.federal.dividend_tax_credit"),
-          ],
+      // THE s. 120.4(3) FLOOR IS APPLIED HERE, not bolted on afterwards.
+      // "Notwithstanding any other provision of this Act, ... tax payable ...
+      // shall not be less than (A + B) - (C + D)" — so the ordinary
+      // credit-subtraction happens first and the floor then overrides it. Only
+      // the disability, dividend and foreign tax credits attributable to the
+      // split income survive against that portion; everything else is barred
+      // from reducing it.
+      //
+      // Nil split income makes the floor nil, so an ordinary return is
+      // untouched by the max().
+      kind: "max",
+      args: [
+        rule("ca.federal.split_income_minimum_tax"),
+        {
+          kind: "max0",
+          arg: {
+            kind: "sub",
+            // Line 40400 = line 119 plus line 120: tax on taxable income PLUS
+            // the s. 120.4(2) tax on split income. TOSI is added BEFORE the
+            // credits come off, exactly as the T1 orders it.
+            left: {
+              kind: "add",
+              args: [rule("ca.federal.tax_before_credits"), rule("ca.federal.tax_on_split_income")],
+            },
+            right: {
+              kind: "add",
+              args: [
+                rule("ca.federal.non_refundable_credits"),
+                rule("ca.federal.donations_credit"),
+                rule("ca.federal.topup_tax_credit"),
+                rule("ca.federal.dividend_tax_credit"),
+              ],
+            },
+          },
         },
-      },
+      ],
     },
   },
 

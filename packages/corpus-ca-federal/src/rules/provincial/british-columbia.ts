@@ -18,7 +18,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, partB , partCCredits } from "./part-b.js";
+import { c, excess, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 
@@ -133,7 +133,12 @@ export const britishColumbiaRules: Rule[] = [
     output: { type: "money" },
     // BC's dividend tax credit: 12% of the grossed-up eligible dividend and
     // 1.96% of the non-eligible.
-    formula: excess(rule("ca.bc.tax_on_taxable_income"), {
+    formula: excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come off,
+        // which is how eleven of the twelve forms order it.
+        args: [rule("ca.bc.tax_on_taxable_income"), taxOnSplitIncome({ num: "41", den: "200" })],
+      }, {
       kind: "add",
       args: [
         rule("ca.bc.non_refundable_credits"),

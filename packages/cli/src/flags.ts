@@ -241,6 +241,22 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   {
+    factId: "splitIncome",
+    option: "--split-income <dollars>",
+    key: "splitIncome",
+    help: "split income of a specified individual, Form T1206 (s. 120.4; taxed at the top rate)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
+    factId: "creditsAttributableToSplitIncome",
+    option: "--credits-on-split-income <dollars>",
+    key: "creditsOnSplitIncome",
+    help: "s. 121/126 credits attributable to the split income (element D of the s. 120.4(3) floor)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
     factId: "eiPremiumsPayableOnSelfEmployment",
     option: "--ei-payable-self-employment <dollars>",
     key: "eiPayableSelfEmployment",

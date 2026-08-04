@@ -224,7 +224,7 @@ export function partB(a: PartBAmounts): Expr {
 export const adjustedFamilyIncome: Expr = {
   kind: "add",
   args: [
-    rule("ca.federal.adjusted_income"),
+    rule("ca.federal.adjusted_income_for_benefits"),
     { kind: "if", cond: hasSpouse, then: fact("spouseNetIncome"), else: money("0") },
   ],
 };
@@ -302,4 +302,28 @@ export function partCCredits(minimumTaxCarryoverRate: RateLit): Expr {
       fact("provincialForeignTaxCredit"),
     ],
   };
+}
+
+
+/**
+ * Provincial tax on split income — line 61510 of every Form 428 (Form T1206).
+ *
+ * The province's own HIGHEST marginal rate applied to the same s. 120.4(1)
+ * split income the federal tax uses. There is no provincial equivalent of the
+ * s. 120.4(3) floor, so the credit-ordering on each form is the whole story —
+ * and the forms do NOT agree on it:
+ *
+ *   ELEVEN jurisdictions add line 61510 immediately after tax on taxable
+ *   income, BEFORE the non-refundable credits come off, so credits can absorb
+ *   it.
+ *
+ *   ONTARIO adds it AFTER the credits (its line 54 follows line 53, which is
+ *   already net of them) and then SUBTRACTS IT BACK OUT at line 64 before
+ *   computing the surtax — Ontario does not charge surtax on split income.
+ *
+ * That is why this is a helper rather than something folded into partB: where
+ * it lands is a per-jurisdiction fact, read from each form.
+ */
+export function taxOnSplitIncome(topRate: RateLit): Expr {
+  return { kind: "mulRate", base: fact("splitIncome"), rate: topRate, round: "half-up" };
 }

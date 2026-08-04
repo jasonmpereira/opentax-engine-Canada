@@ -16,7 +16,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, hasSpouse, lowIncomeReduction, partB , partCCredits } from "./part-b.js";
+import { c, excess, hasSpouse, lowIncomeReduction, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -85,7 +85,12 @@ export const newBrunswickRules: Rule[] = [
     output: { type: "money" },
     // New Brunswick dividend tax credit, Worksheet NB428: 14% of the
     // grossed-up eligible dividend and 2.75% of the non-eligible.
-    formula: excess(rule("ca.nb.tax_on_taxable_income"), {
+    formula: excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come off,
+        // which is how eleven of the twelve forms order it.
+        args: [rule("ca.nb.tax_on_taxable_income"), taxOnSplitIncome({ num: "39", den: "200" })],
+      }, {
       kind: "add",
       args: [
         rule("ca.nb.non_refundable_credits"),

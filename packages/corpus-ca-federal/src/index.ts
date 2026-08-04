@@ -95,6 +95,7 @@ import { nonRefundableCreditRules } from "./rules/non-refundable-credits.js";
 import { quebecAbatementRules } from "./rules/quebec-abatement.js";
 import { refundableCreditRules } from "./rules/refundable-credits.js";
 import { socialBenefitsRepaymentRules } from "./rules/social-benefits-repayment.js";
+import { splitIncomeRules } from "./rules/split-income.js";
 import { step6Rules } from "./rules/step6.js";
 import { taxBracketRules } from "./rules/tax-brackets.js";
 import { topupCreditRules } from "./rules/topup-credit.js";
@@ -229,6 +230,7 @@ export const rules: Rule[] = [
   ...topupCreditRules,
   // AMT must follow the credit rules it reads (s. 127.531) and precede
   // net-tax, which now takes both line 42900 and the AMT excess from it.
+  ...splitIncomeRules,
   ...amtRules,
   ...quebecAbatementRules,
   ...cwbRules,

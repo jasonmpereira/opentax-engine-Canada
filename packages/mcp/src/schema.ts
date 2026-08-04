@@ -155,6 +155,7 @@ export const INDIVIDUAL_GROUPS: Record<string, readonly string[]> = {
     "foreignNonBusinessIncome",
     "foreignNonBusinessTaxPaid",
     "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
+    "splitIncome",
     "pensionableEmploymentEarnings",
   ],
   deductions: [
@@ -189,6 +190,7 @@ export const INDIVIDUAL_GROUPS: Record<string, readonly string[]> = {
     "volunteerFirefighterHours",
     "searchAndRescueVolunteerHours",
     "politicalContributionsFederal",
+    "creditsAttributableToSplitIncome",
   ],
   provincial: [
     "provincialCaregiverAmount",

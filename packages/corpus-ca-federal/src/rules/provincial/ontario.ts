@@ -36,7 +36,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { c, excess, partB , partCCredits } from "./part-b.js";
+import { c, excess, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -374,7 +374,22 @@ export const ontarioRules: Rule[] = [
       args: [
         excess(
           excess(
-            excess(rule("ca.on.tax_after_dividend_credit"), rule("ca.on.tax_reduction")),
+            excess(
+              {
+                kind: "add",
+                // ONTARIO IS THE EXCEPTION ON TOSI, in two ways. Its line 54
+                // comes AFTER the non-refundable credits (line 53 is already
+                // net of them), so credits cannot absorb the split-income tax
+                // — where eleven other forms put line 61510 before them and
+                // let them. And line 64 SUBTRACTS it back out before the
+                // surtax: Ontario does not charge surtax on split income.
+                //
+                // Both fall out of adding it here rather than inside
+                // tax_after_dividend_credit, which is what the surtax reads.
+                args: [rule("ca.on.tax_after_dividend_credit"), taxOnSplitIncome({ num: "329", den: "2500" })],
+              },
+              rule("ca.on.tax_reduction"),
+            ),
             rule("ca.on.lift_credit"),
           ),
           // Part C credits go INSIDE the health premium, never against it.

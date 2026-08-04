@@ -23,7 +23,7 @@
  */
 
 import type { Expr, Rule } from "@invaro/opentax-core";
-import { adjustedFamilyIncome, c, excess, hasSpouse, lowIncomeReduction, partB, partCCredits } from "./part-b.js";
+import { adjustedFamilyIncome, c, excess, hasSpouse, lowIncomeReduction, partB, partCCredits, taxOnSplitIncome } from "./part-b.js";
 
 const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
@@ -94,7 +94,12 @@ export const atlanticRules: Rule[] = [
     effectiveTo: "2026-01-01",
     output: { type: "money" },
     // PEI dividend tax credit: 10.5% eligible, 1.3% non-eligible.
-    formula: excess(rule("ca.pe.tax_on_taxable_income"), {
+    formula: excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come off,
+        // which is how eleven of the twelve forms order it.
+        args: [rule("ca.pe.tax_on_taxable_income"), taxOnSplitIncome({ num: "19", den: "100" })],
+      }, {
       kind: "add",
       args: [
         rule("ca.pe.non_refundable_credits"),
@@ -209,7 +214,12 @@ export const atlanticRules: Rule[] = [
     // NL dividend tax credit: 6.3% eligible, 3.2% non-eligible. Note the
     // eligible rate is only twice the non-eligible one, where most
     // jurisdictions have a much wider spread.
-    formula: excess(rule("ca.nl.tax_on_taxable_income"), {
+    formula: excess({
+        kind: "add",
+        // Line 61510 joins tax on taxable income BEFORE the credits come off,
+        // which is how eleven of the twelve forms order it.
+        args: [rule("ca.nl.tax_on_taxable_income"), taxOnSplitIncome({ num: "109", den: "500" })],
+      }, {
       kind: "add",
       args: [
         rule("ca.nl.non_refundable_credits"),

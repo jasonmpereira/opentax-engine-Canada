@@ -230,4 +230,35 @@ export const adjustedIncomeRules: Rule[] = [
       },
     },
   },
+  {
+    id: "ca.federal.adjusted_income_for_benefits",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Adjusted income including split income added back (s. 122.6)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 122.6, para. 20(1)(ww)",
+      section: "s. 122.6 “adjusted income”, para. (b)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.6.html",
+      excerpt:
+        "adjusted income … means the total of all amounts each of which would be the income for the year of the individual … if in computing that income no amount were … (b) deductible under paragraph 20(1)(ww) or 60(y) or (z)",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    // SPLIT INCOME IS ADDED BACK FOR BENEFIT PURPOSES. Para. 20(1)(ww) takes
+    // it out of income — which is why it never reaches taxable income and is
+    // taxed only by s. 120.4(2) — but s. 122.6 paragraph (b) says to compute
+    // adjusted income as though that deduction had not been made. So a filer
+    // with split income pays 33% on it AND has it counted against the CCB, the
+    // GST/HST credit and the CWB.
+    //
+    // Without this, modelling TOSI would have OVERSTATED every income-tested
+    // benefit for exactly the filers it applies to.
+    //
+    // Still absent from this definition: the s. 79 surrender gains, the
+    // ss. 40(3.21) gain and the paras. 60(y) and 60(z) repayments.
+    formula: {
+      kind: "add",
+      args: [rule("ca.federal.adjusted_income"), { kind: "fact", factId: "splitIncome" }],
+    },
+  },
 ];
