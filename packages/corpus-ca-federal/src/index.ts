@@ -20,8 +20,22 @@
  * benefit repayment, the Schedule 8 shared ceiling and capital losses. In
  * every case the law was clear and the only thing missing was an input.
  *
- * ONE refusal remains, and it is a genuinely different kind: an ALLOWABLE
- * BUSINESS INVESTMENT LOSS. That is not a missing fact but a missing CHAIN —
+ * FIVE refusals now exist, and none is a missing fact. In order of how close
+ * each is to being closed:
+ *
+ *   ADOPTION EXPENSES (s. 118.01) — closest. It needs ONE number: the TY2025
+ *     indexed cap. The Act carries the 2017-base $15,000, the T1 line and the
+ *     guide state no maximum, and CRA's indexation page does not list it.
+ *   YUKON FIRST NATIONS CREDIT (Form YT432) — abates a SHARE of both Yukon and
+ *     federal tax, set by each First Nation's own agreement, so the shares
+ *     must be pinned per First Nation.
+ *   QUEBEC provincial tax — out of scope by design. Quebec files a TP-1, so
+ *     there is no Form 428 and no line 42800 amount. That arrangement is why
+ *     the federal abatement exists, and this corpus computes that.
+ *   CANADA CARBON REBATE (s. 122.8) — unresolvable. The section is in force
+ *     but carries no amounts, and the fuel charge was removed in 2025, so
+ *     neither nil nor a figure is supportable.
+ *   ALLOWABLE BUSINESS INVESTMENT LOSS — a genuinely different kind. That is not a missing fact but a missing CHAIN —
  * s. 3(b)(ii) removes an ABIL from the capital-loss netting precisely because
  * s. 3(d) allows it against income from any source, and this corpus does not
  * model s. 3(d) losses. Adding a fact would not close it; modelling half
@@ -152,19 +166,35 @@ import { adjustedIncomeRules, taxableIncomeRules } from "./rules/taxable-income.
  *   multi-jurisdiction allocation (Form T2203), so the ratio is taken as 1.
  *   That is exact for a Quebec resident earning all income in Quebec and
  *   OVERSTATES the abatement for one who is not.
- * TODO(rules/amt.ts): the minimum tax CARRYOVER (s. 120.2, line 40427) is not
- *   modelled — no fact expresses a prior year. AMT itself has landed.
- * TODO(rules/cwb.ts): the SECONDARY EARNER EXEMPTION (Schedule 6 line 14,
- *   $16,386) is not modelled — it needs the spouse's working income and the
- *   catalogue carries only `spouseNetIncome`. It can only increase the
- *   benefit, so omitting it understates. AB/QC/NU landed 2026-08-01 from CRA
- *   forms 5009-S6 / 5014-S6 / 5005-S6; their amounts remain absent from every
- *   legal instrument and always will be.
+ * rules/amt.ts: the minimum tax CARRYOVER (s. 120.2, line 40427) LANDED
+ *   2026-08-03 — the balance is attested (`minimumTaxCarryoverAvailable`), as
+ *   every CRA-tracked carryforward in this corpus is, and all twelve
+ *   provincial Forms 428 take their own percentage of it.
+ * rules/cwb.ts: the SECONDARY EARNER EXEMPTION (Schedule 6 line 14, $16,386)
+ *   LANDED 2026-08-03, together with adjusted family net income — and the
+ *   second of those fixed a defect in the opposite direction. The phase-out
+ *   had measured on the taxpayer's own net income where Schedule 6 line 13
+ *   adds BOTH columns, which OVERSTATED the benefit for couples. AB/QC/NU
+ *   landed 2026-08-01 from CRA forms 5009-S6 / 5014-S6 / 5005-S6; their
+ *   amounts remain absent from every legal instrument and always will be.
  *
- * Benefits (milestone 2, AFNI-first — see README):
- * TODO(rules/afni.ts): adjusted family net income
- * TODO(rules/ccb.ts): Canada Child Benefit (s. 122.6)
- * TODO(rules/gst-credit.ts): GST/HST credit (s. 122.5)
+ * Benefits (milestone 2) — ALL LANDED:
+ * rules/taxable-income.ts  adjusted income (s. 122.6), the base every
+ *                          income-tested benefit measures on
+ * rules/ccb.ts             Canada Child Benefit and CDB (ss. 122.6, 122.61)
+ * rules/gst-credit.ts      GST/HST credit (s. 122.5(3.005))
+ *
+ * ── STATED APPROXIMATIONS, all of them understatements of relief ──
+ * rules/refundable-credits.ts: claiming the Canada training credit reduces the
+ *   s. 118.5 tuition amount, and that interaction is not modelled, so a filer
+ *   claiming both is over-credited. This is the one approximation that errs
+ *   the OTHER way.
+ * rules/dependant-credits.ts: s. 118.06(2)(a) lets hours of firefighting and
+ *   search and rescue be ADDED toward the 200-hour test; the catalogue carries
+ *   a separate boolean for each, so 120 + 90 hours reads as false for both.
+ * rules/taxable-income.ts: of the s. 122.6 exclusions, the s. 79 surrender
+ *   gains, the ss. 40(3.21) gain and the paras. 20(1)(ww) / 60(y) / 60(z)
+ *   deductions are not expressible in this catalogue.
  */
 export const rules: Rule[] = [
   // Dependency order: income sources, then aggregation, then deductions,
