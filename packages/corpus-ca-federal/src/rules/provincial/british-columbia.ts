@@ -160,10 +160,13 @@ export const britishColumbiaRules: Rule[] = [
     // nothing replaced them on the return, so unlike Ontario there is nothing
     // added after the floor.
     //
-    // Not modelled: the logging tax credit, political contribution credit,
-    // employee share ownership and venture capital credits, the farmers' food
-    // donation credit, the provincial foreign tax credit, and the BC minimum
-    // tax carryover.
+    // The political contribution credit, the employee share ownership and
+    // venture capital credits and the provincial foreign tax credit are
+    // ATTESTED through partCCredits; the minimum tax carryover is COMPUTED at
+    // BC's 34.9%.
+    //
+    // Still not modelled: the logging tax credit and the farmers' food
+    // donation credit.
     formula: excess(
       excess(rule("ca.bc.tax_before_reduction"), rule("ca.bc.tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.

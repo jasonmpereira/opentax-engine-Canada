@@ -144,8 +144,9 @@ export const atlanticRules: Rule[] = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Not modelled: the political contribution credit, the provincial foreign
-    // tax credit and the 57.5% minimum tax carryover.
+    // All three are now handled: the political contribution and provincial
+    // foreign tax credits are ATTESTED through partCCredits, and the minimum
+    // tax carryover is COMPUTED at PEI's 57.5%.
     formula: excess(
       excess(rule("ca.pe.tax_before_reduction"), rule("ca.pe.low_income_tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.
@@ -283,9 +284,12 @@ export const atlanticRules: Rule[] = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Not modelled: the political contribution credit, the direct equity and
-    // resort property investment credits, the venture capital credit, the
-    // provincial foreign tax credit and the 60% minimum tax carryover.
+    // The political contribution, venture capital and provincial foreign tax
+    // credits are ATTESTED through partCCredits; the minimum tax carryover is
+    // COMPUTED at Newfoundland's 60%.
+    //
+    // Still not modelled: the direct equity and resort property investment
+    // credits.
     formula: excess(
       excess(rule("ca.nl.tax_before_reduction"), rule("ca.nl.low_income_tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.

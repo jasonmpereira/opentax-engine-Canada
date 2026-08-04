@@ -133,9 +133,10 @@ export const newBrunswickRules: Rule[] = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Not modelled: the political contribution credit, the labour-sponsored
-    // venture capital and small business investor credits, the provincial
-    // foreign tax credit, and the 57% minimum tax carryover.
+    // All four are now handled: the political contribution, labour-sponsored
+    // venture capital and small business investor, and provincial foreign tax
+    // credits are ATTESTED through partCCredits, and the minimum tax carryover
+    // is COMPUTED at 57%.
     formula: excess(
       excess(rule("ca.nb.tax_before_reduction"), rule("ca.nb.low_income_tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.

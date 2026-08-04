@@ -195,9 +195,9 @@ export const manitobaRules: Rule[] = [
     // Manitoba dividend tax credit, Worksheet MB428 line 61520: 8% of the
     // grossed-up eligible dividend and 0.7835% of the non-eligible.
     //
-    // Not modelled: the political contribution credit (maximum $1,000), the
-    // labour-sponsored funds credit (Form T1256-1), the provincial foreign
-    // tax credit and the 50% minimum tax carryover.
+    // All four are now handled: the political contribution, labour-sponsored
+    // (Form T1256-1) and provincial foreign tax credits are ATTESTED through
+    // partCCredits, and the minimum tax carryover is COMPUTED at 50%.
     formula: excess({
         kind: "add",
         // Line 61510 joins tax on taxable income BEFORE the credits come off,

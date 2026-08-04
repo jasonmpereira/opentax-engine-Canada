@@ -364,11 +364,15 @@ export const ontarioRules: Rule[] = [
     // The health premium is ADDED after the floor, not inside it — a filer
     // with nil Ontario tax still pays the premium.
     //
-    // Not modelled: the provincial foreign tax credit (T2036), the community
-    // food program donation credit for farmers, the Ontario minimum tax
-    // carryover, and tax on split income. The LIFT credit IS modelled — see
-    // ca.on.lift_credit above; leaving it out was the one failing checkpoint
-    // in the first TaxTips comparison.
+    // The provincial foreign tax credit (T2036) is ATTESTED through
+    // partCCredits, the Ontario minimum tax carryover is COMPUTED at 24.63%,
+    // and tax on split income is modelled above — added after the credits and
+    // kept out of the surtax, as Ontario's form directs. The LIFT credit is
+    // modelled too; leaving it out was the one failing checkpoint in the first
+    // TaxTips comparison.
+    //
+    // Still not modelled: the community food program donation credit for
+    // farmers.
     formula: {
       kind: "add",
       args: [

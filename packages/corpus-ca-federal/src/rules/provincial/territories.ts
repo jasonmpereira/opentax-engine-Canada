@@ -95,9 +95,11 @@ export const territoryRules: Rule[] = [
     effectiveTo: "2026-01-01",
     output: { type: "money" },
     // NWT dividend tax credit: 11.5% eligible, 6% non-eligible.
-    // Not modelled: the political contribution credit, the cost of living tax
-    // credit, the provincial foreign tax credit and the 45% minimum tax
-    // carryover.
+    // The political contribution and provincial foreign tax credits are
+    // ATTESTED through partCCredits; the minimum tax carryover is COMPUTED at
+    // 45%.
+    //
+    // Still not modelled: the NWT cost of living tax credit.
     formula: excess({
         kind: "add",
         // Line 61510 joins tax on taxable income BEFORE the credits come off,
@@ -175,8 +177,9 @@ export const territoryRules: Rule[] = [
     // in PART C against tax, not as a Part B amount, so it is worth its full
     // face value rather than 4% of it.
     //
-    // Not modelled: the political contribution credit, the provincial foreign
-    // tax credit and the 45% minimum tax carryover.
+    // All three are now handled: the political contribution and provincial
+    // foreign tax credits are ATTESTED through partCCredits, and the minimum
+    // tax carryover is COMPUTED at Nunavut's 45%.
     formula: excess(
       excess({
         kind: "add",

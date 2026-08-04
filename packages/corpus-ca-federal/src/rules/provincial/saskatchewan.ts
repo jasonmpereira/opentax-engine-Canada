@@ -98,10 +98,12 @@ export const saskatchewanRules: Rule[] = [
     // Saskatchewan dividend tax credit, Worksheet SK428 line 61520: 11% of
     // the grossed-up eligible dividend and 2.519% of the non-eligible.
     //
-    // Not modelled: the farm and small business capital gains credit (Form
-    // T1237), the political contributions credit (maximum $650), the
-    // labour-sponsored venture capital credit (maximum $875), the provincial
-    // foreign tax credit and the 50% minimum tax carryover.
+    // The political contribution, labour-sponsored venture capital and
+    // provincial foreign tax credits are ATTESTED through partCCredits; the
+    // minimum tax carryover is COMPUTED at 50%.
+    //
+    // Still not modelled: the farm and small business capital gains credit
+    // (Form T1237).
     formula: excess({
         kind: "add",
         // Line 61510 joins tax on taxable income BEFORE the credits come off,

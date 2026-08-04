@@ -136,10 +136,11 @@ export const novaScotiaRules: Rule[] = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Not modelled: the political contribution credit (maximum $750), the
-    // food bank tax credit for farmers, the labour-sponsored venture capital
-    // credit (maximum $2,000), the provincial foreign tax credit, and the
-    // 57.5% minimum tax carryover.
+    // The political contribution, labour-sponsored venture capital and
+    // provincial foreign tax credits are ATTESTED through partCCredits; the
+    // minimum tax carryover is COMPUTED at 57.5%.
+    //
+    // Still not modelled: the food bank tax credit for farmers.
     formula: excess(
       excess(rule("ca.ns.tax_before_reduction"), rule("ca.ns.low_income_tax_reduction")),
       // Part C credits, subtracted after the reduction as the form does.

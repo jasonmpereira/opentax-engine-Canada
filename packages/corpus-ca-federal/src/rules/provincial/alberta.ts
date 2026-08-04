@@ -139,9 +139,11 @@ export const albertaRules: Rule[] = [
     // Alberta dividend tax credit, Worksheet AB428 line 61520: 8.12% of the
     // grossed-up eligible dividend and 2.18% of the non-eligible.
     //
-    // Not modelled: the political contributions credit (maximum $1,000), the
-    // provincial foreign tax credit, the minimum tax carryover at 35%, and the
-    // Form T89 stock savings plan credit.
+    // The political contribution, labour-sponsored and provincial foreign tax
+    // credits are ATTESTED through partCCredits; the minimum tax carryover is
+    // COMPUTED at Alberta's 35%.
+    //
+    // Still not modelled: the Form T89 stock savings plan credit.
     formula: excess(
       excess({
         kind: "add",

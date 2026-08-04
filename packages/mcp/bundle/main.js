@@ -11201,7 +11201,7 @@ var init_facts = __esm({
         id: "selfEmploymentIncome",
         type: "money",
         min: "0",
-        description: "Net self-employment (business/professional) income (ITA s. 9; T1 lines 13500\u201314300), in dollars. Feeds Schedule 8 CPP on self-employment.",
+        description: "Net self-employment income (ITA s. 9), in dollars \u2014 ONE bucket spanning T1 lines 13500 to 14300: business (13500), professional (13700), commission (13900), farming (14100) and fishing (14300). The T1 separates them because farming and fishing carry their own loss-restriction and averaging rules, none of which this corpus models; for the tax computed here the distinction makes no difference, and the sum is what Step 2 carries. Feeds Schedule 8 CPP on self-employment.",
         default: {
           value: "0",
           rationale: "Assumed no self-employment income absent contrary input"
