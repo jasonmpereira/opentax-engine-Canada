@@ -822,6 +822,14 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" },
   },
   {
+    id: "unusedTuitionCarryforward",
+    type: "money",
+    min: "0",
+    description:
+      "Unused federal tuition amount carried forward from prior years, as shown on the latest notice of assessment — Schedule 11 line 9, in dollars. ATTESTED, like every CRA-tracked balance in this corpus: s. 118.61(1) accumulates it across every year the individual has filed. Held as an AMOUNT, not a credit, which is how CRA's Schedule 11 tracks it. Pre-2017 education and textbook amounts are already folded into the assessed figure.",
+    default: { value: "0", rationale: "Assumed no unused tuition carried forward absent contrary input" },
+  },
+  {
     id: "volunteerFirefighterHours",
     type: "int",
     min: "0",

@@ -74,3 +74,60 @@ describe("the tuition amount is net of the training credit", () => {
     expect(cents(noTuition, "ca.federal.tuition_amount")).toBe(0n);
   });
 });
+
+describe("Schedule 11 — the tuition carryforward and the room that caps it", () => {
+  // VALIDATED AGAINST TAXTIPS on line 32300 ITSELF, not just the resulting
+  // tax: 4/4 exact, which checks the room conversion and the claim ordering
+  // separately from everything downstream of them.
+  const at = (income: number, tuition: number, carryforward: number, target: string): bigint =>
+    cents(
+      { ...STUDENT, employmentIncome: income, tuitionFees: tuition, unusedTuitionCarryforward: carryforward },
+      target,
+    );
+
+  const CASES: [number, number, number, bigint, bigint][] = [
+    //  income  tuition  carryfwd   line 32300      net federal tax
+    [20000, 15000, 0, 240000n, 0n], //          capped by the room
+    [45000, 6000, 0, 600000n, 310300n], //      room to spare
+    [45000, 6000, 20000, 2600000n, 20300n], //  carryforward plus the year
+    [100000, 8000, 0, 800000n, 1334600n], //    the division matters here
+  ];
+
+  for (const [income, tuition, carryforward, line32300, netTax] of CASES) {
+    it(`$${income.toLocaleString()} / $${tuition.toLocaleString()} fees / $${carryforward.toLocaleString()} carried → line 32300 $${(Number(line32300) / 100).toLocaleString()}`, () => {
+      expect(at(income, tuition, carryforward, "ca.federal.tuition_amount")).toBe(line32300);
+      const tax = at(income, tuition, carryforward, "ca.federal.net_tax");
+      expect(((tax + 50n) / 100n) * 100n).toBe(netTax);
+    });
+  }
+
+  it("caps the claim at the room a low income leaves", () => {
+    // $20,000 of income less the $16,129 basic personal amount and the $1,471
+    // Canada employment amount leaves $2,400 of room, so $15,000 of fees
+    // cannot all be claimed — the rest carries forward.
+    expect(at(20000, 15000, 0, "ca.federal.tuition_room")).toBe(240000n);
+  });
+
+  it("claims the CARRYFORWARD first, as the form does", () => {
+    // Order is not a choice: this year's excess carries forward again, so
+    // claiming it ahead of the balance would waste room on an amount that has
+    // somewhere else to go.
+    expect(at(20000, 15000, 10000, "ca.federal.tuition_amount")).toBe(240000n);
+    expect(at(20000, 0, 10000, "ca.federal.tuition_amount")).toBe(240000n);
+  });
+
+  it("converts tax to room by dividing by 14.5%, not by capping at taxable income", () => {
+    // Above the first bracket the tax was charged at more than 14.5% while the
+    // credit is worth 14.5%, so MORE tuition can be absorbed than taxable
+    // income alone would allow. At $100,000 the room is $100,037.93, which is
+    // larger than the $82,400 a naive taxable-income-less-credits cap gives.
+    expect(at(100000, 8000, 0, "ca.federal.tuition_room")).toBe(10003793n);
+  });
+
+  it("is exactly taxable income less the protected amounts below the first threshold", () => {
+    // Where all of taxable income sits in the first bracket, tax IS 14.5% of
+    // it, so the division returns taxable income and CRA's two stated cases
+    // coincide. $50,000 - $16,129 - $1,471 = $32,400.
+    expect(at(50000, 0, 0, "ca.federal.tuition_room")).toBe(3240000n);
+  });
+});

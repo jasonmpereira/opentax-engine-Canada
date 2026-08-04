@@ -51705,6 +51705,14 @@ var FACT_FLAGS = [
     group: G_FAMILY
   },
   {
+    factId: "unusedTuitionCarryforward",
+    option: "--unused-tuition-carryforward <dollars>",
+    key: "unusedTuitionCarryforward",
+    help: "unused federal tuition from your notice of assessment (Schedule 11 line 9)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
     factId: "volunteerFirefighterHours",
     option: "--volunteer-firefighter-hours <n>",
     key: "volunteerFirefighterHours",
