@@ -132,16 +132,6 @@ describe("every deliberately unmodelled provision refuses when it applies", () =
     // s. 63 was here. Both (1) and (2) now compute: the s. 63(2) cap needed
     // only the number of qualifying weeks, which is asked as of 2026-08-01.
     [
-      // Capital losses now compute. What still refuses is an ALLOWABLE
-      // BUSINESS INVESTMENT LOSS: s. 3(b)(ii) takes it out of the netting
-      // precisely because s. 3(d) allows it against income from any source,
-      // and this corpus has no s. 3(d) loss chain. Modelling half of that
-      // would remove the ABIL from the netting without deducting it anywhere.
-      "ca.federal.allowable_business_investment_loss",
-      { ...PENSIONER, businessInvestmentLosses: 5000 },
-      /business investment loss|s\. 3\(d\)/i,
-    ],
-    [
       // The Canada Carbon Rebate is UNCONDITIONAL, unlike every other refusal
       // here: s. 122.8 is still in force in the pinned consolidation but
       // carries no payment amounts, and the fuel charge funding them was

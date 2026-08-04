@@ -45112,6 +45112,19 @@ var facts = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" }
   },
   {
+    id: "nonSpouseSupportingPersonNetIncome",
+    type: "money",
+    min: "0",
+    description: "Net income of a s. 63(3) SUPPORTING PERSON who is not the taxpayer's spouse or common-law partner, in dollars \u2014 enter the LOWEST such person's income where there is more than one, since s. 63(2) turns on whether the taxpayer out-earns a supporting person. s. 63(3) defines a supporting person as someone other than the taxpayer who is (a) a parent of the child, (b) the taxpayer's spouse or common-law partner, or (c) an individual who deducted an amount under s. 118 for the child \u2014 provided they resided with the taxpayer at any time in the year or within 60 days after it. Limb (b) is covered by spouseNetIncome; this fact covers (a) and (c). Leave hasNonSpouseSupportingPerson false if there is none.",
+    default: { value: "0", rationale: "Assumed no non-spouse supporting person absent contrary input" }
+  },
+  {
+    id: "hasNonSpouseSupportingPerson",
+    type: "bool",
+    description: "A s. 63(3) supporting person other than a spouse or common-law partner resided with the taxpayer at some time in the year or within 60 days after \u2014 a co-resident parent of the child under limb (a), or someone who claimed the child under s. 118 under limb (c). Asked separately because income alone cannot distinguish 'no such person' from 'such a person with nil income', and the two give opposite answers under s. 63(2).",
+    default: { value: false, rationale: "Assumed no non-spouse supporting person absent contrary input" }
+  },
+  {
     id: "unusedTuitionCarryforward",
     type: "money",
     min: "0",
@@ -45683,43 +45696,44 @@ var capitalGainsRules = [
   },
   {
     id: "ca.federal.allowable_business_investment_loss",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Allowable business investment loss \u2014 REFUSES when claimed (s. 38(c), s. 3(d))",
+    title: "Allowable business investment loss (s. 38(c), line 21700)",
     citation: {
-      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), paras. 38(c), 39(1)(c), 3(d)",
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), paras. 38(c), 39(1)(c), 3(d); CRA form 5006-R (2025) Step 3 line 21700",
       section: "paras. 38(c), 3(d)",
       url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html",
       excerpt: "a taxpayer's allowable business investment loss for a taxation year from the disposition of any property is 1/2 of the taxpayer's business investment loss for the year from the disposition of that property"
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
-    // An ABIL has TWO effects and this corpus can only model one of them.
-    // s. 3(b)(ii) removes it from the capital-loss netting — which the rule
-    // above does — precisely BECAUSE s. 3(d) then allows it against income
-    // from any source. Modelling only the first half would remove the ABIL
-    // from the netting and never deduct it anywhere, overstating income.
+    // THIS REFUSED UNTIL 2026-08-03, and the refusal rested on a mistake about
+    // where the deduction lives rather than about the law.
     //
-    // s. 3(d) needs a loss chain this corpus does not have, so a return
-    // claiming an ABIL refuses. Conditional: nil when none is claimed.
+    // An ABIL has two effects. s. 3(b)(ii) keeps it OUT of the allowable
+    // capital losses netted against gains — which this file already does, by
+    // reading a separate `capitalLosses` fact — precisely BECAUSE s. 3(d) then
+    // allows it against income from ANY source. The old note said the second
+    // effect needed "the s. 3(d) loss chain", meaning a general model of
+    // losses from an office, employment, business or property, and refused
+    // for want of it.
+    //
+    // It does not. CRA gives the ABIL its s. 3(d) effect as an ORDINARY
+    // DEDUCTION at line 21700, in Step 3 alongside RRSP contributions and
+    // moving expenses, inside the line 23300 total. Nothing else about s. 3(d)
+    // has to exist for that to be right. A general loss chain is still absent
+    // and is still a real gap — a filer with a business LOSS cannot be
+    // modelled — but it was never what this rule needed.
+    //
+    // What remains ATTESTED is whether the loss qualifies at all: s. 39(1)(c)
+    // requires a disposition of shares or debt of a small business
+    // corporation, and s. 39(9) reduces the loss by capital gains deductions
+    // claimed in earlier years. Neither is derivable here.
     formula: {
-      kind: "if",
-      cond: {
-        kind: "cmp",
-        op: "gt",
-        left: fact2("businessInvestmentLosses"),
-        right: { kind: "money", cents: "0" }
-      },
-      then: {
-        kind: "unsupported",
-        authority: {
-          url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
-          cite: "ITA paras. 3(d), 38(c), 39(1)(c); s. 111(1)(a)",
-          needed: "An ABIL is deductible against income from ANY source under s. 3(d), not merely against capital gains. That needs the s. 3(d) loss chain \u2014 losses from an office, employment, business or property \u2014 which this corpus does not model. Until it does, an ABIL cannot be given its second effect and the return cannot be computed."
-        },
-        reason: "This return claims a business investment loss. An ABIL is half the loss (s. 38(c)) and has two distinct effects: s. 3(b)(ii) takes it OUT of the allowable capital losses netted against gains, and s. 3(d) then allows it against income from any source. This corpus models the first but not the second, so computing would remove the ABIL from the netting without ever deducting it \u2014 overstating income. Enter capital losses that are not business investment losses under `capitalLosses`, or wait for the s. 3(d) loss chain."
-      },
-      else: { kind: "money", cents: "0" }
+      kind: "mulRate",
+      base: fact2("businessInvestmentLosses"),
+      rate: { num: "1", den: "2" },
+      round: "half-up"
     }
   },
   {
@@ -47262,21 +47276,51 @@ var deductionRules = [
         // s. 63(2) applies only where a supporting person exists AND the
         // taxpayer has the higher income. It is what requires the LOWER
         // earner to make the claim in the ordinary two-parent case.
+        //
+        // BOTH LIMBS OF THE DEFINITION, as of 2026-08-03. s. 63(3) makes a
+        // supporting person anyone other than the taxpayer who is (a) a parent
+        // of the child, (b) the taxpayer's spouse or common-law partner, or
+        // (c) someone who deducted an amount under s. 118 for the child, in
+        // each case having resided with the taxpayer at some point in the year
+        // or within 60 days after. This rule keyed only on limb (b), so two
+        // co-resident parents who are neither married nor common-law escaped
+        // the cap entirely and the higher earner could take the full
+        // deduction.
         cond: {
-          kind: "and",
+          kind: "or",
           args: [
             {
-              kind: "or",
+              kind: "and",
               args: [
-                { kind: "cmp", op: "eq", left: fact7("maritalStatus"), right: { kind: "enum", value: "married" } },
-                { kind: "cmp", op: "eq", left: fact7("maritalStatus"), right: { kind: "enum", value: "common-law" } }
+                {
+                  kind: "or",
+                  args: [
+                    { kind: "cmp", op: "eq", left: fact7("maritalStatus"), right: { kind: "enum", value: "married" } },
+                    { kind: "cmp", op: "eq", left: fact7("maritalStatus"), right: { kind: "enum", value: "common-law" } }
+                  ]
+                },
+                {
+                  kind: "cmp",
+                  op: "gt",
+                  left: rule7("ca.federal.income_without_child_care"),
+                  right: fact7("spouseNetIncome")
+                }
               ]
             },
+            // Limbs (a) and (c). The existence flag is separate from the
+            // income because nil income and "no such person" are different
+            // facts that give opposite answers here.
             {
-              kind: "cmp",
-              op: "gt",
-              left: rule7("ca.federal.income_without_child_care"),
-              right: fact7("spouseNetIncome")
+              kind: "and",
+              args: [
+                fact7("hasNonSpouseSupportingPerson"),
+                {
+                  kind: "cmp",
+                  op: "gt",
+                  left: rule7("ca.federal.income_without_child_care"),
+                  right: fact7("nonSpouseSupportingPersonNetIncome")
+                }
+              ]
             }
           ]
         },
@@ -47313,7 +47357,13 @@ var deductionRules = [
         rule7("ca.federal.cpp_both_employment_and_self_employment"),
         // Landed 2026-08-01 with the deferred federal features.
         rule7("ca.federal.split_pension_deduction"),
-        rule7("ca.federal.moving_expenses")
+        rule7("ca.federal.moving_expenses"),
+        // Line 21700. This is where s. 3(d) gives an allowable business
+        // investment loss its effect against income from ANY source — as an
+        // ordinary Step 3 deduction, not a separate loss chain. It is already
+        // excluded from the s. 3(b) capital-loss netting by being a fact of
+        // its own.
+        rule7("ca.federal.allowable_business_investment_loss")
       ]
     }
   }

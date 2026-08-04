@@ -75,17 +75,17 @@ describe("the link reaches the reader, not just the data", () => {
 
   it("puts the URL in the error MESSAGE — a log line is where this gets read", () => {
     const e = thrown(
-      { ...WHO, employmentIncome: 60000, businessInvestmentLosses: 5000 },
-      "ca.federal.allowable_business_investment_loss",
+      { ...WHO, province: "QC", employmentIncome: 60000 },
+      "ca.provincial_tax",
     );
-    expect(e.message).toContain("https://laws-lois.justice.gc.ca");
-    expect(e.message).toContain("s. 3(d)");
+    expect(e.message).toContain("https://www.revenuquebec.ca");
+    expect(e.message).toContain("TP-1");
   });
 
   it("puts the authority in data() too, for machine callers", () => {
     const e = thrown(
-      { ...WHO, employmentIncome: 60000, businessInvestmentLosses: 5000 },
-      "ca.federal.allowable_business_investment_loss",
+      { ...WHO, province: "QC", employmentIncome: 60000 },
+      "ca.provincial_tax",
     );
     const d = e.data() as { authority?: { url: string; cite: string } };
     expect(d.authority?.url).toMatch(/^https:\/\//);

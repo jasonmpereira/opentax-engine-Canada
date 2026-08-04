@@ -20,11 +20,16 @@
  * benefit repayment, the Schedule 8 shared ceiling and capital losses. In
  * every case the law was clear and the only thing missing was an input.
  *
- * FOUR refusals now exist, and none is a missing fact. Adoption expenses was
- * the fifth and closed on 2026-08-03: it needed one number, the TY2025 indexed
- * cap of $19,580 per eligible child, which CRA does not publish on its
- * indexation page and which three independent sources were found to state
- * identically. In order of how close each remaining one is to closing:
+ * THREE refusals now exist, and none is a missing fact. Two closed on
+ * 2026-08-03. Adoption expenses needed one number — the TY2025 indexed cap of
+ * $19,580 per eligible child, which CRA does not publish and which three
+ * independent sources state identically. The ALLOWABLE BUSINESS INVESTMENT
+ * LOSS closed for a better reason: the refusal rested on a mistake about where
+ * the deduction lives. It claimed s. 3(d) needed a general loss chain, when
+ * CRA gives the ABIL its s. 3(d) effect as an ordinary Step 3 deduction at
+ * line 21700. A general loss chain is still absent and is still a real gap —
+ * a filer with a business LOSS cannot be modelled — but it was never what the
+ * ABIL needed.
  *
  *   YUKON FIRST NATIONS CREDIT (Form YT432) — abates a SHARE of both Yukon and
  *     federal tax, set by each First Nation's own agreement, so the shares
@@ -35,13 +40,6 @@
  *   CANADA CARBON REBATE (s. 122.8) — unresolvable. The section is in force
  *     but carries no amounts, and the fuel charge was removed in 2025, so
  *     neither nil nor a figure is supportable.
- *   ALLOWABLE BUSINESS INVESTMENT LOSS — a genuinely different kind, and the
- *     furthest from closing. It is not a missing fact but a missing CHAIN:
- *     s. 3(b)(ii) removes an ABIL from the capital-loss netting precisely
- *     because s. 3(d) allows it against income from any source, and this
- *     corpus does not model s. 3(d) losses. Adding a fact would not close it;
- *     modelling half would remove the ABIL from the netting and never deduct
- *     it, overstating income.
  *
  * EVERY refusal in this corpus carries a LINK to what would close it (Jason's
  * rule, 2026-08-01): a resolvable URL, what it points at, and what would have

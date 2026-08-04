@@ -201,11 +201,15 @@ describe("the boundaries of what is modelled", () => {
     expect(cents(facts, "ca.federal.taxable_income")).toBe(6000000n);
   });
 
-  it("refuses on a business investment loss — s. 3(d) is not modelled", () => {
+  it("deducts an allowable business investment loss at line 21700", () => {
+    // Half the loss (s. 38(c)), given its s. 3(d) effect as an ordinary Step 3
+    // deduction — which is where CRA puts it — rather than through a general
+    // loss chain. It is kept out of the s. 3(b) capital-loss netting by being
+    // a fact of its own.
     const abil = { ...WHO, employmentIncome: 60000, businessInvestmentLosses: 5000 };
-    expect(() => cents(abil, "ca.federal.allowable_business_investment_loss")).toThrow(
-      /business investment loss|s\. 3\(d\)/i,
-    );
+    expect(cents(abil, "ca.federal.allowable_business_investment_loss")).toBe(250000n);
+    expect(cents({ ...WHO, employmentIncome: 60000 }, "ca.federal.net_income") - cents(abil, "ca.federal.net_income")).toBe(250000n);
+    expect(cents(abil, "ca.federal.net_taxable_capital_gains")).toBe(0n);
   });
 
   it("refuses for TY2026 — indexed thresholds are not yet published", () => {

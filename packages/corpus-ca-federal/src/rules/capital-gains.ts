@@ -139,11 +139,12 @@ export const capitalGainsRules: Rule[] = [
   },
   {
     id: "ca.federal.allowable_business_investment_loss",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Allowable business investment loss — REFUSES when claimed (s. 38(c), s. 3(d))",
+    title: "Allowable business investment loss (s. 38(c), line 21700)",
     citation: {
-      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), paras. 38(c), 39(1)(c), 3(d)",
+      source:
+        "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), paras. 38(c), 39(1)(c), 3(d); CRA form 5006-R (2025) Step 3 line 21700",
       section: "paras. 38(c), 3(d)",
       url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html",
       excerpt:
@@ -151,34 +152,33 @@ export const capitalGainsRules: Rule[] = [
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
-    // An ABIL has TWO effects and this corpus can only model one of them.
-    // s. 3(b)(ii) removes it from the capital-loss netting — which the rule
-    // above does — precisely BECAUSE s. 3(d) then allows it against income
-    // from any source. Modelling only the first half would remove the ABIL
-    // from the netting and never deduct it anywhere, overstating income.
+    // THIS REFUSED UNTIL 2026-08-03, and the refusal rested on a mistake about
+    // where the deduction lives rather than about the law.
     //
-    // s. 3(d) needs a loss chain this corpus does not have, so a return
-    // claiming an ABIL refuses. Conditional: nil when none is claimed.
+    // An ABIL has two effects. s. 3(b)(ii) keeps it OUT of the allowable
+    // capital losses netted against gains — which this file already does, by
+    // reading a separate `capitalLosses` fact — precisely BECAUSE s. 3(d) then
+    // allows it against income from ANY source. The old note said the second
+    // effect needed "the s. 3(d) loss chain", meaning a general model of
+    // losses from an office, employment, business or property, and refused
+    // for want of it.
+    //
+    // It does not. CRA gives the ABIL its s. 3(d) effect as an ORDINARY
+    // DEDUCTION at line 21700, in Step 3 alongside RRSP contributions and
+    // moving expenses, inside the line 23300 total. Nothing else about s. 3(d)
+    // has to exist for that to be right. A general loss chain is still absent
+    // and is still a real gap — a filer with a business LOSS cannot be
+    // modelled — but it was never what this rule needed.
+    //
+    // What remains ATTESTED is whether the loss qualifies at all: s. 39(1)(c)
+    // requires a disposition of shares or debt of a small business
+    // corporation, and s. 39(9) reduces the loss by capital gains deductions
+    // claimed in earlier years. Neither is derivable here.
     formula: {
-      kind: "if",
-      cond: {
-        kind: "cmp",
-        op: "gt",
-        left: fact("businessInvestmentLosses"),
-        right: { kind: "money", cents: "0" },
-      },
-      then: {
-        kind: "unsupported",
-        authority: {
-          url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
-          cite: "ITA paras. 3(d), 38(c), 39(1)(c); s. 111(1)(a)",
-          needed:
-            "An ABIL is deductible against income from ANY source under s. 3(d), not merely against capital gains. That needs the s. 3(d) loss chain — losses from an office, employment, business or property — which this corpus does not model. Until it does, an ABIL cannot be given its second effect and the return cannot be computed.",
-        },
-        reason:
-          "This return claims a business investment loss. An ABIL is half the loss (s. 38(c)) and has two distinct effects: s. 3(b)(ii) takes it OUT of the allowable capital losses netted against gains, and s. 3(d) then allows it against income from any source. This corpus models the first but not the second, so computing would remove the ABIL from the netting without ever deducting it — overstating income. Enter capital losses that are not business investment losses under `capitalLosses`, or wait for the s. 3(d) loss chain.",
-      },
-      else: { kind: "money", cents: "0" },
+      kind: "mulRate",
+      base: fact("businessInvestmentLosses"),
+      rate: { num: "1", den: "2" },
+      round: "half-up",
     },
   },
   {

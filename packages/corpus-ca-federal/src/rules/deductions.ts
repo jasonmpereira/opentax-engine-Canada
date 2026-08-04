@@ -323,6 +323,12 @@ export const deductionRules: Rule[] = [
         // Landed 2026-08-01 with the deferred federal features.
         rule("ca.federal.split_pension_deduction"),
         rule("ca.federal.moving_expenses"),
+        // Line 21700. This is where s. 3(d) gives an allowable business
+        // investment loss its effect against income from ANY source — as an
+        // ordinary Step 3 deduction, not a separate loss chain. It is already
+        // excluded from the s. 3(b) capital-loss netting by being a fact of
+        // its own.
+        rule("ca.federal.allowable_business_investment_loss"),
       ],
     },
   },
