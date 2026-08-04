@@ -301,6 +301,46 @@ packages/compose and packages/corpus-us-federal stay on disk by Jason's
 decision; the US corpus remains a devDependency of cli and solve for their own
 fixture tests.
 
+## The T1 line sweep — 2026-08-03
+
+Every remaining TY2025 gap was found by walking each numbered line of the T1
+against the corpus, not by a test. That sweep should have been run months ago;
+it took minutes and found things a year of unit tests had not.
+
+**TWO GAPS MADE NUMBERS COME OUT TOO LOW.**
+
+- TAX ON SPLIT INCOME (s. 120.4, line 40424 and Form 428 line 61510) was
+  entirely absent, federally and in all twelve provinces. It slipped past
+  `net_tax_completeness`, the guard built for exactly that class of gap, whose
+  note claimed no unmodelled additive component of line 42000 remained — true
+  only in the sense that nobody had looked. s. 120.4(3)'s floor matters as much
+  as the addition: without it the basic personal amount alone eats $2,338 of
+  the tax just added. The forms disagree on where line 61510 lands — eleven put
+  it before the credits, Ontario after, and Ontario then removes it again
+  before the surtax.
+- WORKERS' COMPENSATION, SOCIAL ASSISTANCE AND NET FEDERAL SUPPLEMENTS (lines
+  14400/14500/14600) were not representable. They change no tax — in at line
+  14700, out at line 25000 — but they raise NET income, which every
+  income-tested benefit measures on. Omitting them OVERSTATED benefits.
+
+Para. 20(1)(ww) tied the two together: it deducts split income from income, so
+TOSI is taxed only at 33% — but s. 122.6 paragraph (b) adds it back for
+benefits. Modelling TOSI without that add-back would have overstated every
+benefit for the filers it applies to.
+
+**TWENTY-TWO MORE LINES**, all safe-direction, are now closed: the Step 2
+income lines, the Step 3 deductions, the four Division C lines and the last two
+line 41600 credits. Where each lands is the substance and is tested — the
+Division C four cut tax without cutting a benefit; the Step 3 deductions cut
+both.
+
+**THE SWEEP NOW COMES BACK CLEAN.** The four lines it still reports are not
+gaps: professional, commission and farming income are one bucket in
+selfEmploymentIncome, and the pension adjustment deducts nothing.
+
+Rules 175 -> 181, facts 105 -> 132, tests 964 -> 1,014, and all 96 oracle-
+validated assertions still hold.
+
 ## Not in this queue
 
 TY2026 (blocked until CRA publishes the 2026 T1 package in January
