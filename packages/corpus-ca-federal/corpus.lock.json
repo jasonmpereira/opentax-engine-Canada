@@ -1,10 +1,10 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:359b82bb7a906dcd95a57f9407204518f5410d102f33eda470c4738dbe2ec065",
+  "merkleRoot": "sha256:d317add318a28ef4384353966a8b2f04e4420232c1f127239f0e4dd20165372d",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 167,
-  "factCount": 98,
+  "factCount": 99,
   "rules": {
     "ca.ab.non_refundable_credits@1": "sha256:157207058b914b7733363edd3ed84c3393b60955fdd858b339455dd9d5af4ee0",
     "ca.ab.provincial_tax@1": "sha256:f88b0fba56690c1b48dc314f8ec6cb8f8dd9e44ab5f6aab7f4436a166b607b1e",
@@ -16,7 +16,7 @@
     "ca.bc.tax_on_taxable_income@1": "sha256:faf421d2b27f900e409c446bfc602c86066480519bdacf9d58e21ca9eee01188",
     "ca.bc.tax_reduction@1": "sha256:a427c5376f27b104f78f6dddead00757bebcc7bc98277642c0dfa3bfea2b5e99",
     "ca.federal.adjusted_income@1": "sha256:47ab738dba8481b2023eb59ad2d942e9d071585d8acd4f1c7722fb85da5543c7",
-    "ca.federal.adoption_expenses_amount@1": "sha256:57018770ea1faf64461c2e3e533093af98cdc53e51f31fb0f95580d2fcf95b28",
+    "ca.federal.adoption_expenses_amount@2": "sha256:1008838751f12dacc34f570b9f77515227d9e85d913ff3213cc2836afb38016c",
     "ca.federal.advanced_cwb_repayment@1": "sha256:5f6c50f8498a862926604fc2aa4c95d687c61a07e23dd4e54fd829cc34db084e",
     "ca.federal.age_amount@1": "sha256:09888c97a6bf2daf701db833a9c3a6cdc353b95f34bed409da3a3ac54c8c02e6",
     "ca.federal.allowable_business_investment_loss@1": "sha256:2daee699b60612a13371d121285e16be0985a53c0456c60c2d8fd80282c2aca8",

@@ -5412,8 +5412,15 @@ var facts = [
     id: "adoptionExpenses",
     type: "money",
     min: "0",
-    description: "Eligible adoption expenses net of reimbursements (ITA s. 118.01), T1 line 31300, in dollars. NOTE: claiming this currently REFUSES \u2014 s. 118.01(2) caps the claim at an indexed amount whose TY2025 figure is not in any pinned source in this repo (the statute carries the 2017-base $15,000, the T1 line states no maximum and CRA's indexation page does not list it). Encoding either the base figure or a remembered one would be a guess.",
+    description: "The amount of eligible adoption expenses claimable for ALL eligible children, net of reimbursements and assistance \u2014 T1 line 31300, in dollars. Enter the figure CRA's line 31300 instruction asks for, which already has the per-child maximum applied: s. 118.01(2) caps the claim at $19,580 for EACH eligible child, not per return, and this catalogue cannot hold a per-child expense list. numAdoptedChildren then lets the engine enforce that cap as an upper bound.",
     default: { value: "0", rationale: "Assumed no adoption expenses absent contrary input" }
+  },
+  {
+    id: "numAdoptedChildren",
+    type: "int",
+    min: "0",
+    description: "Number of eligible children whose adoption period ENDED in the taxation year \u2014 the children the line 31300 claim covers. s. 118.01(2) applies its maximum per child, so this sets the ceiling on the claim. An eligible child is one under 18 when the adoption order is issued or recognized in Canada.",
+    default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" }
   },
   {
     id: "isVolunteerFirefighter",
@@ -7211,9 +7218,9 @@ var dependantCreditRules = [
   },
   {
     id: "ca.federal.adoption_expenses_amount",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Adoption expenses (line 31300) \u2014 the indexed cap is not pinned",
+    title: "Adoption expenses (line 31300)",
     citation: {
       source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 118.01",
       section: "s. 118.01(2)",
@@ -7223,29 +7230,42 @@ var dependantCreditRules = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // CONDITIONAL REFUSAL. The $15,000 in s. 118.01(2) is a base-year figure
-    // that s. 117.1 indexes, and the TY2025 indexed cap appears in NO pinned
-    // source in this repo: the T1 line states no maximum, the guide's line
-    // 31300 entry gives none, and CRA's indexation page — already pinned here
-    // for the age, disability, employment and caregiver amounts — does not
-    // list it. Using $15,000 would understate the cap; using a remembered
-    // figure would be a guess.
-    //
-    // The refusal fires only when expenses are actually claimed, so it costs
-    // an ordinary return nothing.
+    parameters: {
+      // $15,000 is the base-year figure on the face of s. 118.01(2); s. 117.1
+      // indexes it, and $19,580 is the TY2025 result.
+      //
+      // SOURCED DIFFERENTLY FROM EVERY OTHER AMOUNT IN THIS CORPUS, and the
+      // difference is worth stating. CRA does NOT publish this on its
+      // indexation page, the T1 line states no maximum and the guide's line
+      // 31300 entry gives none, so it cannot be pinned from the documents in
+      // docs/sources or docs/reference-local. This rule REFUSED for that
+      // reason until 2026-08-03, when three independent sources were found to
+      // agree exactly — H&R Block Canada's line 31300 help page states it
+      // verbatim ("For tax year 2025, the maximum claimable amount for each
+      // child is $19,580"), with TaxTron and Formusa Zuccaro LLP concurring.
+      // CRA's own page returns HTTP 403 from this environment.
+      //
+      // The arithmetic check is the reason the figure is trustworthy AND the
+      // reason it was never written from memory: $19,580 / 1.027 is
+      // $19,065.2, so TY2024 was $19,065 — not the $19,066 first assumed
+      // here, which would have indexed to $19,581. A dollar out, and it would
+      // have been invisible.
+      maximumPerChild: { value: c3(19580), type: "money" }
+    },
+    // THE MAXIMUM IS PER ELIGIBLE CHILD, not per return — s. 118.01(2) is
+    // written "in respect of the eligible child" and the credit is claimed
+    // once for each. A per-child expense list is not expressible here, so the
+    // fact carries the figure CRA's line 31300 instruction asks for, which
+    // already has the per-child cap applied, and the ceiling below is a GUARD
+    // on that figure rather than the computation itself. Entered as CRA
+    // directs, it never binds; entered as a raw uncapped total it stops the
+    // claim running away.
     formula: {
-      kind: "if",
-      cond: { kind: "cmp", op: "gt", left: fact6("adoptionExpenses"), right: money4("0") },
-      then: {
-        kind: "unsupported",
-        reason: "The adoption expense credit under s. 118.01(2) is capped at the lesser of eligible expenses and an indexed dollar limit. The Act states the base-year figure of $15,000, which s. 117.1 then indexes, and the TY2025 indexed cap is not recorded in any source pinned in this repository \u2014 the T1 line carries no maximum, the T1 guide's line 31300 entry states none, and CRA's indexation page does not list it among the amounts it publishes. Reporting the claim uncapped, or capped at the unindexed $15,000, would both produce a wrong number that looks right.",
-        authority: {
-          url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html",
-          cite: "CRA, Indexation adjustment for personal income tax and benefit amounts",
-          needed: "Retrieve the TY2025 indexed maximum for the s. 118.01 adoption expense credit, add it to docs/parameters/indexation-2025-2026.json under nonRefundableCreditAmounts, and replace this branch with min(cap, adoptionExpenses)."
-        }
-      },
-      else: money4("0")
+      kind: "min",
+      args: [
+        fact6("adoptionExpenses"),
+        { kind: "mulInt", base: { kind: "param", name: "maximumPerChild" }, count: fact6("numAdoptedChildren") }
+      ]
     }
   },
   {
@@ -12023,6 +12043,14 @@ var FACT_FLAGS = [
     option: "--home-accessibility <dollars>",
     key: "homeAccessibility",
     help: "home accessibility renovation expenses (s. 118.041, capped at $20,000)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "numAdoptedChildren",
+    option: "--adopted-children <n>",
+    key: "adoptedChildren",
+    help: "eligible children whose adoption period ended in the year (caps line 31300 at $19,580 each)",
     boolean: false,
     group: G_FAMILY
   },

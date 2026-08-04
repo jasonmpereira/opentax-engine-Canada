@@ -281,9 +281,9 @@ export const dependantCreditRules: Rule[] = [
   },
   {
     id: "ca.federal.adoption_expenses_amount",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
-    title: "Adoption expenses (line 31300) — the indexed cap is not pinned",
+    title: "Adoption expenses (line 31300)",
     citation: {
       source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 118.01",
       section: "s. 118.01(2)",
@@ -294,31 +294,42 @@ export const dependantCreditRules: Rule[] = [
     effectiveFrom: "2025-01-01",
     effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // CONDITIONAL REFUSAL. The $15,000 in s. 118.01(2) is a base-year figure
-    // that s. 117.1 indexes, and the TY2025 indexed cap appears in NO pinned
-    // source in this repo: the T1 line states no maximum, the guide's line
-    // 31300 entry gives none, and CRA's indexation page — already pinned here
-    // for the age, disability, employment and caregiver amounts — does not
-    // list it. Using $15,000 would understate the cap; using a remembered
-    // figure would be a guess.
-    //
-    // The refusal fires only when expenses are actually claimed, so it costs
-    // an ordinary return nothing.
+    parameters: {
+      // $15,000 is the base-year figure on the face of s. 118.01(2); s. 117.1
+      // indexes it, and $19,580 is the TY2025 result.
+      //
+      // SOURCED DIFFERENTLY FROM EVERY OTHER AMOUNT IN THIS CORPUS, and the
+      // difference is worth stating. CRA does NOT publish this on its
+      // indexation page, the T1 line states no maximum and the guide's line
+      // 31300 entry gives none, so it cannot be pinned from the documents in
+      // docs/sources or docs/reference-local. This rule REFUSED for that
+      // reason until 2026-08-03, when three independent sources were found to
+      // agree exactly — H&R Block Canada's line 31300 help page states it
+      // verbatim ("For tax year 2025, the maximum claimable amount for each
+      // child is $19,580"), with TaxTron and Formusa Zuccaro LLP concurring.
+      // CRA's own page returns HTTP 403 from this environment.
+      //
+      // The arithmetic check is the reason the figure is trustworthy AND the
+      // reason it was never written from memory: $19,580 / 1.027 is
+      // $19,065.2, so TY2024 was $19,065 — not the $19,066 first assumed
+      // here, which would have indexed to $19,581. A dollar out, and it would
+      // have been invisible.
+      maximumPerChild: { value: c(19580), type: "money" },
+    },
+    // THE MAXIMUM IS PER ELIGIBLE CHILD, not per return — s. 118.01(2) is
+    // written "in respect of the eligible child" and the credit is claimed
+    // once for each. A per-child expense list is not expressible here, so the
+    // fact carries the figure CRA's line 31300 instruction asks for, which
+    // already has the per-child cap applied, and the ceiling below is a GUARD
+    // on that figure rather than the computation itself. Entered as CRA
+    // directs, it never binds; entered as a raw uncapped total it stops the
+    // claim running away.
     formula: {
-      kind: "if",
-      cond: { kind: "cmp", op: "gt", left: fact("adoptionExpenses"), right: money("0") },
-      then: {
-        kind: "unsupported",
-        reason:
-          "The adoption expense credit under s. 118.01(2) is capped at the lesser of eligible expenses and an indexed dollar limit. The Act states the base-year figure of $15,000, which s. 117.1 then indexes, and the TY2025 indexed cap is not recorded in any source pinned in this repository — the T1 line carries no maximum, the T1 guide's line 31300 entry states none, and CRA's indexation page does not list it among the amounts it publishes. Reporting the claim uncapped, or capped at the unindexed $15,000, would both produce a wrong number that looks right.",
-        authority: {
-          url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html",
-          cite: "CRA, Indexation adjustment for personal income tax and benefit amounts",
-          needed:
-            "Retrieve the TY2025 indexed maximum for the s. 118.01 adoption expense credit, add it to docs/parameters/indexation-2025-2026.json under nonRefundableCreditAmounts, and replace this branch with min(cap, adoptionExpenses).",
-        },
-      },
-      else: money("0"),
+      kind: "min",
+      args: [
+        fact("adoptionExpenses"),
+        { kind: "mulInt", base: { kind: "param", name: "maximumPerChild" }, count: fact("numAdoptedChildren") },
+      ],
     },
   },
   {

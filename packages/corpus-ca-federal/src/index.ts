@@ -20,12 +20,12 @@
  * benefit repayment, the Schedule 8 shared ceiling and capital losses. In
  * every case the law was clear and the only thing missing was an input.
  *
- * FIVE refusals now exist, and none is a missing fact. In order of how close
- * each is to being closed:
+ * FOUR refusals now exist, and none is a missing fact. Adoption expenses was
+ * the fifth and closed on 2026-08-03: it needed one number, the TY2025 indexed
+ * cap of $19,580 per eligible child, which CRA does not publish on its
+ * indexation page and which three independent sources were found to state
+ * identically. In order of how close each remaining one is to closing:
  *
- *   ADOPTION EXPENSES (s. 118.01) — closest. It needs ONE number: the TY2025
- *     indexed cap. The Act carries the 2017-base $15,000, the T1 line and the
- *     guide state no maximum, and CRA's indexation page does not list it.
  *   YUKON FIRST NATIONS CREDIT (Form YT432) — abates a SHARE of both Yukon and
  *     federal tax, set by each First Nation's own agreement, so the shares
  *     must be pinned per First Nation.

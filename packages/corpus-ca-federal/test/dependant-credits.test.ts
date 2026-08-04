@@ -159,22 +159,43 @@ describe("the flat and attested amounts", () => {
   });
 });
 
-describe("adoption expenses refuse rather than guess the indexed cap", () => {
-  it("refuses when expenses are claimed", () => {
-    expect(() => cents({ ...SINGLE, adoptionExpenses: 12000 }, "ca.federal.net_tax")).toThrow(NotModeledError);
+describe("the adoption expense credit", () => {
+  // The cap is $19,580 PER ELIGIBLE CHILD, which CRA does not publish on its
+  // indexation page — this rule refused until three independent sources were
+  // found to agree. The arithmetic check that made the figure trustworthy:
+  // $19,580 / 1.027 is $19,065.2, so TY2024 was $19,065, not the $19,066
+  // first assumed here (which would index to $19,581).
+  const adopt = (expenses: number, children: number): bigint =>
+    cents({ ...SINGLE, adoptionExpenses: expenses, numAdoptedChildren: children }, "ca.federal.adoption_expenses_amount");
+
+  it("claims expenses in full below the per-child maximum", () => {
+    expect(adopt(12000, 1)).toBe(1200000n);
   });
 
-  it("costs an ordinary return nothing — the refusal is CONDITIONAL", () => {
-    expect(cents(SINGLE, "ca.federal.adoption_expenses_amount")).toBe(0n);
-    expect(cents(SINGLE, "ca.federal.net_tax")).toBeGreaterThan(0n);
+  it("caps a single child's claim at $19,580", () => {
+    expect(adopt(30000, 1)).toBe(1958000n);
   });
 
-  it("carries a resolvable link to what would close it", () => {
-    try {
-      cents({ ...SINGLE, adoptionExpenses: 12000 }, "ca.federal.adoption_expenses_amount");
-      expect.unreachable("adoption should refuse");
-    } catch (e) {
-      expect((e as NotModeledError).message).toContain("https://www.canada.ca");
-    }
+  it("applies the maximum PER CHILD, not per return", () => {
+    // s. 118.01(2) is written "in respect of the eligible child" and the
+    // credit is claimed once for each.
+    expect(adopt(30000, 2)).toBe(3000000n);
+    expect(adopt(50000, 2)).toBe(3916000n);
+  });
+
+  it("claims nothing where no adoption completed in the year", () => {
+    // The maximum is the binding constraint, so a claim with no eligible
+    // child is nil rather than unbounded.
+    expect(adopt(20000, 0)).toBe(0n);
+  });
+
+  it("is worth 14.5% of the amount, like every other Part B line", () => {
+    const none = cents(SINGLE, "ca.federal.net_tax");
+    const adopted = cents({ ...SINGLE, adoptionExpenses: 10000, numAdoptedChildren: 1 }, "ca.federal.net_tax");
+    expect(none - adopted).toBe(145000n);
+  });
+
+  it("no longer refuses", () => {
+    expect(() => cents({ ...SINGLE, adoptionExpenses: 12000, numAdoptedChildren: 1 }, "ca.federal.net_tax")).not.toThrow();
   });
 });

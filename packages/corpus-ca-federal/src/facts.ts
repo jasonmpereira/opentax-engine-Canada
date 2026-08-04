@@ -810,8 +810,16 @@ export const facts: FactSpec[] = [
     type: "money",
     min: "0",
     description:
-      "Eligible adoption expenses net of reimbursements (ITA s. 118.01), T1 line 31300, in dollars. NOTE: claiming this currently REFUSES — s. 118.01(2) caps the claim at an indexed amount whose TY2025 figure is not in any pinned source in this repo (the statute carries the 2017-base $15,000, the T1 line states no maximum and CRA's indexation page does not list it). Encoding either the base figure or a remembered one would be a guess.",
+      "The amount of eligible adoption expenses claimable for ALL eligible children, net of reimbursements and assistance — T1 line 31300, in dollars. Enter the figure CRA's line 31300 instruction asks for, which already has the per-child maximum applied: s. 118.01(2) caps the claim at $19,580 for EACH eligible child, not per return, and this catalogue cannot hold a per-child expense list. numAdoptedChildren then lets the engine enforce that cap as an upper bound.",
     default: { value: "0", rationale: "Assumed no adoption expenses absent contrary input" },
+  },
+  {
+    id: "numAdoptedChildren",
+    type: "int",
+    min: "0",
+    description:
+      "Number of eligible children whose adoption period ENDED in the taxation year — the children the line 31300 claim covers. s. 118.01(2) applies its maximum per child, so this sets the ceiling on the claim. An eligible child is one under 18 when the adoption order is issued or recognized in Canada.",
+    default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" },
   },
   {
     id: "isVolunteerFirefighter",

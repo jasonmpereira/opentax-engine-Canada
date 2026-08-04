@@ -1,5 +1,5 @@
 {
-  "description": "Indexed personal income tax and benefit amounts for 2025 and 2026, from CRA's 'Indexation adjustment for personal income tax and benefit amounts' page. Values only; the page is not reproduced. This closes the last item on the sourcing manifest's §2 list and is the first source in the corpus carrying TY2026 figures.",
+  "description": "Indexed personal income tax and benefit amounts for 2025 and 2026, from CRA's 'Indexation adjustment for personal income tax and benefit amounts' page. Values only; the page is not reproduced. This closes the last item on the sourcing manifest's \u00a72 list and is the first source in the corpus carrying TY2026 figures.",
   "source": {
     "publisher": "Canada Revenue Agency",
     "title": "Indexation adjustment for personal income tax and benefit amounts",
@@ -11,66 +11,221 @@
     "statute": "Income Tax Act, s. 117.1",
     "note": "The page itself does not cite s. 117.1. It states the mechanism: 'Each year, certain personal income tax and benefit amounts are indexed to inflation using the Consumer Price Index data as reported by Statistics Canada.' Treat the page as CRA's administrative statement of the indexed results, and s. 117.1 as the statutory authority for indexing."
   },
-
   "indexationIncrease": {
-    "2026": { "num": "2", "den": "100", "display": "2.0 %" },
-    "2025": { "num": "27", "den": "1000", "display": "2.7%" },
-    "2024": { "num": "47", "den": "1000", "display": "4.7%" },
-    "2023": { "num": "63", "den": "1000", "display": "6.3%" }
+    "2026": {
+      "num": "2",
+      "den": "100",
+      "display": "2.0 %"
+    },
+    "2025": {
+      "num": "27",
+      "den": "1000",
+      "display": "2.7%"
+    },
+    "2024": {
+      "num": "47",
+      "den": "1000",
+      "display": "4.7%"
+    },
+    "2023": {
+      "num": "63",
+      "den": "1000",
+      "display": "6.3%"
+    }
   },
-
   "bracketThresholds": {
     "note": "Labelled by the bracket each threshold OPENS. These are the s. 117(2) 'amount determined for the taxation year in respect of' figures.",
-    "startOf20_5Bracket": { "2026": "5852300", "2025": "5737500", "display2026": "$58,523", "display2025": "$57,375" },
-    "startOf26Bracket": { "2026": "11704500", "2025": "11475000", "display2026": "$117,045", "display2025": "$114,750" },
-    "startOf29Bracket": { "2026": "18144000", "2025": "17788200", "display2026": "$181,440", "display2025": "$177,882" },
-    "startOf33Bracket": { "2026": "25848200", "2025": "25341400", "display2026": "$258,482", "display2025": "$253,414" },
+    "startOf20_5Bracket": {
+      "2026": "5852300",
+      "2025": "5737500",
+      "display2026": "$58,523",
+      "display2025": "$57,375"
+    },
+    "startOf26Bracket": {
+      "2026": "11704500",
+      "2025": "11475000",
+      "display2026": "$117,045",
+      "display2025": "$114,750"
+    },
+    "startOf29Bracket": {
+      "2026": "18144000",
+      "2025": "17788200",
+      "display2026": "$181,440",
+      "display2025": "$177,882"
+    },
+    "startOf33Bracket": {
+      "2026": "25848200",
+      "2025": "25341400",
+      "display2026": "$258,482",
+      "display2025": "$253,414"
+    },
     "crossCheck2025": "All four 2025 figures match ty2025-cra-forms.json, extracted independently from CRA form 5006-R Step 5 Part A.",
     "amtConsequence": "The AMT basic exemption is s. 117(2)(d)'s first dollar amount (s. 127.51, element C). For TY2026 that is $181,440, NOT $177,882 indexed separately."
   },
-
   "basicPersonalAmount": {
-    "base": { "2026": "1482900", "2025": "1453800", "display2026": "$14,829", "display2025": "$14,538" },
-    "supplement": { "2026": "162300", "2025": "159100", "display2026": "$1,623", "display2025": "$1,591" },
-    "maximum": { "2026": "1645200", "2025": "1612900", "display2026": "$16,452", "display2025": "$16,129" },
+    "base": {
+      "2026": "1482900",
+      "2025": "1453800",
+      "display2026": "$14,829",
+      "display2025": "$14,538"
+    },
+    "supplement": {
+      "2026": "162300",
+      "2025": "159100",
+      "display2026": "$1,623",
+      "display2025": "$1,591"
+    },
+    "maximum": {
+      "2026": "1645200",
+      "2025": "1612900",
+      "display2026": "$16,452",
+      "display2025": "$16,129"
+    },
     "crossCheck2025": "Matches ty2025-cra-forms.json (5000-D1 line 30000): base $14,538 + supplement $1,591 = $16,129."
   },
-
   "canadaWorkersBenefit": {
-    "note": "STANDARD amounts only — the page carries no AB/QC/NU figures, consistent with those being set by s. 122.71 agreement and published only on CRA's provincial Schedule 6 forms. See ty2025-cwb-provincial.json.",
+    "note": "STANDARD amounts only \u2014 the page carries no AB/QC/NU figures, consistent with those being set by s. 122.71 agreement and published only on CRA's provincial Schedule 6 forms. See ty2025-cwb-provincial.json.",
     "basic": {
-      "minWorkingIncomeThreshold": { "2026": "300000", "2025": "300000", "display": "$3,000" },
-      "maxSingle": { "2026": "166500", "2025": "163300", "display2026": "$1,665", "display2025": "$1,633" },
-      "maxFamily": { "2026": "286900", "2025": "281300", "display2026": "$2,869", "display2025": "$2,813" },
-      "phaseOutSingle": { "2026": "2739200", "2025": "2685500", "display2026": "$27,392", "display2025": "$26,855" },
-      "phaseOutFamily": { "2026": "3125100", "2025": "3063900", "display2026": "$31,251", "display2025": "$30,639" }
+      "minWorkingIncomeThreshold": {
+        "2026": "300000",
+        "2025": "300000",
+        "display": "$3,000"
+      },
+      "maxSingle": {
+        "2026": "166500",
+        "2025": "163300",
+        "display2026": "$1,665",
+        "display2025": "$1,633"
+      },
+      "maxFamily": {
+        "2026": "286900",
+        "2025": "281300",
+        "display2026": "$2,869",
+        "display2025": "$2,813"
+      },
+      "phaseOutSingle": {
+        "2026": "2739200",
+        "2025": "2685500",
+        "display2026": "$27,392",
+        "display2025": "$26,855"
+      },
+      "phaseOutFamily": {
+        "2026": "3125100",
+        "2025": "3063900",
+        "display2026": "$31,251",
+        "display2025": "$30,639"
+      }
     },
     "disabilitySupplement": {
-      "minWorkingIncomeThreshold": { "2026": "115000", "2025": "115000", "display": "$1,150" },
-      "maxSupplement": { "2026": "86000", "2025": "84300", "display2026": "$860", "display2025": "$843" },
-      "phaseOutSingle": { "2026": "3849500", "2025": "3774000", "display2026": "$38,495", "display2025": "$37,740" },
-      "phaseOutFamily": { "2026": "5037700", "2025": "4938900", "display2026": "$50,377", "display2025": "$49,389" }
+      "minWorkingIncomeThreshold": {
+        "2026": "115000",
+        "2025": "115000",
+        "display": "$1,150"
+      },
+      "maxSupplement": {
+        "2026": "86000",
+        "2025": "84300",
+        "display2026": "$860",
+        "display2025": "$843"
+      },
+      "phaseOutSingle": {
+        "2026": "3849500",
+        "2025": "3774000",
+        "display2026": "$38,495",
+        "display2025": "$37,740"
+      },
+      "phaseOutFamily": {
+        "2026": "5037700",
+        "2025": "4938900",
+        "display2026": "$50,377",
+        "display2025": "$49,389"
+      }
     },
-    "secondaryEarnerExemption": { "2026": "1671400", "2025": "1638600", "display2026": "$16,714", "display2025": "$16,386" },
-    "crossCheck2025": "All eleven 2025 figures match rules/cwb.ts and the 5000-S6 extraction — a third independent source for the standard CWB parameters."
+    "secondaryEarnerExemption": {
+      "2026": "1671400",
+      "2025": "1638600",
+      "display2026": "$16,714",
+      "display2025": "$16,386"
+    },
+    "crossCheck2025": "All eleven 2025 figures match rules/cwb.ts and the 5000-S6 extraction \u2014 a third independent source for the standard CWB parameters."
   },
-
   "nonRefundableCreditAmounts": {
-    "note": "2025 column reproduces ty2025-cra-forms.json exactly in every case — a second independent source for figures extracted from the forms.",
-    "ageAmount": { "2026": "920800", "2025": "902800", "display2026": "$9,208", "display2025": "$9,028" },
-    "ageAmountThreshold": { "2026": "4643200", "2025": "4552200", "display2026": "$46,432", "display2025": "$45,522" },
-    "disabilityAmount": { "2026": "1034100", "2025": "1013800", "display2026": "$10,341", "display2025": "$10,138" },
-    "disabilityChildSupplement": { "2026": "603200", "2025": "591400", "display2026": "$6,032", "display2025": "$5,914" },
-    "canadaEmploymentAmount": { "2026": "150100", "2025": "147100", "display2026": "$1,501", "display2025": "$1,471" },
-    "medicalExpense3PercentCeiling": { "2026": "289000", "2025": "283400", "display2026": "$2,890", "display2025": "$2,834" },
-    "canadaCaregiverOtherInfirm": { "2026": "877300", "2025": "860100", "display2026": "$8,773", "display2025": "$8,601" },
-    "oasRepaymentThreshold": { "2026": "9532300", "2025": "9345400", "display2026": "$95,323", "display2025": "$93,454" }
+    "note": "2025 column reproduces ty2025-cra-forms.json exactly in every case \u2014 a second independent source for figures extracted from the forms.",
+    "ageAmount": {
+      "2026": "920800",
+      "2025": "902800",
+      "display2026": "$9,208",
+      "display2025": "$9,028"
+    },
+    "ageAmountThreshold": {
+      "2026": "4643200",
+      "2025": "4552200",
+      "display2026": "$46,432",
+      "display2025": "$45,522"
+    },
+    "disabilityAmount": {
+      "2026": "1034100",
+      "2025": "1013800",
+      "display2026": "$10,341",
+      "display2025": "$10,138"
+    },
+    "disabilityChildSupplement": {
+      "2026": "603200",
+      "2025": "591400",
+      "display2026": "$6,032",
+      "display2025": "$5,914"
+    },
+    "canadaEmploymentAmount": {
+      "2026": "150100",
+      "2025": "147100",
+      "display2026": "$1,501",
+      "display2025": "$1,471"
+    },
+    "medicalExpense3PercentCeiling": {
+      "2026": "289000",
+      "2025": "283400",
+      "display2026": "$2,890",
+      "display2025": "$2,834"
+    },
+    "canadaCaregiverOtherInfirm": {
+      "2026": "877300",
+      "2025": "860100",
+      "display2026": "$8,773",
+      "display2025": "$8,601"
+    },
+    "oasRepaymentThreshold": {
+      "2026": "9532300",
+      "2025": "9345400",
+      "display2026": "$95,323",
+      "display2025": "$93,454"
+    },
+    "adoptionExpenseMaximum": {
+      "2025": "1958000",
+      "display2025": "$19,580",
+      "perChild": true,
+      "statutoryBase": "$15,000 on the face of ITA s. 118.01(2), indexed under s. 117.1",
+      "note": "PER ELIGIBLE CHILD, not per return. Not published on CRA's indexation page, which is why this entry is sourced differently from every other amount in this file. CRA's own line 31300 page returns HTTP 403 from this environment, so the figure rests on three independent secondary sources that agree exactly: H&R Block Canada's line 31300 help page (which states it verbatim: 'For tax year 2025, the maximum claimable amount for each child is $19,580'), TaxTron, and Formusa Zuccaro LLP.",
+      "arithmeticCheck": "$19,580 / 1.027 is $19,065.2, so the TY2024 maximum was $19,065 and NOT the $19,066 first assumed here \u2014 $19,066 x 1.027 rounds to $19,581. The $1 discrepancy is exactly why no indexed amount in this repository is written from memory.",
+      "sources": [
+        "https://support.hrblock.ca/en-ca/Content/Parent_Dependants/ClaimingAdoptionExpensesTaxCredit.htm",
+        "https://taxtron.ca/blog/ClaimingACreditforAdoptionExpenses",
+        "https://formusazuccaro.ca/claiming-a-tax-credit-for-adoption-expensestax-credit-for-september-2025/"
+      ],
+      "verified": "2026-08-03"
+    }
   },
-
   "lowestFederalRate": {
     "note": "The indexation page states bracket THRESHOLDS but no rates, so it cannot settle this. CRA's T4127 does, and it is the mirror image of the TY2025 trap: for 2025 the statute reads 14% while administration applied a blended 14.5%; for 2026 the two AGREE at 14%.",
-    "2026": { "num": "14", "den": "100", "display": "14%" },
-    "2025": { "num": "29", "den": "200", "display": "14.5% (blended)" },
+    "2026": {
+      "num": "14",
+      "den": "100",
+      "display": "14%"
+    },
+    "2025": {
+      "num": "29",
+      "den": "200",
+      "display": "14.5% (blended)"
+    },
     "source": {
       "document": "T4127 Payroll Deductions Formulas, 121st edition, effective January 1, 2026 (marked 'Updated May 2026')",
       "sourceFile": "t4127-01-26e.pdf",
@@ -78,19 +233,35 @@
       "quote": "On May 27, 2025, the Government of Canada tabled a Notice of Ways and Means Motion with proposed legislation that reduces the lowest income tax rate from 15% to 14%. For 2025, the lowest tax rate was set at 14.5%. Effective July 2025, a prorated tax rate of 14% was used. For 2026 and subsequent tax years, the lowest federal tax bracket will be 14%."
     },
     "corroboration": "ITA s. 117(2)(a) in the pinned consolidation (current to 2026-06-14, last amended 2026-04-01) already reads 14%. Statute and administration agree for 2026; only TY2025 needed the blend.",
-    "appropriatePercentage": "s. 248(1) makes the 'appropriate percentage' the lowest s. 117(2) rate, so every s. 118 credit inherits 14% for TY2026 — as it inherits 14.5% for TY2025."
+    "appropriatePercentage": "s. 248(1) makes the 'appropriate percentage' the lowest s. 117(2) rate, so every s. 118 credit inherits 14% for TY2026 \u2014 as it inherits 14.5% for TY2025."
   },
-
   "t4127Table81For2026": {
-    "note": "T4127 Table 8.1 gives payroll constants K such that tax = R x income - K. K is redundant — it is derivable from the rates and thresholds — so it independently checks BOTH. All five reconcile exactly, which is the 2026 equivalent of the 2025 bracket table's printed cumulative tax column.",
-    "thresholds": ["0", "58523", "117045", "181440", "258482"],
-    "rates": ["0.1400", "0.2050", "0.2600", "0.2900", "0.3300"],
-    "constantsK": ["0", "3804", "10241", "15685", "26024"],
+    "note": "T4127 Table 8.1 gives payroll constants K such that tax = R x income - K. K is redundant \u2014 it is derivable from the rates and thresholds \u2014 so it independently checks BOTH. All five reconcile exactly, which is the 2026 equivalent of the 2025 bracket table's printed cumulative tax column.",
+    "thresholds": [
+      "0",
+      "58523",
+      "117045",
+      "181440",
+      "258482"
+    ],
+    "rates": [
+      "0.1400",
+      "0.2050",
+      "0.2600",
+      "0.2900",
+      "0.3300"
+    ],
+    "constantsK": [
+      "0",
+      "3804",
+      "10241",
+      "15685",
+      "26024"
+    ],
     "derivation": "K(n) = K(n-1) + (R(n) - R(n-1)) x A(n); computed values are 0, 3804, 10241, 15685, 26024."
   },
-
   "notCoveredHere": {
-    "alternativeMinimumTax": "The page carries NO AMT row. That is consistent with s. 127.51: the AMT exemption is not independently indexed, it is defined as the s. 117(2)(d) threshold, which the bracket table above already gives — $181,440 for 2026.",
+    "alternativeMinimumTax": "The page carries NO AMT row. That is consistent with s. 127.51: the AMT exemption is not independently indexed, it is defined as the s. 117(2)(d) threshold, which the bracket table above already gives \u2014 $181,440 for 2026.",
     "stillMissingFor2026": "Amounts that live only on the T1 forms and not on this page: the basic personal amount phase-out mechanics, the pension income amount, tuition, the top-up tax credit constants, and the s. 118.2 medical floor interaction. CRA publishes a tax year's T1 package in January of the FOLLOWING year, so the 2026 package does not exist yet and cannot until January 2027."
   }
 }

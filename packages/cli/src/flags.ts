@@ -321,6 +321,14 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   {
+    factId: "numAdoptedChildren",
+    option: "--adopted-children <n>",
+    key: "adoptedChildren",
+    help: "eligible children whose adoption period ended in the year (caps line 31300 at $19,580 each)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
     factId: "adoptionExpenses",
     option: "--adoption-expenses <dollars>",
     key: "adoptionExpenses",
