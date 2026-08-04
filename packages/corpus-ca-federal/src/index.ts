@@ -31,6 +31,8 @@
  * a filer with a business LOSS cannot be modelled — but it was never what the
  * ABIL needed.
  *
+ * The three that remain, in order of how close each is to closing:
+ *
  *   YUKON FIRST NATIONS CREDIT (Form YT432) — abates a SHARE of both Yukon and
  *     federal tax, set by each First Nation's own agreement, so the shares
  *     must be pinned per First Nation.
@@ -93,6 +95,7 @@ import { nonRefundableCreditRules } from "./rules/non-refundable-credits.js";
 import { quebecAbatementRules } from "./rules/quebec-abatement.js";
 import { refundableCreditRules } from "./rules/refundable-credits.js";
 import { socialBenefitsRepaymentRules } from "./rules/social-benefits-repayment.js";
+import { step6Rules } from "./rules/step6.js";
 import { taxBracketRules } from "./rules/tax-brackets.js";
 import { topupCreditRules } from "./rules/topup-credit.js";
 import { adjustedIncomeRules, taxableIncomeRules } from "./rules/taxable-income.js";
@@ -142,8 +145,14 @@ import { adjustedIncomeRules, taxableIncomeRules } from "./rules/taxable-income.
  *                             amounts; AB/QC/NU refuse under s. 122.71
  * rules/quebec-abatement.ts   line 44000 — 16.5% of the s. 120(4) base, being
  *                             3% (ITA 120(2)) + 8.5 + 5 units (FPFAA 27(2),(3))
- * rules/net-tax.ts            line 42000; DEFAULT_TARGET is answerable, plus
- *                             the completeness guard (now empty — see above)
+ * rules/net-tax.ts            line 42000; the completeness guard (now empty)
+ * rules/step6.ts              lines 43500 to 48500 — total payable, total
+ *                             credits, and refund or balance owing. The whole
+ *                             step was missing until 2026-08-03, which is why
+ *                             `incomeTaxDeducted` sat in the catalogue with
+ *                             nothing reading it. DEFAULT_TARGET is still
+ *                             line 42000; ask for ca.federal.refund or
+ *                             ca.federal.balance_owing for the bottom line.
  *
  * ── STILL OUTSTANDING ──
  * rules/deductions.ts s. 63 is COMPLETE as of 2026-08-01 — (1), (2) and (3)
@@ -239,6 +248,8 @@ export const rules: Rule[] = [
   ...territoryRules,
   ...atlanticRules,
   ...provincialDispatchRules,
+  // Step 6 last: it reads line 42800, which dispatches on the province.
+  ...step6Rules,
 ];
 
 export const corpusInput: CorpusInput = {

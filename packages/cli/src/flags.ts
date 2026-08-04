@@ -241,6 +241,22 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   {
+    factId: "eiPremiumsPayableOnSelfEmployment",
+    option: "--ei-payable-self-employment <dollars>",
+    key: "eiPayableSelfEmployment",
+    help: "EI premiums payable on self-employment, Schedule 13 (line 42120; registered filers only)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
+    factId: "provincialForm479Credits",
+    option: "--form-479-credits <dollars>",
+    key: "form479Credits",
+    help: "refundable provincial credits from Form 479 (line 47900)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
     factId: "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
     option: "--current-year-losses <dollars>",
     key: "currentYearLosses",

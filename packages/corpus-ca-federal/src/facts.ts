@@ -822,6 +822,22 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" },
   },
   {
+    id: "eiPremiumsPayableOnSelfEmployment",
+    type: "money",
+    min: "0",
+    description:
+      "Employment insurance premiums payable on self-employment and other eligible earnings — T1 line 42120 via Schedule 13, in dollars. ATTESTED: these arise only where the self-employed individual has ENTERED INTO AN AGREEMENT with the Canada Employment Insurance Commission to participate in EI special benefits, which is an election CRA tracks and no fact here can derive. Nil for the overwhelming majority of self-employed filers, who are not registered.",
+    default: { value: "0", rationale: "Assumed not registered for EI special benefits absent contrary input" },
+  },
+  {
+    id: "provincialForm479Credits",
+    type: "money",
+    min: "0",
+    description:
+      "Refundable provincial or territorial credits from Form 479, T1 line 47900, in dollars. ATTESTED: Form 479 is a separate return schedule per jurisdiction carrying credits this corpus does not model — Ontario's sales tax and energy credits via the OTB, BC's climate action credit, Saskatchewan's low-income credit and their equivalents. They are REFUNDABLE and paid alongside the assessment, so omitting them understates a refund.",
+    default: { value: "0", rationale: "Assumed no Form 479 credits absent contrary input" },
+  },
+  {
     id: "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
     type: "money",
     min: "0",
