@@ -186,13 +186,10 @@ import { adjustedIncomeRules, taxableIncomeRules } from "./rules/taxable-income.
  * rules/gst-credit.ts      GST/HST credit (s. 122.5(3.005))
  *
  * ── STATED APPROXIMATIONS, all of them understatements of relief ──
- * rules/refundable-credits.ts: claiming the Canada training credit reduces the
- *   s. 118.5 tuition amount, and that interaction is not modelled, so a filer
- *   claiming both is over-credited. This is the one approximation that errs
- *   the OTHER way.
- * rules/dependant-credits.ts: s. 118.06(2)(a) lets hours of firefighting and
- *   search and rescue be ADDED toward the 200-hour test; the catalogue carries
- *   a separate boolean for each, so 120 + 90 hours reads as false for both.
+ * rules/non-refundable-credits.ts: the s. 118.61 tuition CARRYFORWARD and the
+ *   transfer OUT to a parent or spouse (s. 118.9) are not modelled — the fact
+ *   holds the current year's fees only. The RECEIVING side of a s. 118.9
+ *   transfer is modelled, at line 32400.
  * rules/taxable-income.ts: of the s. 122.6 exclusions, the s. 79 surrender
  *   gains, the ss. 40(3.21) gain and the paras. 20(1)(ww) / 60(y) / 60(z)
  *   deductions are not expressible in this catalogue.

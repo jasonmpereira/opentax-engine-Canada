@@ -185,9 +185,16 @@ export const territoryRules: Rule[] = [
           partCCredits({ num: "45", den: "100" }),
         ],
       }),
+      // Same 200-hour test as the federal credit, and for the same reason the
+      // hours of the two kinds are ADDED rather than tested separately.
       {
         kind: "if",
-        cond: { kind: "or", args: [fact("isVolunteerFirefighter"), fact("isSearchAndRescueVolunteer")] },
+        cond: {
+          kind: "cmp",
+          op: "ge",
+          left: { kind: "add", args: [fact("volunteerFirefighterHours"), fact("searchAndRescueVolunteerHours")] },
+          right: { kind: "int", value: "200" },
+        },
         then: money(c(722)),
         else: money("0"),
       },

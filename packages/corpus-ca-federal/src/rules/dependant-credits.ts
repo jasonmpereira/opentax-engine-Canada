@@ -227,22 +227,28 @@ export const dependantCreditRules: Rule[] = [
     output: { type: "money" },
     // ONE $6,000 amount, not two. s. 118.07(2)(c) bars the search and rescue
     // claim to anyone who claimed under s. 118.06, so the two lines are
-    // alternatives. The same exclusivity is already encoded in Nunavut's $722
-    // Part C credit.
+    // alternatives rather than a pair.
     //
-    // STATED APPROXIMATION: s. 118.06(2)(a) lets hours of the two KINDS be
-    // added together toward the 200-hour test, so 120 firefighting hours plus
-    // 90 search and rescue hours qualifies. The catalogue carries a separate
-    // boolean for each ("200+ hours of ..."), so that combined case reads as
-    // false for both and the credit is understated. Closing it would need a
-    // third fact for the combined total.
+    // THE HOURS ARE ADDED, which is why this reads hours and not a yes/no.
+    // s. 118.06(2)(a) requires 200 hours "each of which is an hour of (i)
+    // eligible volunteer firefighting service ... or (ii) eligible search and
+    // rescue volunteer service", and s. 118.07(2)(a) says the same in the
+    // other order. So 120 firefighting hours plus 90 search and rescue hours
+    // qualifies. A pair of booleans could not express that, and until
+    // 2026-08-03 this corpus carried exactly that approximation and
+    // understated the credit for anyone who split their volunteering.
     //
     // $6,000 is on the face of ss. 118.06(2) and 118.07(2) and is NOT in the
     // s. 117.1(2) list of indexed amounts, so the rule is open-ended rather
     // than year-versioned.
     formula: {
       kind: "if",
-      cond: { kind: "or", args: [fact("isVolunteerFirefighter"), fact("isSearchAndRescueVolunteer")] },
+      cond: {
+        kind: "cmp",
+        op: "ge",
+        left: { kind: "add", args: [fact("volunteerFirefighterHours"), fact("searchAndRescueVolunteerHours")] },
+        right: { kind: "int", value: "200" },
+      },
       then: money(c(6000)),
       else: money("0"),
     },

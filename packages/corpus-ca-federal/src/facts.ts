@@ -822,18 +822,20 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" },
   },
   {
-    id: "isVolunteerFirefighter",
-    type: "bool",
+    id: "volunteerFirefighterHours",
+    type: "int",
+    min: "0",
     description:
-      "Completed at least 200 hours of eligible volunteer firefighting services in the year (ITA s. 118.06). Nunavut's Form NU428 Part C claims a flat $722 against tax for a volunteer firefighter or search and rescue volunteer.",
-    default: { value: false, rationale: "Assumed not a volunteer firefighter absent contrary input" },
+      "Hours of ELIGIBLE VOLUNTEER FIREFIGHTING SERVICES performed in the year (ITA s. 118.06(1)). Asked as HOURS rather than as a yes/no qualification because s. 118.06(2)(a) counts hours of firefighting and of search and rescue TOGETHER toward its 200-hour threshold — so 120 hours here plus 90 hours of search and rescue qualifies, and no pair of booleans can say that.",
+    default: { value: "0", rationale: "Assumed no volunteer firefighting hours absent contrary input" },
   },
   {
-    id: "isSearchAndRescueVolunteer",
-    type: "bool",
+    id: "searchAndRescueVolunteerHours",
+    type: "int",
+    min: "0",
     description:
-      "Completed at least 200 hours of eligible search and rescue volunteer services in the year (ITA s. 118.07). Asked separately from isVolunteerFirefighter because the two are alternative qualifications for the same Nunavut credit and a filer may hold either.",
-    default: { value: false, rationale: "Assumed not a search and rescue volunteer absent contrary input" },
+      "Hours of ELIGIBLE SEARCH AND RESCUE VOLUNTEER SERVICES performed in the year (ITA s. 118.07(1)), for an organization that is a member of the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary, or is recognized by a provincial, municipal or public authority. Counted together with volunteerFirefighterHours against the 200-hour threshold.",
+    default: { value: "0", rationale: "Assumed no search and rescue volunteer hours absent contrary input" },
   },
   {
     id: "spouseHasDisabilityTaxCert",

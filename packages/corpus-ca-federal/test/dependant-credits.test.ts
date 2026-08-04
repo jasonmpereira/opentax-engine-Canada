@@ -120,20 +120,33 @@ describe("the Canada caregiver amounts", () => {
   });
 });
 
-describe("the volunteer credits are ONE credit", () => {
-  it("gives $6,000 for firefighting", () => {
-    expect(cents({ ...SINGLE, isVolunteerFirefighter: true }, "ca.federal.volunteer_service_amount")).toBe(600000n);
+describe("the volunteer credits are ONE credit, on COMBINED hours", () => {
+  const vol = (ff: number, sar: number): bigint =>
+    cents({ ...SINGLE, volunteerFirefighterHours: ff, searchAndRescueVolunteerHours: sar }, "ca.federal.volunteer_service_amount");
+
+  it("gives $6,000 at 200 hours of firefighting", () => {
+    expect(vol(200, 0)).toBe(600000n);
+    expect(vol(199, 0)).toBe(0n);
   });
 
-  it("gives $6,000, not $12,000, to someone who does both", () => {
+  it("ADDS hours of the two kinds toward the one threshold", () => {
+    // s. 118.06(2)(a) counts 200 hours "each of which is an hour of (i)
+    // eligible volunteer firefighting service ... or (ii) eligible search and
+    // rescue volunteer service". Until 2026-08-03 the catalogue carried a
+    // boolean for each and this filer got nothing.
+    expect(vol(120, 90)).toBe(600000n);
+    expect(vol(120, 0)).toBe(0n);
+    expect(vol(0, 90)).toBe(0n);
+  });
+
+  it("gives $6,000, not $12,000, to someone well over on both", () => {
     // s. 118.07(2)(c): the search and rescue claim is available only to an
     // individual who "has not deducted an amount under section 118.06".
-    const both = { ...SINGLE, isVolunteerFirefighter: true, isSearchAndRescueVolunteer: true };
-    expect(cents(both, "ca.federal.volunteer_service_amount")).toBe(600000n);
+    expect(vol(500, 500)).toBe(600000n);
   });
 
   it("is worth $870 of federal tax", () => {
-    const ff = { ...SINGLE, isVolunteerFirefighter: true };
+    const ff = { ...SINGLE, volunteerFirefighterHours: 200 };
     expect(cents(SINGLE, "ca.federal.net_tax") - cents(ff, "ca.federal.net_tax")).toBe(87000n);
   });
 });

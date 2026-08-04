@@ -82,17 +82,20 @@ describe("Yukon inherits the federal amounts", () => {
 describe("Nunavut's Part C volunteer credit", () => {
   it("is worth its full $722, not 4% of it, because it reduces TAX", () => {
     const none = cents({ ...BASE, province: "NU", employmentIncome: 60000 }, "ca.nu.provincial_tax");
-    const ff = cents({ ...BASE, province: "NU", employmentIncome: 60000, isVolunteerFirefighter: true }, "ca.nu.provincial_tax");
+    const ff = cents({ ...BASE, province: "NU", employmentIncome: 60000, volunteerFirefighterHours: 200 }, "ca.nu.provincial_tax");
     expect(none - ff).toBe(72200n);
   });
 
-  it("is claimable on either qualification, not both twice", () => {
-    const both = cents(
-      { ...BASE, province: "NU", employmentIncome: 60000, isVolunteerFirefighter: true, isSearchAndRescueVolunteer: true },
-      "ca.nu.provincial_tax",
-    );
-    const one = cents({ ...BASE, province: "NU", employmentIncome: 60000, isSearchAndRescueVolunteer: true }, "ca.nu.provincial_tax");
-    expect(both).toBe(one);
+  it("counts hours of BOTH kinds toward one 200-hour threshold", () => {
+    // s. 118.06(2)(a) requires 200 hours "each of which is an hour of (i)
+    // eligible volunteer firefighting service ... or (ii) eligible search and
+    // rescue volunteer service", so the two add. Neither 120 nor 90 qualifies
+    // alone; together they do, and the credit is still one $722.
+    const at = (ff: number, sar: number): bigint =>
+      cents({ ...BASE, province: "NU", employmentIncome: 60000, volunteerFirefighterHours: ff, searchAndRescueVolunteerHours: sar }, "ca.nu.provincial_tax");
+    expect(at(120, 0)).toBe(at(0, 0));
+    expect(at(120, 90)).toBe(at(200, 0));
+    expect(at(0, 0) - at(120, 90)).toBe(72200n);
   });
 });
 

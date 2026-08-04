@@ -45112,16 +45112,18 @@ var facts = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" }
   },
   {
-    id: "isVolunteerFirefighter",
-    type: "bool",
-    description: "Completed at least 200 hours of eligible volunteer firefighting services in the year (ITA s. 118.06). Nunavut's Form NU428 Part C claims a flat $722 against tax for a volunteer firefighter or search and rescue volunteer.",
-    default: { value: false, rationale: "Assumed not a volunteer firefighter absent contrary input" }
+    id: "volunteerFirefighterHours",
+    type: "int",
+    min: "0",
+    description: "Hours of ELIGIBLE VOLUNTEER FIREFIGHTING SERVICES performed in the year (ITA s. 118.06(1)). Asked as HOURS rather than as a yes/no qualification because s. 118.06(2)(a) counts hours of firefighting and of search and rescue TOGETHER toward its 200-hour threshold \u2014 so 120 hours here plus 90 hours of search and rescue qualifies, and no pair of booleans can say that.",
+    default: { value: "0", rationale: "Assumed no volunteer firefighting hours absent contrary input" }
   },
   {
-    id: "isSearchAndRescueVolunteer",
-    type: "bool",
-    description: "Completed at least 200 hours of eligible search and rescue volunteer services in the year (ITA s. 118.07). Asked separately from isVolunteerFirefighter because the two are alternative qualifications for the same Nunavut credit and a filer may hold either.",
-    default: { value: false, rationale: "Assumed not a search and rescue volunteer absent contrary input" }
+    id: "searchAndRescueVolunteerHours",
+    type: "int",
+    min: "0",
+    description: "Hours of ELIGIBLE SEARCH AND RESCUE VOLUNTEER SERVICES performed in the year (ITA s. 118.07(1)), for an organization that is a member of the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary, or is recognized by a provincial, municipal or public authority. Counted together with volunteerFirefighterHours against the 200-hour threshold.",
+    default: { value: "0", rationale: "Assumed no search and rescue volunteer hours absent contrary input" }
   },
   {
     id: "spouseHasDisabilityTaxCert",
@@ -46853,22 +46855,28 @@ var dependantCreditRules = [
     output: { type: "money" },
     // ONE $6,000 amount, not two. s. 118.07(2)(c) bars the search and rescue
     // claim to anyone who claimed under s. 118.06, so the two lines are
-    // alternatives. The same exclusivity is already encoded in Nunavut's $722
-    // Part C credit.
+    // alternatives rather than a pair.
     //
-    // STATED APPROXIMATION: s. 118.06(2)(a) lets hours of the two KINDS be
-    // added together toward the 200-hour test, so 120 firefighting hours plus
-    // 90 search and rescue hours qualifies. The catalogue carries a separate
-    // boolean for each ("200+ hours of ..."), so that combined case reads as
-    // false for both and the credit is understated. Closing it would need a
-    // third fact for the combined total.
+    // THE HOURS ARE ADDED, which is why this reads hours and not a yes/no.
+    // s. 118.06(2)(a) requires 200 hours "each of which is an hour of (i)
+    // eligible volunteer firefighting service ... or (ii) eligible search and
+    // rescue volunteer service", and s. 118.07(2)(a) says the same in the
+    // other order. So 120 firefighting hours plus 90 search and rescue hours
+    // qualifies. A pair of booleans could not express that, and until
+    // 2026-08-03 this corpus carried exactly that approximation and
+    // understated the credit for anyone who split their volunteering.
     //
     // $6,000 is on the face of ss. 118.06(2) and 118.07(2) and is NOT in the
     // s. 117.1(2) list of indexed amounts, so the rule is open-ended rather
     // than year-versioned.
     formula: {
       kind: "if",
-      cond: { kind: "or", args: [fact6("isVolunteerFirefighter"), fact6("isSearchAndRescueVolunteer")] },
+      cond: {
+        kind: "cmp",
+        op: "ge",
+        left: { kind: "add", args: [fact6("volunteerFirefighterHours"), fact6("searchAndRescueVolunteerHours")] },
+        right: { kind: "int", value: "200" }
+      },
       then: money4(c3(6e3)),
       else: money4("0")
     }
@@ -49347,23 +49355,33 @@ var territoryRules = [
     //
     // Not modelled: the political contribution credit, the provincial foreign
     // tax credit and the 45% minimum tax carryover.
-    formula: excess3(excess3(rule21("ca.nu.tax_on_taxable_income"), {
-      kind: "add",
-      args: [
-        rule21("ca.nu.non_refundable_credits"),
-        { kind: "mulRate", base: rule21("ca.federal.taxable_eligible_dividends"), rate: { num: "551", den: "10000" }, round: "half-up" },
-        { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "261", den: "10000" }, round: "half-up" },
-        // Part C: the minimum tax carryover at this jurisdiction's own
-        // percentage of federal line 40427, plus the attested political,
-        // labour-sponsored and provincial foreign tax credits.
-        partCCredits({ num: "45", den: "100" })
-      ]
-    }), {
-      kind: "if",
-      cond: { kind: "or", args: [fact19("isVolunteerFirefighter"), fact19("isSearchAndRescueVolunteer")] },
-      then: money14(c7(722)),
-      else: money14("0")
-    })
+    formula: excess3(
+      excess3(rule21("ca.nu.tax_on_taxable_income"), {
+        kind: "add",
+        args: [
+          rule21("ca.nu.non_refundable_credits"),
+          { kind: "mulRate", base: rule21("ca.federal.taxable_eligible_dividends"), rate: { num: "551", den: "10000" }, round: "half-up" },
+          { kind: "mulRate", base: rule21("ca.federal.taxable_non_eligible_dividends"), rate: { num: "261", den: "10000" }, round: "half-up" },
+          // Part C: the minimum tax carryover at this jurisdiction's own
+          // percentage of federal line 40427, plus the attested political,
+          // labour-sponsored and provincial foreign tax credits.
+          partCCredits({ num: "45", den: "100" })
+        ]
+      }),
+      // Same 200-hour test as the federal credit, and for the same reason the
+      // hours of the two kinds are ADDED rather than tested separately.
+      {
+        kind: "if",
+        cond: {
+          kind: "cmp",
+          op: "ge",
+          left: { kind: "add", args: [fact19("volunteerFirefighterHours"), fact19("searchAndRescueVolunteerHours")] },
+          right: { kind: "int", value: "200" }
+        },
+        then: money14(c7(722)),
+        else: money14("0")
+      }
+    )
   },
   // ── Yukon ────────────────────────────────────────────────────────────────
   {
@@ -50384,7 +50402,7 @@ var nonRefundableCreditRules = [
   },
   {
     id: "ca.federal.tuition_amount",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
     title: "Tuition amount (line 32300)",
     citation: {
@@ -50394,11 +50412,41 @@ var nonRefundableCreditRules = [
       excerpt: "\u2026there may be deducted in computing the individual's tax payable under this Part for the year \u2026 the amount determined by the formula A \xD7 B where A is the appropriate percentage for the year and B is the total of fees paid in respect of the year\u2026"
     },
     effectiveFrom: "2025-01-01",
+    effectiveTo: "2026-01-01",
     output: { type: "money" },
-    // Actual eligible fees; no statutory cap. Carryforward and transfer to a
-    // parent or spouse (ss. 118.61, 118.9) are NOT modelled — the fact holds
-    // the current year's fees only.
-    formula: fact23("tuitionFees")
+    // REDUCED BY THE CANADA TRAINING CREDIT, as of 2026-08-03. s. 118.5(1.2)
+    // says the s. 118.5(1) deduction "is to be reduced by the amount
+    // determined by the formula A x B", where A is the appropriate percentage
+    // and B is the amount deemed paid under s. 122.91(1) — the training
+    // credit. Because A is the same appropriate percentage this whole ladder
+    // is multiplied by, reducing the CREDIT by A x B is arithmetically
+    // identical to reducing the AMOUNT by B, which is what this does and what
+    // keeps the rule inside the Part B ladder.
+    //
+    // Until this landed, a filer claiming both was OVER-CREDITED — the only
+    // approximation in this corpus that erred toward too little tax rather
+    // than too much.
+    //
+    // No cycle: the training credit reads the `tuitionFees` FACT directly
+    // (half of it, capped at the training amount limit), never this rule.
+    //
+    // Floored at nil. The training credit is capped at half of eligible fees
+    // by s. 122.91(2), so the subtraction cannot go negative on its own — the
+    // floor guards an attested `trainingAmountLimit` that exceeds the year's
+    // fees.
+    //
+    // Actual eligible fees otherwise; no statutory cap. The carryforward
+    // (s. 118.61) and the transfer OUT to a parent or spouse (s. 118.9) are
+    // still not modelled — the fact holds the current year's fees only. The
+    // receiving side of a s. 118.9 transfer IS modelled, at line 32400.
+    formula: {
+      kind: "max0",
+      arg: {
+        kind: "sub",
+        left: fact23("tuitionFees"),
+        right: rule25("ca.federal.canada_training_credit")
+      }
+    }
   },
   {
     id: "ca.federal.student_loan_interest_amount",
@@ -51657,6 +51705,22 @@ var FACT_FLAGS = [
     group: G_FAMILY
   },
   {
+    factId: "volunteerFirefighterHours",
+    option: "--volunteer-firefighter-hours <n>",
+    key: "volunteerFirefighterHours",
+    help: "hours of eligible volunteer firefighting (s. 118.06; added to search-and-rescue hours)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "searchAndRescueVolunteerHours",
+    option: "--search-rescue-hours <n>",
+    key: "searchRescueHours",
+    help: "hours of eligible search and rescue volunteering (s. 118.07; 200 combined qualifies)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
     factId: "spouseIsDependentDueToInfirmity",
     option: "--spouse-infirm",
     key: "spouseInfirm",
@@ -51750,22 +51814,6 @@ var FACT_FLAGS = [
     key: "adoptionExpenses",
     help: "eligible adoption expenses net of reimbursements (s. 118.01) \u2014 REFUSES, indexed cap not pinned",
     boolean: false,
-    group: G_FAMILY
-  },
-  {
-    factId: "isVolunteerFirefighter",
-    option: "--volunteer-firefighter",
-    key: "volunteerFirefighter",
-    help: "200+ hours of volunteer firefighting (s. 118.06; Nunavut NU428 $722 credit)",
-    boolean: true,
-    group: G_FAMILY
-  },
-  {
-    factId: "isSearchAndRescueVolunteer",
-    option: "--search-rescue-volunteer",
-    key: "searchRescueVolunteer",
-    help: "200+ hours of search and rescue volunteering (s. 118.07; Nunavut NU428 $722 credit)",
-    boolean: true,
     group: G_FAMILY
   },
   {
