@@ -3917,12 +3917,12 @@ function loadCorpus(input) {
   const byId = /* @__PURE__ */ new Map();
   const factById = /* @__PURE__ */ new Map();
   const overriders = /* @__PURE__ */ new Map();
-  for (const fact27 of input.facts) {
-    if (factById.has(fact27.id))
-      issues.push(`duplicate fact id "${fact27.id}"`);
-    factById.set(fact27.id, fact27);
-    if (fact27.type === "enum" && !fact27.enumValues?.length) {
-      issues.push(`enum fact "${fact27.id}" must declare enumValues`);
+  for (const fact28 of input.facts) {
+    if (factById.has(fact28.id))
+      issues.push(`duplicate fact id "${fact28.id}"`);
+    factById.set(fact28.id, fact28);
+    if (fact28.type === "enum" && !fact28.enumValues?.length) {
+      issues.push(`enum fact "${fact28.id}" must declare enumValues`);
     }
   }
   const seenVersions = /* @__PURE__ */ new Set();
@@ -5421,6 +5421,13 @@ var facts = [
     min: "0",
     description: "Number of eligible children whose adoption period ENDED in the taxation year \u2014 the children the line 31300 claim covers. s. 118.01(2) applies its maximum per child, so this sets the ceiling on the claim. An eligible child is one under 18 when the adoption order is issued or recognized in Canada.",
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" }
+  },
+  {
+    id: "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
+    type: "money",
+    min: "0",
+    description: "Total CURRENT-YEAR loss from an office, employment, business or property, entered as a POSITIVE number \u2014 ITA para. 3(d). Enter losses here rather than as negative income: para. 3(a) totals only the sources that produced income, and para. 3(d) then subtracts the losses, which is why every income fact in this catalogue carries min 0. Excludes an allowable business investment loss, which para. 3(d) lists separately and which the corpus deducts at line 21700 from businessInvestmentLosses. Excludes losses of OTHER years, which are s. 111 carryovers and belong to nonCapitalLossesOtherYears in Division C.",
+    default: { value: "0", rationale: "Assumed no current-year losses absent contrary input" }
   },
   {
     id: "nonSpouseSupportingPersonNetIncome",
@@ -11814,18 +11821,19 @@ var topupCreditRules = [
 ];
 
 // ../corpus-ca-federal/dist/rules/taxable-income.js
+var fact27 = (factId) => ({ kind: "fact", factId });
 var rule31 = (ruleId) => ({ kind: "rule", ruleId });
 var taxableIncomeRules = [
   {
     id: "ca.federal.net_income_before_adjustments",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
     title: "Net income before adjustments (line 23400)",
     citation: {
       source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 3(c); CRA form 5006-R (2025) Step 3",
-      section: "s. 3(c)",
+      section: "paras. 3(c), 3(d)",
       url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
-      excerpt: "\u2026(c) determine the amount, if any, by which the total determined under paragraph (a) plus the amount determined under paragraph (b) exceeds the total of the deductions permitted by Subdivision E in computing the taxpayer's income for the year (except to the extent that those deductions, if any, have been taken into account in determining the total referred to in paragraph (a)\u2026"
+      excerpt: "\u2026(c) determine the amount, if any, by which the total determined under paragraph (a) plus the amount determined under paragraph (b) exceeds the total of the deductions permitted by Subdivision E \u2026 (d) determine the amount, if any, by which the amount determined under paragraph (c) exceeds the total of all amounts each of which is the taxpayer's loss for the year from an office, employment, business or property or the taxpayer's allowable business investment loss for the year\u2026"
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
@@ -11840,12 +11848,40 @@ var taxableIncomeRules = [
     // line 23600.
     //
     // "the amount, if any, by which … exceeds …" — nil, never negative.
+    // PARAGRAPH (d) LANDED 2026-08-03, and with it the loss chain.
+    //
+    // s. 3 is deliberately one-directional: para. (a) totals only the sources
+    // that PRODUCED income, and para. (d) then subtracts "the total of all
+    // amounts each of which is the taxpayer's loss for the year from an
+    // office, employment, business or property or the taxpayer's allowable
+    // business investment loss for the year". That is why every income fact
+    // in this catalogue carries min 0 — a loss is not negative income, it is
+    // a separate subtraction one step later.
+    //
+    // Until this landed, a filer whose business lost money in the year could
+    // not be modelled at all: the loss had nowhere to go and the income facts
+    // refused to hold it.
+    //
+    // The ABIL limb of para. (d) is NOT added here. CRA gives it effect as a
+    // Step 3 deduction at line 21700, inside total_deductions, so adding it
+    // again would double-count it. The fact's own description says so.
+    //
+    // "the amount, if any, by which" — nil, never negative, which paras. (e)
+    // and (f) then confirm: income is the para. (d) amount where one is
+    // determined, and deemed nil otherwise.
     formula: {
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule31("ca.federal.total_income"),
-        right: rule31("ca.federal.total_deductions")
+        left: {
+          kind: "max0",
+          arg: {
+            kind: "sub",
+            left: rule31("ca.federal.total_income"),
+            right: rule31("ca.federal.total_deductions")
+          }
+        },
+        right: fact27("currentYearLossesFromOfficeEmploymentBusinessOrProperty")
       }
     }
   },
@@ -12202,6 +12238,14 @@ var FACT_FLAGS = [
     option: "--prov-transferred-from-spouse <dollars>",
     key: "provTransferredFromSpouse",
     help: "provincial amounts transferred from a spouse, line 58640 (attested)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
+    option: "--current-year-losses <dollars>",
+    key: "currentYearLosses",
+    help: "current-year loss from an office, employment, business or property (para. 3(d), positive)",
     boolean: false,
     group: G_FAMILY
   },

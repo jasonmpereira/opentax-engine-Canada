@@ -191,14 +191,13 @@ import { adjustedIncomeRules, taxableIncomeRules } from "./rules/taxable-income.
  *   gains, the ss. 40(3.21) gain and the paras. 20(1)(ww) / 60(y) / 60(z)
  *   deductions are not expressible in this catalogue. Each would need the
  *   income or deduction it excludes to be modelled first.
- * ── THE ONE STRUCTURAL GAP LEFT ──
- * rules/income.ts: every income fact carries `min: "0"`, so a LOSS from an
- *   office, employment, business or property cannot be entered at all. That
- *   is the s. 3(d) loss chain, and it is genuinely absent — a filer whose
- *   business lost money in the year cannot be modelled. It is NOT what the
- *   ABIL needed (CRA deducts that at line 21700), but it is real, and it
- *   would also unlock the s. 111(1)(a) non-capital loss the corpus currently
- *   only attests.
+ * rules/taxable-income.ts: para. 3(d) LANDED 2026-08-03, so a current-year
+ *   loss from an office, employment, business or property can now be entered.
+ *   Every income fact still carries `min: "0"` and that is correct, not a
+ *   limitation: s. 3 is one-directional, para. (a) totals only the sources
+ *   that produced income and para. (d) subtracts the losses one step later.
+ *   The s. 111(1)(a) non-capital loss of OTHER years remains attested, as
+ *   every CRA-tracked balance in this corpus is.
  */
 export const rules: Rule[] = [
   // Dependency order: income sources, then aggregation, then deductions,

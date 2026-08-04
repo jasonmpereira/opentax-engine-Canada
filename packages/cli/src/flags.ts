@@ -241,6 +241,14 @@ export const FACT_FLAGS: FactFlag[] = [
     group: G_FAMILY,
   },
   {
+    factId: "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
+    option: "--current-year-losses <dollars>",
+    key: "currentYearLosses",
+    help: "current-year loss from an office, employment, business or property (para. 3(d), positive)",
+    boolean: false,
+    group: G_FAMILY,
+  },
+  {
     factId: "hasNonSpouseSupportingPerson",
     option: "--non-spouse-supporting-person",
     key: "nonSpouseSupportingPerson",

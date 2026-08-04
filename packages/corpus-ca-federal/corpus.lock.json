@@ -1,10 +1,10 @@
 {
   "name": "@opencantax/corpus-ca-federal",
   "version": "0.1.0",
-  "merkleRoot": "sha256:d82a4c9db5b6a4487f1b68ca388f2d9a00590e6de5dd9e84481195ea373547fe",
+  "merkleRoot": "sha256:b8e0f3c4b9ffa9fa49611b46f9ea1c640deaf262b2914521785ae1e85136b243",
   "defaultTarget": "ca.federal.net_tax",
   "ruleCount": 169,
-  "factCount": 102,
+  "factCount": 103,
   "rules": {
     "ca.ab.non_refundable_credits@1": "sha256:157207058b914b7733363edd3ed84c3393b60955fdd858b339455dd9d5af4ee0",
     "ca.ab.provincial_tax@1": "sha256:f88b0fba56690c1b48dc314f8ec6cb8f8dd9e44ab5f6aab7f4436a166b607b1e",
@@ -91,7 +91,7 @@
     "ca.federal.minimum_tax_carryover@1": "sha256:c15089c6dd93cbd2a90e36c804ff6b28f075458789537543eb6002eedddc0dba",
     "ca.federal.moving_expenses@1": "sha256:38a82367b0c90b5f899ed5703c7acd79b7184f7c0f0f1c24c9822a08dde5feb0",
     "ca.federal.net_capital_losses@2": "sha256:c87739a30362695d3a532e8b5dfadab7ff1486a7a9d0a43ba5f550ae6a522cb8",
-    "ca.federal.net_income_before_adjustments@1": "sha256:1e919b9a5e5d92f11a59d3468473b16375c425725d1f84e8f8f3cb3f4dcbcbbc",
+    "ca.federal.net_income_before_adjustments@2": "sha256:ac6f22597317da34c2bfa454041ba1bb72d4cc4882e4c62d707c4f38ce8438e0",
     "ca.federal.net_income@2": "sha256:32f41e1b0d95b0ff495b83b2961e19ef5578c97110c634868796e491d2e54ce5",
     "ca.federal.net_tax_completeness@1": "sha256:c6ec22cde5aa724e975008f1a82050d46be468c7b0b343943c876a9e7c06b9a7",
     "ca.federal.net_tax@1": "sha256:72aa68adf7396ba5362b33c66b48775824965546720f72ab01d1439de13b3b40",

@@ -22,21 +22,22 @@
 
 import type { Expr, Rule } from "@invaro/opentax-core";
 
+const fact = (factId: string): Expr => ({ kind: "fact", factId });
 const rule = (ruleId: string): Expr => ({ kind: "rule", ruleId });
 
 export const taxableIncomeRules: Rule[] = [
   {
     id: "ca.federal.net_income_before_adjustments",
-    version: 1,
+    version: 2,
     jurisdiction: "ca.federal",
     title: "Net income before adjustments (line 23400)",
     citation: {
       source:
         "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), s. 3(c); CRA form 5006-R (2025) Step 3",
-      section: "s. 3(c)",
+      section: "paras. 3(c), 3(d)",
       url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
       excerpt:
-        "…(c) determine the amount, if any, by which the total determined under paragraph (a) plus the amount determined under paragraph (b) exceeds the total of the deductions permitted by Subdivision E in computing the taxpayer's income for the year (except to the extent that those deductions, if any, have been taken into account in determining the total referred to in paragraph (a)…",
+        "…(c) determine the amount, if any, by which the total determined under paragraph (a) plus the amount determined under paragraph (b) exceeds the total of the deductions permitted by Subdivision E … (d) determine the amount, if any, by which the amount determined under paragraph (c) exceeds the total of all amounts each of which is the taxpayer's loss for the year from an office, employment, business or property or the taxpayer's allowable business investment loss for the year…",
     },
     effectiveFrom: "2025-01-01",
     output: { type: "money" },
@@ -51,12 +52,40 @@ export const taxableIncomeRules: Rule[] = [
     // line 23600.
     //
     // "the amount, if any, by which … exceeds …" — nil, never negative.
+    // PARAGRAPH (d) LANDED 2026-08-03, and with it the loss chain.
+    //
+    // s. 3 is deliberately one-directional: para. (a) totals only the sources
+    // that PRODUCED income, and para. (d) then subtracts "the total of all
+    // amounts each of which is the taxpayer's loss for the year from an
+    // office, employment, business or property or the taxpayer's allowable
+    // business investment loss for the year". That is why every income fact
+    // in this catalogue carries min 0 — a loss is not negative income, it is
+    // a separate subtraction one step later.
+    //
+    // Until this landed, a filer whose business lost money in the year could
+    // not be modelled at all: the loss had nowhere to go and the income facts
+    // refused to hold it.
+    //
+    // The ABIL limb of para. (d) is NOT added here. CRA gives it effect as a
+    // Step 3 deduction at line 21700, inside total_deductions, so adding it
+    // again would double-count it. The fact's own description says so.
+    //
+    // "the amount, if any, by which" — nil, never negative, which paras. (e)
+    // and (f) then confirm: income is the para. (d) amount where one is
+    // determined, and deemed nil otherwise.
     formula: {
       kind: "max0",
       arg: {
         kind: "sub",
-        left: rule("ca.federal.total_income"),
-        right: rule("ca.federal.total_deductions"),
+        left: {
+          kind: "max0",
+          arg: {
+            kind: "sub",
+            left: rule("ca.federal.total_income"),
+            right: rule("ca.federal.total_deductions"),
+          },
+        },
+        right: fact("currentYearLossesFromOfficeEmploymentBusinessOrProperty"),
       },
     },
   },

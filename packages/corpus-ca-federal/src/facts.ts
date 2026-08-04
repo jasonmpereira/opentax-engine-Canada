@@ -822,6 +822,14 @@ export const facts: FactSpec[] = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" },
   },
   {
+    id: "currentYearLossesFromOfficeEmploymentBusinessOrProperty",
+    type: "money",
+    min: "0",
+    description:
+      "Total CURRENT-YEAR loss from an office, employment, business or property, entered as a POSITIVE number — ITA para. 3(d). Enter losses here rather than as negative income: para. 3(a) totals only the sources that produced income, and para. 3(d) then subtracts the losses, which is why every income fact in this catalogue carries min 0. Excludes an allowable business investment loss, which para. 3(d) lists separately and which the corpus deducts at line 21700 from businessInvestmentLosses. Excludes losses of OTHER years, which are s. 111 carryovers and belong to nonCapitalLossesOtherYears in Division C.",
+    default: { value: "0", rationale: "Assumed no current-year losses absent contrary input" },
+  },
+  {
     id: "nonSpouseSupportingPersonNetIncome",
     type: "money",
     min: "0",
