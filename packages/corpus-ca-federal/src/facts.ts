@@ -203,7 +203,7 @@ export const facts: FactSpec[] = [
     type: "money",
     min: "0",
     description:
-      "Net self-employment (business/professional) income (ITA s. 9; T1 lines 13500–14300), in dollars. Feeds Schedule 8 CPP on self-employment.",
+      "Net self-employment income (ITA s. 9), in dollars — ONE bucket spanning T1 lines 13500 to 14300: business (13500), professional (13700), commission (13900), farming (14100) and fishing (14300). The T1 separates them because farming and fishing carry their own loss-restriction and averaging rules, none of which this corpus models; for the tax computed here the distinction makes no difference, and the sum is what Step 2 carries. Feeds Schedule 8 CPP on self-employment.",
     default: {
       value: "0",
       rationale: "Assumed no self-employment income absent contrary input",
@@ -820,6 +820,182 @@ export const facts: FactSpec[] = [
     description:
       "Number of eligible children whose adoption period ENDED in the taxation year — the children the line 31300 claim covers. s. 118.01(2) applies its maximum per child, so this sets the ceiling on the claim. An eligible child is one under 18 when the adoption order is issued or recognized in Canada.",
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" },
+  },
+  {
+    id: "investmentTaxCreditNonRefundable",
+    type: "money",
+    min: "0",
+    description:
+      "Non-refundable investment tax credit, T1 line 41200 via Form T2038(IND), in dollars. ATTESTED as the credit itself: T2038 carries per-expenditure rates, an unused balance from prior years and a carryforward, none of which this corpus tracks. Distinct from investmentTaxCreditRefund, which is the REFUNDABLE portion at line 45400.",
+    default: { value: "0", rationale: "Assumed no investment tax credit absent contrary input" },
+  },
+  {
+    id: "labourSponsoredFundsTaxCredit",
+    type: "money",
+    min: "0",
+    description:
+      "Federal labour-sponsored funds tax credit, T1 line 41400, in dollars — the ALLOWABLE CREDIT, which is what the return asks for; line 41300 is the net cost of the shares and the T1 states no rate for converting one to the other. Available only for a provincially registered fund, the federally registered credit having been repealed.",
+    default: { value: "0", rationale: "Assumed no labour-sponsored funds credit absent contrary input" },
+  },
+  {
+    id: "netRentalIncome",
+    type: "money",
+    min: "0",
+    description:
+      "Net rental income after expenses, T1 line 12600 via Form T776, in dollars. The NET figure the form carries, not gross rents: T776 deducts mortgage interest, property tax, insurance, repairs and capital cost allowance, none of which this corpus models.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "limitedPartnershipIncome",
+    type: "money",
+    min: "0",
+    description:
+      "Net partnership income for a limited or non-active partner, T1 line 12200, in dollars. Active partners report through selfEmploymentIncome instead.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "supportPaymentsReceived",
+    type: "money",
+    min: "0",
+    description:
+      "TAXABLE support payments received, T1 line 12800, in dollars — the taxable portion only. Spousal support under a written agreement or court order is generally taxable; child support under any agreement made after April 1997 is NOT, and must be excluded here.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "fhsaIncome",
+    type: "money",
+    min: "0",
+    description:
+      "Taxable first home savings account income, T1 lines 12905 and 12906 combined, in dollars — withdrawals that were not qualifying withdrawals, per the T4FHSA slip.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "otherIncome",
+    type: "money",
+    min: "0",
+    description:
+      "Other income, T1 line 13000, in dollars — the catch-all for amounts with no line of their own, such as retiring allowances, death benefits above the exemption and certain lump sums.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "taxableScholarshipIncome",
+    type: "money",
+    min: "0",
+    description:
+      "TAXABLE scholarship, fellowship, bursary and artists' project grant income, T1 line 13010, in dollars — net of the s. 56(3) exemption, which fully exempts most post-secondary awards and which this corpus does not compute.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "registeredPensionPlanDeduction",
+    type: "money",
+    min: "0",
+    description:
+      "Registered pension plan contributions, T1 line 20700, in dollars — box 20 of the T4 slip.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "fhsaDeduction",
+    type: "money",
+    min: "0",
+    description:
+      "FHSA deduction, T1 line 20805 via Schedule 15, in dollars.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "prppEmployerContributions",
+    type: "money",
+    min: "0",
+    description:
+      "Pooled registered pension plan employer contributions, T1 line 20810, in dollars.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "disabilitySupportsDeduction",
+    type: "money",
+    min: "0",
+    description:
+      "Disability supports deduction, T1 line 21500 via Form T929, in dollars (ITA s. 64).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "carryingChargesAndInterest",
+    type: "money",
+    min: "0",
+    description:
+      "Carrying charges, interest expense and other investment expenses, T1 line 22100, in dollars — para. 20(1)(c) interest on money borrowed to earn income, and investment counsel fees.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "explorationAndDevelopmentExpenses",
+    type: "money",
+    min: "0",
+    description:
+      "Exploration and development expenses, T1 line 22400 via Form T1229, in dollars.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "otherEmploymentExpenses",
+    type: "money",
+    min: "0",
+    description:
+      "Other employment expenses, T1 line 22900 via Form T777, in dollars — requires a signed T2200 from the employer.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "clergyResidenceDeduction",
+    type: "money",
+    min: "0",
+    description:
+      "Clergy residence deduction, T1 line 23100 via Form T1223, in dollars (ITA para. 8(1)(c)).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "armedForcesAndPoliceDeduction",
+    type: "money",
+    min: "0",
+    description:
+      "Canadian Armed Forces personnel and police deduction, T1 line 24400, in dollars — box 43 of the T4 slip, for a high-risk or current moderate-risk international mission.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "securityOptionsDeductions",
+    type: "money",
+    min: "0",
+    description:
+      "Security options deductions, T1 line 24900, in dollars — paras. 110(1)(d), (d.1) and (d.01).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "limitedPartnershipLossesOtherYears",
+    type: "money",
+    min: "0",
+    description:
+      "Limited partnership losses of other years, T1 line 25100, in dollars (ITA subpara. 111(1)(e)).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "northernResidentsDeduction",
+    type: "money",
+    min: "0",
+    description:
+      "Northern residents deductions, T1 line 25500 via Form T2222, in dollars — the residency and travel deductions under s. 110.7.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "additionalDeductions",
+    type: "money",
+    min: "0",
+    description:
+      "Additional deductions, T1 line 25600, in dollars — the specify-your-own line: exempt foreign income under a treaty, vow of perpetual poverty, adult basic education tuition assistance and the like.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
+  },
+  {
+    id: "capitalGainsDeductionQualifyingTransfers",
+    type: "money",
+    min: "0",
+    description:
+      "Capital gains deduction for qualifying business transfers, T1 line 25395, in dollars (ITA s. 110.61, employee ownership trusts).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" },
   },
   {
     id: "workersCompensationBenefits",

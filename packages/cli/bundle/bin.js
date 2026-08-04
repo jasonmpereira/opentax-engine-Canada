@@ -5423,6 +5423,181 @@ var facts = [
     default: { value: "0", rationale: "Assumed no adoptions completed in the year absent contrary input" }
   },
   {
+    id: "investmentTaxCreditNonRefundable",
+    type: "money",
+    min: "0",
+    description: "Non-refundable investment tax credit, T1 line 41200 via Form T2038(IND), in dollars. ATTESTED as the credit itself: T2038 carries per-expenditure rates, an unused balance from prior years and a carryforward, none of which this corpus tracks. Distinct from investmentTaxCreditRefund, which is the REFUNDABLE portion at line 45400.",
+    default: { value: "0", rationale: "Assumed no investment tax credit absent contrary input" }
+  },
+  {
+    id: "labourSponsoredFundsTaxCredit",
+    type: "money",
+    min: "0",
+    description: "Federal labour-sponsored funds tax credit, T1 line 41400, in dollars \u2014 the ALLOWABLE CREDIT, which is what the return asks for; line 41300 is the net cost of the shares and the T1 states no rate for converting one to the other. Available only for a provincially registered fund, the federally registered credit having been repealed.",
+    default: { value: "0", rationale: "Assumed no labour-sponsored funds credit absent contrary input" }
+  },
+  {
+    id: "netRentalIncome",
+    type: "money",
+    min: "0",
+    description: "Net rental income after expenses, T1 line 12600 via Form T776, in dollars. The NET figure the form carries, not gross rents: T776 deducts mortgage interest, property tax, insurance, repairs and capital cost allowance, none of which this corpus models.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "limitedPartnershipIncome",
+    type: "money",
+    min: "0",
+    description: "Net partnership income for a limited or non-active partner, T1 line 12200, in dollars. Active partners report through selfEmploymentIncome instead.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "supportPaymentsReceived",
+    type: "money",
+    min: "0",
+    description: "TAXABLE support payments received, T1 line 12800, in dollars \u2014 the taxable portion only. Spousal support under a written agreement or court order is generally taxable; child support under any agreement made after April 1997 is NOT, and must be excluded here.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "fhsaIncome",
+    type: "money",
+    min: "0",
+    description: "Taxable first home savings account income, T1 lines 12905 and 12906 combined, in dollars \u2014 withdrawals that were not qualifying withdrawals, per the T4FHSA slip.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "otherIncome",
+    type: "money",
+    min: "0",
+    description: "Other income, T1 line 13000, in dollars \u2014 the catch-all for amounts with no line of their own, such as retiring allowances, death benefits above the exemption and certain lump sums.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "taxableScholarshipIncome",
+    type: "money",
+    min: "0",
+    description: "TAXABLE scholarship, fellowship, bursary and artists' project grant income, T1 line 13010, in dollars \u2014 net of the s. 56(3) exemption, which fully exempts most post-secondary awards and which this corpus does not compute.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "registeredPensionPlanDeduction",
+    type: "money",
+    min: "0",
+    description: "Registered pension plan contributions, T1 line 20700, in dollars \u2014 box 20 of the T4 slip.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "fhsaDeduction",
+    type: "money",
+    min: "0",
+    description: "FHSA deduction, T1 line 20805 via Schedule 15, in dollars.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "prppEmployerContributions",
+    type: "money",
+    min: "0",
+    description: "Pooled registered pension plan employer contributions, T1 line 20810, in dollars.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "disabilitySupportsDeduction",
+    type: "money",
+    min: "0",
+    description: "Disability supports deduction, T1 line 21500 via Form T929, in dollars (ITA s. 64).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "carryingChargesAndInterest",
+    type: "money",
+    min: "0",
+    description: "Carrying charges, interest expense and other investment expenses, T1 line 22100, in dollars \u2014 para. 20(1)(c) interest on money borrowed to earn income, and investment counsel fees.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "explorationAndDevelopmentExpenses",
+    type: "money",
+    min: "0",
+    description: "Exploration and development expenses, T1 line 22400 via Form T1229, in dollars.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "otherEmploymentExpenses",
+    type: "money",
+    min: "0",
+    description: "Other employment expenses, T1 line 22900 via Form T777, in dollars \u2014 requires a signed T2200 from the employer.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "clergyResidenceDeduction",
+    type: "money",
+    min: "0",
+    description: "Clergy residence deduction, T1 line 23100 via Form T1223, in dollars (ITA para. 8(1)(c)).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "armedForcesAndPoliceDeduction",
+    type: "money",
+    min: "0",
+    description: "Canadian Armed Forces personnel and police deduction, T1 line 24400, in dollars \u2014 box 43 of the T4 slip, for a high-risk or current moderate-risk international mission.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "securityOptionsDeductions",
+    type: "money",
+    min: "0",
+    description: "Security options deductions, T1 line 24900, in dollars \u2014 paras. 110(1)(d), (d.1) and (d.01).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "limitedPartnershipLossesOtherYears",
+    type: "money",
+    min: "0",
+    description: "Limited partnership losses of other years, T1 line 25100, in dollars (ITA subpara. 111(1)(e)).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "northernResidentsDeduction",
+    type: "money",
+    min: "0",
+    description: "Northern residents deductions, T1 line 25500 via Form T2222, in dollars \u2014 the residency and travel deductions under s. 110.7.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "additionalDeductions",
+    type: "money",
+    min: "0",
+    description: "Additional deductions, T1 line 25600, in dollars \u2014 the specify-your-own line: exempt foreign income under a treaty, vow of perpetual poverty, adult basic education tuition assistance and the like.",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "capitalGainsDeductionQualifyingTransfers",
+    type: "money",
+    min: "0",
+    description: "Capital gains deduction for qualifying business transfers, T1 line 25395, in dollars (ITA s. 110.61, employee ownership trusts).",
+    default: { value: "0", rationale: "Assumed nil absent contrary input" }
+  },
+  {
+    id: "workersCompensationBenefits",
+    type: "money",
+    min: "0",
+    description: "Workers' compensation benefits, box 10 of the T5007 slip \u2014 T1 line 14400, in dollars. Included in TOTAL income at line 14700 and deducted again at line 25000 in computing TAXABLE income, so it changes no tax directly. It does raise NET income at line 23600, which is what the Canada Child Benefit, the GST/HST credit, the Canada Workers Benefit, the OAS recovery tax, the medical expense floor and the provincial low-income reductions all measure on.",
+    default: { value: "0", rationale: "Assumed no workers' compensation benefits absent contrary input" }
+  },
+  {
+    id: "socialAssistancePayments",
+    type: "money",
+    min: "0",
+    description: "Social assistance payments, T1 line 14500, in dollars. Treated exactly as workers' compensation is: into total income at line 14700, out again at line 25000, and counted in net income throughout.",
+    default: { value: "0", rationale: "Assumed no social assistance payments absent contrary input" }
+  },
+  {
+    id: "netFederalSupplements",
+    type: "money",
+    min: "0",
+    description: "Net federal supplements \u2014 the Guaranteed Income Supplement and Allowance, box 21 of the T4A(OAS) slip \u2014 T1 line 14600, in dollars. Same treatment as lines 14400 and 14500, with one exception noted in the rule: where a filer reports line 14600 AND has more than $93,454 of the Federal Worksheet's line 9 amount, the line 25000 deduction is reduced. That combination is close to impossible, since the GIS is itself income-tested far below that.",
+    default: { value: "0", rationale: "Assumed no net federal supplements absent contrary input" }
+  },
+  {
     id: "splitIncome",
     type: "money",
     min: "0",
@@ -7731,8 +7906,33 @@ var deductionRules = [
         // ordinary Step 3 deduction, not a separate loss chain. It is already
         // excluded from the s. 3(b) capital-loss netting by being a fact of
         // its own.
-        rule7("ca.federal.allowable_business_investment_loss")
+        rule7("ca.federal.allowable_business_investment_loss"),
+        // The remaining Step 3 lines, each attested: RPP and PRPP
+        // contributions, the FHSA deduction, disability supports, carrying
+        // charges, exploration, other employment expenses, clergy residence,
+        // the Armed Forces and police deduction and security options.
+        rule7("ca.federal.other_deduction_lines")
       ]
+    }
+  }
+];
+var otherDeductionLineRules = [
+  {
+    id: "ca.federal.other_deduction_lines",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "RPP, FHSA, PRPP, disability supports, carrying charges and the rest of Step 3",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 8, 20(1)(c), 60, 64, 147.1; CRA form 5006-R (2025) Step 3",
+      section: "Subdivision E",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html",
+      excerpt: "There may be deducted in computing a taxpayer's income for a taxation year such of the following amounts as are applicable"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    formula: {
+      kind: "add",
+      args: [fact7("registeredPensionPlanDeduction"), fact7("fhsaDeduction"), fact7("prppEmployerContributions"), fact7("disabilitySupportsDeduction"), fact7("carryingChargesAndInterest"), fact7("explorationAndDevelopmentExpenses"), fact7("otherEmploymentExpenses"), fact7("clergyResidenceDeduction"), fact7("armedForcesAndPoliceDeduction"), fact7("securityOptionsDeductions")]
     }
   }
 ];
@@ -8587,8 +8787,66 @@ var incomeRules = [
         // without reducing the CCB, the GST/HST credit, the CWB or the
         // provincial low-income reductions.
         fact13("uccbIncome"),
-        fact13("rdspIncome")
+        fact13("rdspIncome"),
+        // Line 14700: workers' compensation, social assistance and net federal
+        // supplements. They belong in TOTAL income and are taken out again at
+        // line 25000 in computing TAXABLE income, so they change no tax
+        // directly — but they raise NET income at line 23600, which is what
+        // every income-tested benefit, the OAS recovery tax and the medical
+        // floor measure on. Omitting them overstated benefits.
+        rule12("ca.federal.other_payments"),
+        // The remaining Step 2 lines, each an attested NET figure the T1 asks
+        // for rather than something this corpus derives: rental income is net
+        // of T776 expenses and capital cost allowance, the scholarship line is
+        // net of the s. 56(3) exemption, and support payments received are the
+        // TAXABLE portion only (child support under a post-April-1997
+        // agreement is not).
+        rule12("ca.federal.other_income_lines")
       ]
+    }
+  }
+];
+var otherPaymentsRules = [
+  {
+    id: "ca.federal.other_payments",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Workers' compensation, social assistance and net federal supplements (line 14700)",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), subparas. 56(1)(a)(i) and (vi), paras. 56(1)(r), (u); s. 110(1)(f); CRA form 5006-R (2025) lines 14400-14700",
+      section: "para. 56(1)(u); subpara. 110(1)(f)(ii)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-110.html",
+      excerpt: "For the purpose of computing the taxable income of a taxpayer for a taxation year, there may be deducted such of the following amounts as are applicable \u2026 (f) \u2026 (ii) an amount that is \u2026 a social assistance payment made on the basis of a means, needs or income test \u2026 (iii) workers' compensation \u2026 to the extent that it is included in computing the taxpayer's income for the year"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    formula: {
+      kind: "add",
+      args: [
+        fact13("workersCompensationBenefits"),
+        fact13("socialAssistancePayments"),
+        fact13("netFederalSupplements")
+      ]
+    }
+  }
+];
+var otherIncomeLineRules = [
+  {
+    id: "ca.federal.other_income_lines",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Rental, partnership, support, FHSA, scholarship and other income",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 9, 56(1)(b), 56(1)(n), 56(3), 96, 146.6; CRA form 5006-R (2025) Step 2",
+      section: "s. 3(a)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
+      excerpt: "determine the total of all amounts each of which is the taxpayer's income for the year (other than a taxable capital gain from the disposition of a property) from a source inside or outside Canada, including \u2026 the taxpayer's income for the year from each office, employment, business and property"
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    formula: {
+      kind: "add",
+      args: [fact13("netRentalIncome"), fact13("limitedPartnershipIncome"), fact13("supportPaymentsReceived"), fact13("fhsaIncome"), fact13("otherIncome"), fact13("taxableScholarshipIncome")]
     }
   }
 ];
@@ -8643,7 +8901,14 @@ var netTaxRules = [
                 // between line 40600 and line 41700. A Part C credit against
                 // tax, so it is worth its face value rather than the
                 // appropriate percentage of an amount.
-                rule13("ca.federal.political_contribution_credit")
+                rule13("ca.federal.political_contribution_credit"),
+                // The other two line 41600 credits. Both are attested as the
+                // CREDIT rather than derived: Form T2038(IND) carries
+                // per-expenditure rates and a carryforward this corpus does
+                // not track, and the T1 states no rate for turning line
+                // 41300's share cost into line 41400's allowable credit.
+                { kind: "fact", factId: "investmentTaxCreditNonRefundable" },
+                { kind: "fact", factId: "labourSponsoredFundsTaxCredit" }
               ]
             }
           }
@@ -12296,7 +12561,29 @@ var taxableIncomeRules = [
       args: [
         rule33("ca.federal.net_capital_losses"),
         rule33("ca.federal.non_capital_losses_other_years"),
-        rule33("ca.federal.capital_gains_deduction")
+        rule33("ca.federal.capital_gains_deduction"),
+        // Line 25000, the other side of line 14700. s. 110(1)(f) deducts
+        // workers' compensation, social assistance and net federal
+        // supplements in computing TAXABLE income, having included them in
+        // total income — so they raise net income and nothing else.
+        //
+        // STATED EXCEPTION: where a filer reports net federal supplements AND
+        // the Federal Worksheet's line 9 exceeds $93,454, CRA reduces this
+        // deduction. That combination is close to impossible — the GIS is
+        // itself income-tested far below that figure — and the corpus takes
+        // the full deduction, which UNDERSTATES taxable income in that one
+        // case.
+        rule33("ca.federal.other_payments"),
+        // Division C lines with no computation of their own. Limited
+        // partnership losses (25100), northern residents (25500), the
+        // specify-your-own additional deductions (25600) and the s. 110.61
+        // employee-ownership-trust capital gains deduction (25395) all reduce
+        // TAXABLE income rather than net income, which is why they sit here
+        // and not in total_deductions.
+        { kind: "fact", factId: "limitedPartnershipLossesOtherYears" },
+        { kind: "fact", factId: "northernResidentsDeduction" },
+        { kind: "fact", factId: "additionalDeductions" },
+        { kind: "fact", factId: "capitalGainsDeductionQualifyingTransfers" }
       ]
     }
   },
@@ -12390,9 +12677,12 @@ var rules = [
   // engine resolves rule references by id — but keeping it honest makes the
   // chain readable in the file as well as in a proof.
   ...incomeRules,
+  ...otherPaymentsRules,
+  ...otherIncomeLineRules,
   ...dividendRules,
   ...capitalGainsRules,
   ...deductionRules,
+  ...otherDeductionLineRules,
   ...taxableIncomeRules,
   ...adjustedIncomeRules,
   ...taxBracketRules,
@@ -12622,6 +12912,182 @@ var FACT_FLAGS = [
     option: "--prov-transferred-from-spouse <dollars>",
     key: "provTransferredFromSpouse",
     help: "provincial amounts transferred from a spouse, line 58640 (attested)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "investmentTaxCreditNonRefundable",
+    option: "--investment-tax-credit <dollars>",
+    key: "investmentTaxCredit",
+    help: "non-refundable investment tax credit, Form T2038(IND) (line 41200)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "labourSponsoredFundsTaxCredit",
+    option: "--labour-sponsored-credit <dollars>",
+    key: "labourSponsoredCredit",
+    help: "federal labour-sponsored funds tax credit, allowable amount (line 41400)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "netRentalIncome",
+    option: "--rental-income <dollars>",
+    key: "rentalIncome",
+    help: "net rental income after expenses, Form T776 (line 12600)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "limitedPartnershipIncome",
+    option: "--partnership-income <dollars>",
+    key: "partnershipIncome",
+    help: "net limited/non-active partnership income (line 12200)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "supportPaymentsReceived",
+    option: "--support-received <dollars>",
+    key: "supportReceived",
+    help: "TAXABLE support payments received (line 12800)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "fhsaIncome",
+    option: "--fhsa-income <dollars>",
+    key: "fhsaIncome",
+    help: "taxable FHSA income, T4FHSA (lines 12905/12906)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "otherIncome",
+    option: "--other-income <dollars>",
+    key: "otherIncome",
+    help: "other income with no line of its own (line 13000)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "taxableScholarshipIncome",
+    option: "--scholarship-income <dollars>",
+    key: "scholarshipIncome",
+    help: "TAXABLE scholarship income net of the s. 56(3) exemption (line 13010)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "registeredPensionPlanDeduction",
+    option: "--rpp-deduction <dollars>",
+    key: "rppDeduction",
+    help: "registered pension plan contributions, T4 box 20 (line 20700)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "fhsaDeduction",
+    option: "--fhsa-deduction <dollars>",
+    key: "fhsaDeduction",
+    help: "FHSA deduction, Schedule 15 (line 20805)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "prppEmployerContributions",
+    option: "--prpp-employer <dollars>",
+    key: "prppEmployer",
+    help: "PRPP employer contributions (line 20810)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "disabilitySupportsDeduction",
+    option: "--disability-supports <dollars>",
+    key: "disabilitySupports",
+    help: "disability supports deduction, Form T929 (line 21500)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "carryingChargesAndInterest",
+    option: "--carrying-charges <dollars>",
+    key: "carryingCharges",
+    help: "carrying charges and investment interest (line 22100)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "explorationAndDevelopmentExpenses",
+    option: "--exploration-expenses <dollars>",
+    key: "explorationExpenses",
+    help: "exploration and development expenses, T1229 (line 22400)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "otherEmploymentExpenses",
+    option: "--other-employment-expenses <dollars>",
+    key: "otherEmploymentExpenses",
+    help: "other employment expenses, Form T777 (line 22900)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "clergyResidenceDeduction",
+    option: "--clergy-residence <dollars>",
+    key: "clergyResidence",
+    help: "clergy residence deduction, Form T1223 (line 23100)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "armedForcesAndPoliceDeduction",
+    option: "--armed-forces-deduction <dollars>",
+    key: "armedForcesDeduction",
+    help: "Armed Forces and police deduction, T4 box 43 (line 24400)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "securityOptionsDeductions",
+    option: "--security-options-deduction <dollars>",
+    key: "securityOptionsDeduction",
+    help: "security options deductions, s. 110(1)(d) (line 24900)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "limitedPartnershipLossesOtherYears",
+    option: "--limited-partnership-losses <dollars>",
+    key: "limitedPartnershipLosses",
+    help: "limited partnership losses of other years (line 25100)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "northernResidentsDeduction",
+    option: "--northern-residents <dollars>",
+    key: "northernResidents",
+    help: "northern residents deductions, Form T2222 (line 25500)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "additionalDeductions",
+    option: "--additional-deductions <dollars>",
+    key: "additionalDeductions",
+    help: "additional deductions, the specify-your-own line (line 25600)",
+    boolean: false,
+    group: G_FAMILY
+  },
+  {
+    factId: "capitalGainsDeductionQualifyingTransfers",
+    option: "--qbt-capital-gains-deduction <dollars>",
+    key: "qbtCapitalGainsDeduction",
+    help: "capital gains deduction for qualifying business transfers (line 25395)",
     boolean: false,
     group: G_FAMILY
   },

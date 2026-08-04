@@ -73,13 +73,13 @@ import { ccbRules } from "./rules/ccb.js";
 import { cwbRules } from "./rules/cwb.js";
 import { cppSelfEmployedRules } from "./rules/cpp-self-employed.js";
 import { dependantCreditRules, politicalContributionRules } from "./rules/dependant-credits.js";
-import { deductionRules } from "./rules/deductions.js";
+import { deductionRules, otherDeductionLineRules } from "./rules/deductions.js";
 import { deferredFeatureRules } from "./rules/deferred-features.js";
 import { dividendTaxCreditRules } from "./rules/dividend-tax-credit.js";
 import { dividendRules } from "./rules/dividends.js";
 import { donationRules } from "./rules/donations.js";
 import { gstCreditRules } from "./rules/gst-credit.js";
-import { incomeRules, otherPaymentsRules } from "./rules/income.js";
+import { incomeRules, otherIncomeLineRules, otherPaymentsRules } from "./rules/income.js";
 import { netTaxRules } from "./rules/net-tax.js";
 import { albertaRules } from "./rules/provincial/alberta.js";
 import { britishColumbiaRules } from "./rules/provincial/british-columbia.js";
@@ -216,9 +216,11 @@ export const rules: Rule[] = [
   // chain readable in the file as well as in a proof.
   ...incomeRules,
   ...otherPaymentsRules,
+  ...otherIncomeLineRules,
   ...dividendRules,
   ...capitalGainsRules,
   ...deductionRules,
+  ...otherDeductionLineRules,
   ...taxableIncomeRules,
   ...adjustedIncomeRules,
   ...taxBracketRules,

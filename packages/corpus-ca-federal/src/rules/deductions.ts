@@ -329,7 +329,35 @@ export const deductionRules: Rule[] = [
         // excluded from the s. 3(b) capital-loss netting by being a fact of
         // its own.
         rule("ca.federal.allowable_business_investment_loss"),
+        // The remaining Step 3 lines, each attested: RPP and PRPP
+        // contributions, the FHSA deduction, disability supports, carrying
+        // charges, exploration, other employment expenses, clergy residence,
+        // the Armed Forces and police deduction and security options.
+        rule("ca.federal.other_deduction_lines"),
       ],
+    },
+  },
+];
+
+/** The Step 3 deduction lines with no computation of their own — attested. */
+export const otherDeductionLineRules: Rule[] = [
+  {
+    id: "ca.federal.other_deduction_lines",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "RPP, FHSA, PRPP, disability supports, carrying charges and the rest of Step 3",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 8, 20(1)(c), 60, 64, 147.1; CRA form 5006-R (2025) Step 3",
+      section: "Subdivision E",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html",
+      excerpt:
+        "There may be deducted in computing a taxpayer's income for a taxation year such of the following amounts as are applicable",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    formula: {
+      kind: "add",
+      args: [fact("registeredPensionPlanDeduction"), fact("fhsaDeduction"), fact("prppEmployerContributions"), fact("disabilitySupportsDeduction"), fact("carryingChargesAndInterest"), fact("explorationAndDevelopmentExpenses"), fact("otherEmploymentExpenses"), fact("clergyResidenceDeduction"), fact("armedForcesAndPoliceDeduction"), fact("securityOptionsDeductions")],
     },
   },
 ];

@@ -165,6 +165,16 @@ export const taxableIncomeRules: Rule[] = [
         // the full deduction, which UNDERSTATES taxable income in that one
         // case.
         rule("ca.federal.other_payments"),
+        // Division C lines with no computation of their own. Limited
+        // partnership losses (25100), northern residents (25500), the
+        // specify-your-own additional deductions (25600) and the s. 110.61
+        // employee-ownership-trust capital gains deduction (25395) all reduce
+        // TAXABLE income rather than net income, which is why they sit here
+        // and not in total_deductions.
+        { kind: "fact", factId: "limitedPartnershipLossesOtherYears" },
+        { kind: "fact", factId: "northernResidentsDeduction" },
+        { kind: "fact", factId: "additionalDeductions" },
+        { kind: "fact", factId: "capitalGainsDeductionQualifyingTransfers" },
       ],
     },
   },

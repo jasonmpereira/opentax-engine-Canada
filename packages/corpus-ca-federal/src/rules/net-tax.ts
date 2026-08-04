@@ -105,6 +105,13 @@ export const netTaxRules: Rule[] = [
                 // tax, so it is worth its face value rather than the
                 // appropriate percentage of an amount.
                 rule("ca.federal.political_contribution_credit"),
+                // The other two line 41600 credits. Both are attested as the
+                // CREDIT rather than derived: Form T2038(IND) carries
+                // per-expenditure rates and a carryforward this corpus does
+                // not track, and the T1 states no rate for turning line
+                // 41300's share cost into line 41400's allowable credit.
+                { kind: "fact", factId: "investmentTaxCreditNonRefundable" },
+                { kind: "fact", factId: "labourSponsoredFundsTaxCredit" },
               ],
             },
           },

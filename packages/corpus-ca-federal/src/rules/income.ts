@@ -158,6 +158,13 @@ export const incomeRules: Rule[] = [
         // every income-tested benefit, the OAS recovery tax and the medical
         // floor measure on. Omitting them overstated benefits.
         rule("ca.federal.other_payments"),
+        // The remaining Step 2 lines, each an attested NET figure the T1 asks
+        // for rather than something this corpus derives: rental income is net
+        // of T776 expenses and capital cost allowance, the scholarship line is
+        // net of the s. 56(3) exemption, and support payments received are the
+        // TAXABLE portion only (child support under a post-April-1997
+        // agreement is not).
+        rule("ca.federal.other_income_lines"),
       ],
     },
   },
@@ -187,6 +194,29 @@ export const otherPaymentsRules: Rule[] = [
         fact("socialAssistancePayments"),
         fact("netFederalSupplements"),
       ],
+    },
+  },
+];
+
+/** The Step 2 income lines with no computation of their own — attested. */
+export const otherIncomeLineRules: Rule[] = [
+  {
+    id: "ca.federal.other_income_lines",
+    version: 1,
+    jurisdiction: "ca.federal",
+    title: "Rental, partnership, support, FHSA, scholarship and other income",
+    citation: {
+      source: "Income Tax Act, R.S.C. 1985, c. 1 (5th Supp.), ss. 9, 56(1)(b), 56(1)(n), 56(3), 96, 146.6; CRA form 5006-R (2025) Step 2",
+      section: "s. 3(a)",
+      url: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html",
+      excerpt:
+        "determine the total of all amounts each of which is the taxpayer's income for the year (other than a taxable capital gain from the disposition of a property) from a source inside or outside Canada, including … the taxpayer's income for the year from each office, employment, business and property",
+    },
+    effectiveFrom: "2025-01-01",
+    output: { type: "money" },
+    formula: {
+      kind: "add",
+      args: [fact("netRentalIncome"), fact("limitedPartnershipIncome"), fact("supportPaymentsReceived"), fact("fhsaIncome"), fact("otherIncome"), fact("taxableScholarshipIncome")],
     },
   },
 ];
